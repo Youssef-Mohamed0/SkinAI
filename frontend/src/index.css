@@ -1,0 +1,244 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    background-color: #040711;
+    color: #F8FAFC;
+    overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+}
+
+/* =========================================================
+   أنيميشن البوابة السينمائي المبهر (3D Biometric Laser & Warp)
+   ========================================================= */
+@keyframes portalWarpIn {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translateZ(-120px) translateY(25px);
+    filter: blur(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translateZ(0) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes laserScanLine {
+  0% {
+    top: -10%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    top: 110%;
+    opacity: 0;
+  }
+}
+
+@keyframes ringRotateCw {
+  0% { transform: rotate(0deg) scale(0.9); }
+  50% { transform: rotate(180deg) scale(1.05); }
+  100% { transform: rotate(360deg) scale(0.9); }
+}
+
+@keyframes ringRotateCcw {
+  0% { transform: rotate(360deg) scale(1.05); }
+  50% { transform: rotate(180deg) scale(0.92); }
+  100% { transform: rotate(0deg) scale(1.05); }
+}
+
+@keyframes gridStream {
+  0% { background-position: 0 0; }
+  100% { background-position: 80px 80px; }
+}
+
+.animate-portal-view {
+  animation: portalWarpIn 0.75s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cyber-laser-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, transparent 0%, #2DD4BF 20%, #06B6D4 50%, #3B82F6 80%, transparent 100%);
+  box-shadow: 0 0 35px 8px rgba(6, 182, 212, 0.75);
+  animation: laserScanLine 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.cyber-ring-cw {
+  animation: ringRotateCw 3s linear infinite;
+}
+
+.cyber-ring-ccw {
+  animation: ringRotateCcw 2.4s linear infinite;
+}
+
+.cyber-grid-moving {
+  background-image: 
+    linear-gradient(to right, rgba(6, 182, 212, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(6, 182, 212, 0.08) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: gridStream 2s linear infinite;
+}
+
+/* =========================================================
+   1. DARK MODE (Medvolve Dark - الوضع الليلي)
+   ========================================================= */
+.medvolve-bg {
+  background-color: #040711;
+  background-image: 
+    radial-gradient(circle at 15% 10%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 85% 30%, rgba(20, 184, 166, 0.10) 0%, transparent 45%),
+    radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08) 0%, transparent 50%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+.medvolve-card {
+  background: linear-gradient(145deg, rgba(13, 20, 38, 0.78) 0%, rgba(8, 13, 26, 0.88) 100%);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.medvolve-card:hover {
+  border-color: rgba(45, 212, 191, 0.35);
+  box-shadow: 0 14px 40px -12px rgba(6, 182, 212, 0.2), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+.glow-btn {
+  background: linear-gradient(135deg, #14B8A6 0%, #06B6D4 50%, #3B82F6 100%);
+  box-shadow: 0 0 25px rgba(6, 182, 212, 0.35);
+  transition: all 0.3s ease;
+}
+
+.glow-btn:hover {
+  box-shadow: 0 0 35px rgba(45, 212, 191, 0.6);
+  transform: translateY(-2px);
+}
+
+/* =========================================================
+   2. LIGHT MODE (Medvolve Clinical Slate-Blue)
+   ========================================================= */
+html.light body,
+html.light .medvolve-bg {
+  background-color: #DCE5F2 !important;
+  color: #0F172A !important;
+  background-image: 
+    radial-gradient(circle at 10% 15%, rgba(8, 145, 178, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 90% 25%, rgba(13, 148, 136, 0.15) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(37, 99, 235, 0.12) 0%, transparent 50%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 40px 40px, 40px 40px !important;
+}
+
+html.light .medvolve-card {
+  background: linear-gradient(160deg, #FFFFFF 0%, #F1F5F9 100%) !important;
+  border: 1.5px solid rgba(8, 145, 178, 0.35) !important;
+  box-shadow: 
+    0 12px 28px -8px rgba(15, 23, 42, 0.14),
+    0 4px 10px -2px rgba(8, 145, 178, 0.08),
+    inset 0 2px 0 0 #FFFFFF !important;
+}
+
+html.light .medvolve-card:hover {
+  border-color: #0891B2 !important;
+  box-shadow: 
+    0 18px 36px -10px rgba(8, 145, 178, 0.24),
+    0 4px 12px -2px rgba(15, 23, 42, 0.12) !important;
+}
+
+html.light nav {
+  background: linear-gradient(90deg, rgba(241, 245, 249, 0.95) 0%, rgba(226, 232, 240, 0.95) 100%) !important;
+  border-bottom: 1.5px solid rgba(8, 145, 178, 0.3) !important;
+  box-shadow: 0 4px 20px rgba(15, 23, 42, 0.08) !important;
+}
+
+html.light aside {
+  background: linear-gradient(180deg, #E2E8F0 0%, #CBD5E1 100%) !important;
+  border-right: 1.5px solid rgba(8, 145, 178, 0.3) !important;
+}
+
+html.light footer,
+html.light section {
+  background-color: rgba(203, 213, 225, 0.45) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+/* تحويل جميع المربعات الفرعية الداكنة (بما فيها /85) إلى لون فاتح أنيق في اللايت مود */
+html.light [class*="bg-slate-950"],
+html.light [class*="bg-slate-900"],
+html.light .bg-\[\#060a17\]\/90,
+html.light .bg-\[\#080f20\],
+html.light .bg-\[\#050915\]\/60,
+html.light .bg-\[\#050915\]\/70,
+html.light .bg-\[\#050915\]\/80 {
+  background-color: #F1F5F9 !important;
+  border-color: rgba(8, 145, 178, 0.3) !important;
+  box-shadow: inset 0 1px 0 0 #FFFFFF, 0 4px 10px rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light .bg-slate-800,
+html.light .bg-slate-800\/80 {
+  background-color: #CBD5E1 !important;
+}
+
+html.light .border-slate-800,
+html.light .border-slate-800\/80,
+html.light .border-slate-800\/90 {
+  border-color: #CBD5E1 !important;
+}
+
+html.light .text-white {
+  color: #0F172A !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200,
+html.light .text-slate-300,
+html.light .text-slate-300\/90 {
+  color: #1E293B !important;
+}
+
+html.light .text-slate-400,
+html.light .text-slate-500,
+html.light .text-gray-400 {
+  color: #334155 !important;
+}
+
+html.light .text-cyan-300,
+html.light .text-cyan-400 {
+  color: #0369A1 !important;
+}
+
+html.light .text-teal-300,
+html.light .text-teal-400 {
+  color: #0F766E !important;
+}
+
+html.light input,
+html.light select {
+  background-color: #F8FAFC !important;
+  color: #0F172A !important;
+  border: 1.5px solid #94A3B8 !important;
+}
+
+html.light thead {
+  background-color: #CBD5E1 !important;
+  color: #0F172A !important;
+}

@@ -1,0 +1,95 @@
+{
+  "config": {
+    "model_file": "skincare_classifier_v4.h5",
+    "class_names": [
+      "comedonal_acne",
+      "inflammatory_acne",
+      "dark_spots_pih",
+      "irritation_redness",
+      "clear_skin",
+      "other_not_in_scope"
+    ],
+    "preprocessing": "divide_255",
+    "input_size": 224,
+    "temperature": 0.7569617738174,
+    "abstain_threshold": 0.6299999999999999,
+    "out_of_scope_class": "other_not_in_scope",
+    "created": "2026-11-24"
+  },
+  "test": {
+    "accuracy": 0.8299198575244879,
+    "accuracy_95ci": [
+      0.8064785655516782,
+      0.8558580139372822
+    ],
+    "macro_f1": 0.8264903286331857,
+    "coverage": 0.8423864648263579,
+    "accuracy_on_accepted": 0.8816067653276956,
+    "ece": 0.030119551815099184,
+    "confusion_matrix": [
+      [
+        251,
+        19,
+        5,
+        2,
+        0,
+        5
+      ],
+      [
+        18,
+        151,
+        10,
+        12,
+        4,
+        2
+      ],
+      [
+        2,
+        12,
+        155,
+        3,
+        6,
+        1
+      ],
+      [
+        1,
+        9,
+        6,
+        154,
+        0,
+        28
+      ],
+      [
+        0,
+        4,
+        8,
+        4,
+        74,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        27,
+        0,
+        147
+      ]
+    ],
+    "n": 1123
+  },
+  "data": {
+    "n_total": 7807,
+    "n_train": 5585,
+    "n_val": 1099,
+    "n_test": 1123,
+    "sources": [
+      "ACNE04",
+      "DermNet",
+      "MSC6",
+      "SkinIssues"
+    ],
+    "split": "StratifiedGroupKFold by perceptual-hash group",
+    "scope": "Face-focused skincare classes; DermNet restricted to other_not_in_scope"
+  }
+}

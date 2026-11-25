@@ -1,0 +1,17 @@
+{
+  "model_file": "skincare_classifier_v4.h5",
+  "class_names": [
+    "comedonal_acne",
+    "inflammatory_acne",
+    "dark_spots_pih",
+    "irritation_redness",
+    "clear_skin",
+    "other_not_in_scope"
+  ],
+  "preprocessing": "divide_255",
+  "input_size": 224,
+  "temperature": 0.7569617738174,
+  "abstain_threshold": 0.6299999999999999,
+  "out_of_scope_class": "other_not_in_scope",
+  "created": "2026-11-24"
+}

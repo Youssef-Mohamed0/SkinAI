@@ -1,0 +1,13 @@
+{
+  "model_file": "skin_classifier.h5",
+  "preprocessing": "divide_255",
+  "input_size": 224,
+  "temperature": 1.1544094858181262,
+  "threshold": 0.4541817605495453,
+  "target_sensitivity": 0.9,
+  "include_premalignant": true,
+  "positive_label": "High priority (malignant + pre-malignant)",
+  "uncertain_margin": 0.1,
+  "tta": false,
+  "created": "2026-11-22"
+}

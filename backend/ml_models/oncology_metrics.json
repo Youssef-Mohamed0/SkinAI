@@ -1,0 +1,91 @@
+{
+  "config": {
+    "model_file": "skin_classifier.h5",
+    "preprocessing": "divide_255",
+    "input_size": 224,
+    "temperature": 1.1544094858181262,
+    "threshold": 0.4541817605495453,
+    "target_sensitivity": 0.9,
+    "include_premalignant": true,
+    "positive_label": "High priority (malignant + pre-malignant)",
+    "uncertain_margin": 0.1,
+    "tta": false,
+    "created": "2026-11-22"
+  },
+  "test": {
+    "sensitivity": 0.8861940298507462,
+    "specificity": 0.7094370860927153,
+    "precision": 0.5750605326876513,
+    "accuracy": 0.7637614678899083,
+    "tp": 475,
+    "fp": 351,
+    "tn": 857,
+    "fn": 61,
+    "auc": 0.8891052807156272,
+    "ece": 0.13330992683981882
+  },
+  "test_95ci": {
+    "auc": [
+      0.8649019976927361,
+      0.9080115593371987
+    ],
+    "sensitivity": [
+      0.8471777310202679,
+      0.9154320795449827
+    ],
+    "specificity": [
+      0.6806195425655541,
+      0.7381228644250782
+    ]
+  },
+  "per_source": {
+    "HAM10000": {
+      "sensitivity": 0.8666666666666667,
+      "specificity": 0.7119089316987741,
+      "precision": 0.4288194444444444,
+      "accuracy": 0.7428170988086895,
+      "tp": 247,
+      "fp": 329,
+      "tn": 813,
+      "fn": 38,
+      "auc": 0.869733001505515,
+      "n": 1427,
+      "malignant_rate": 0.1997196916608269,
+      "mean_p_on_benign": 0.3014574944972992
+    },
+    "PAD-UFES-20": {
+      "sensitivity": 0.9083665338645418,
+      "specificity": 0.6666666666666666,
+      "precision": 0.912,
+      "accuracy": 0.8580441640378549,
+      "tp": 228,
+      "fp": 22,
+      "tn": 44,
+      "fn": 23,
+      "auc": 0.8844621513944223,
+      "n": 317,
+      "malignant_rate": 0.7917981072555205,
+      "mean_p_on_benign": 0.3315059244632721
+    }
+  },
+  "val": {
+    "auc": 0.9006204559555818,
+    "n": 1721
+  },
+  "data": {
+    "n_total": 12313,
+    "n_train": 8848,
+    "n_val": 1721,
+    "n_test": 1744,
+    "sources": {
+      "HAM10000": 10015,
+      "PAD-UFES-20": 2298
+    },
+    "split": "StratifiedGroupKFold by lesion_id (HAM) / patient_id (PAD)",
+    "weighting": "inverse frequency per (source, label)"
+  },
+  "notes": [
+    "Not a medical device.",
+    "Test set opened once after threshold/temperature were fixed on validation."
+  ]
+}
