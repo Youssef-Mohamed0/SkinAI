@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { 
   ShieldCheck, ShieldAlert, ArrowLeft, Activity, Scan, 
-  Layers, Sliders, MapPin, User, CheckCircle2, FileDown 
+  Layers, Sliders, MapPin, User, CheckCircle2, FileDown, AlertTriangle 
 } from 'lucide-react';
 import { AnalysisResultData } from '../services/api';
+import { escapeHtml } from '../utils/html';
 
 interface ResultsPageProps {
   onBack: () => void;
@@ -28,6 +29,8 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
 
   const { authenticity, classification, gradcam_overlay_base64, original_image_base64 } = resultData.analysis;
   const isMalignant = classification.prediction === 'Malignant';
+  const isUncertain = Boolean(classification.is_uncertain);
+  const qualityIssues = authenticity.quality_checks?.issues || [];
   const baseOriginalImg = original_image_base64 || originalImageUrl || gradcam_overlay_base64 || '';
   const gradcamImg = gradcam_overlay_base64 || baseOriginalImg;
   const reportDate = resultData.timestamp || new Date().toLocaleString();
@@ -41,15 +44,20 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
       return;
     }
 
-    const riskColor = isMalignant ? '#E11D48' : '#059669';
-    const riskBg = isMalignant ? '#FFE4E6' : '#D1FAE5';
+    const riskColor = isMalignant ? '#E11D48' : isUncertain ? '#D97706' : '#059669';
+    const riskBg = isMalignant ? '#FFE4E6' : isUncertain ? '#FEF3C7' : '#D1FAE5';
     const riskText = classification.risk_level || (isMalignant ? 'HIGH RISK' : 'LOW RISK');
+    const noteText = classification.clinical_note || (
+      isMalignant
+        ? 'High-priority atypical features detected. Clinical dermatologist evaluation and dermoscopy advised.'
+        : 'Morphology aligns with typical benign parameters. Continue periodic self-monitoring.'
+    );
 
     const htmlContent = `
       <!DOCTYPE html>
       <html>
       <head>
-        <title>SkinAI_Clinical_Report_${reportId}</title>
+        <title>SkinAI_Clinical_Report_${escapeHtml(reportId)}</title>
         <style>
           @page { size: A4; margin: 14mm; }
           * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
@@ -66,7 +74,7 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
           
           .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; }
           .meta-item span { display: block; font-size: 10px; color: #64748B; text-transform: uppercase; font-weight: 700; }
-          .meta-item strong { display: block; font-size: 13px; color: #0F172A; margin-top: 3px; }
+          .meta-item strong { display: block; font-size: 13px; color: #0F172A; margin-top: 3px; word-break: break-word; }
 
           .diagnosis-banner { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-radius: 12px; background: ${riskBg}; border: 2px solid ${riskColor}; margin-top: 12px; }
           .diag-main span { font-size: 11px; text-transform: uppercase; font-weight: 800; color: ${riskColor}; }
@@ -74,6 +82,8 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
           .diag-metrics { display: flex; gap: 24px; text-align: right; }
           .diag-metrics div span { display: block; font-size: 10px; color: #475569; text-transform: uppercase; font-weight: 700; }
           .diag-metrics div strong { font-size: 20px; color: #0F172A; font-weight: 900; }
+
+          .note-box { margin-top: 10px; padding: 10px 14px; border-radius: 8px; background: #F8FAFC; border: 1px solid #CBD5E1; font-size: 12px; color: #1E293B; }
 
           .images-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 10px; }
           .img-card { border: 1px solid #CBD5E1; border-radius: 10px; padding: 10px; text-align: center; background: #F8FAFC; }
@@ -100,93 +110,96 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
             <div class="brand-badge">SKIN AI</div>
             <div class="brand-title">
               <h1>Medvolve Assistive Dermatology Report</h1>
-              <p>Dual-Stage Neural Classification & Grad-CAM Visual Explainability</p>
+              <p>Calibrated Oncology Screening &amp; Grad-CAM Visual Explainability</p>
             </div>
           </div>
           <div class="report-meta">
-            <div><strong>Report ID:</strong> ${reportId}</div>
-            <div><strong>Date:</strong> ${reportDate}</div>
+            <div><strong>Report ID:</strong> ${escapeHtml(reportId)}</div>
+            <div><strong>Date:</strong> ${escapeHtml(reportDate)}</div>
           </div>
         </div>
 
-        <div class="section-title">1. Patient & Scan Metadata</div>
+        <div class="section-title">1. Patient &amp; Scan Metadata</div>
         <div class="meta-grid">
           <div class="meta-item">
             <span>Patient Identifier</span>
-            <strong>${resultData.patient_tag || 'Patient #01'}</strong>
+            <strong>${escapeHtml(resultData.patient_tag || 'Patient #01')}</strong>
           </div>
           <div class="meta-item">
             <span>Anatomical Site</span>
-            <strong>${resultData.body_site || 'Unspecified'}</strong>
+            <strong>${escapeHtml(resultData.body_site || 'Unspecified')}</strong>
           </div>
           <div class="meta-item">
             <span>Source Image File</span>
-            <strong>${resultData.filename}</strong>
+            <strong>${escapeHtml(resultData.filename)}</strong>
           </div>
           <div class="meta-item">
-            <span>Optical Authenticity</span>
-            <strong>${authenticity.status_label} (${authenticity.score}%)</strong>
+            <span>Image Quality Gate</span>
+            <strong>${escapeHtml(authenticity.status_label)} (${escapeHtml(authenticity.score)}%)</strong>
           </div>
         </div>
 
         <div class="section-title">2. Primary Neural Classification Summary</div>
         <div class="diagnosis-banner">
           <div class="diag-main">
-            <span>AI Diagnostic Risk Category • ${riskText}</span>
-            <h2>${classification.prediction.toUpperCase()}</h2>
+            <span>AI Diagnostic Risk Category • ${escapeHtml(riskText)}</span>
+            <h2>${escapeHtml(classification.prediction.toUpperCase())}</h2>
           </div>
           <div class="diag-metrics">
             <div>
               <span>Malignant Probability</span>
-              <strong>${classification.malignant_probability}%</strong>
+              <strong>${escapeHtml(classification.malignant_probability)}%</strong>
             </div>
             <div>
               <span>Benign Probability</span>
-              <strong>${(100 - classification.malignant_probability).toFixed(2)}%</strong>
+              <strong>${escapeHtml((100 - classification.malignant_probability).toFixed(2))}%</strong>
             </div>
             <div>
               <span>Decision Confidence</span>
-              <strong>${classification.confidence_percent}%</strong>
+              <strong>${escapeHtml(classification.confidence_percent)}%</strong>
             </div>
           </div>
+        </div>
+        <div class="note-box">
+          <strong>Clinical Note:</strong> ${escapeHtml(noteText)}
         </div>
 
         <div class="section-title">3. Visual Explainability (Original vs. Grad-CAM Activation Map)</div>
         <div class="images-grid">
           <div class="img-card">
             <h4>Original Dermoscopic / Clinical Input</h4>
-            <img src="${baseOriginalImg}" alt="Original Lesion" />
-            <p>Unmodified optical capture submitted for neural screening.</p>
+            <img src="${escapeHtml(baseOriginalImg)}" alt="Original Lesion" />
+            <p>Oriented optical capture submitted for neural screening.</p>
           </div>
           <div class="img-card">
             <h4>Grad-CAM Saliency Activation Overlay</h4>
-            <img src="${gradcamImg}" alt="Grad-CAM Overlay" />
+            <img src="${escapeHtml(gradcamImg)}" alt="Grad-CAM Overlay" />
             <p>Warm regions (Red/Yellow) localize high gradient activation driving the model output.</p>
           </div>
         </div>
 
-        <div class="section-title">4. Detailed Neural Pipeline Telemetry</div>
+        <div class="section-title">4. Detailed Pipeline Telemetry</div>
         <table class="telemetry-table">
           <thead>
             <tr>
               <th>Pipeline Stage</th>
-              <th>Model Architecture</th>
+              <th>Module Architecture</th>
               <th>Output Metric</th>
               <th>Clinical Interpretation</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Stage 1: Authenticity Filter</strong></td>
-              <td>Deepfake / Synthetic Detector</td>
-              <td>${authenticity.score}% Genuine Score</td>
-              <td>${authenticity.is_authentic ? 'Verified genuine optical skin capture.' : 'Warning: Potential synthetic artifacts detected.'}</td>
+              <td><strong>Stage 1: Optical Quality Gate</strong></td>
+              <td>OpenCV Sharpness, Exposure &amp; Noise Gate</td>
+              <td>${escapeHtml(authenticity.score)}% Quality Score</td>
+              <td>${authenticity.is_authentic ? 'Verified optical image clarity, contrast, and resolution.' : 'Warning: Low optical quality detected (check focus, lighting, or resolution).'}</td>
             </tr>
             <tr>
               <td><strong>Stage 2: Lesion Classifier</strong></td>
-              <td>Hybrid MobileNetV2 (HAM10000 + PAD-UFES)</td>
-              <td>${classification.malignant_probability}% Malignancy Risk</td>
-              <td>${isMalignant ? 'High-priority atypical features detected. Biopsy/dermatologist evaluation advised.' : 'Morphology aligns with typical benign parameters.'}</td>
+              <td>Calibrated MobileNetV2 (HAM10000 + PAD-UFES-20)</td>
+              <td>${escapeHtml(classification.malignant_probability)}% Malignancy Risk</td>
+              <td>${isMalignant ? 'High-priority atypical features detected. Dermatologist dermoscopy evaluation advised.' : isUncertain ? 'Borderline score near calibrated threshold. Clinical review recommended.' : 'Morphology aligns with typical benign parameters.'}</td>
             </tr>
           </tbody>
         </table>
@@ -196,16 +209,16 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
           <div class="abcde-item"><strong>A</strong><span>Asymmetry</span></div>
           <div class="abcde-item"><strong>B</strong><span>Border Irregularity</span></div>
           <div class="abcde-item"><strong>C</strong><span>Color Variation</span></div>
-          <div class="abcde-item"><strong>D</strong><span>Diameter > 6mm</span></div>
+          <div class="abcde-item"><strong>D</strong><span>Diameter &gt; 6mm</span></div>
           <div class="abcde-item"><strong>E</strong><span>Evolving Over Time</span></div>
         </div>
 
         <div class="disclaimer">
-          <strong>MEDICAL DISCLAIMER:</strong> This report is generated by an assistive AI system (SkinAI Medvolve v2.0) for clinical decision support and research purposes only. It does NOT constitute a definitive histopathologic diagnosis. Final diagnostic and treatment decisions must be made by a qualified dermatologist.
+          <strong>MEDICAL DISCLAIMER:</strong> This report is generated by an assistive AI system (SkinAI Medvolve v2.6) for educational and research decision support only. It does NOT constitute a definitive histopathologic diagnosis. Final diagnostic and treatment decisions must be made by a qualified dermatologist.
         </div>
 
         <div class="footer">
-          <span>Generated by SkinAI Medvolve v2.0 • Longitudinal SQLite Telemetry</span>
+          <span>Generated by SkinAI Medvolve v2.6 • Longitudinal SQLite Telemetry</span>
           <span>Attending Physician Signature: ___________________________</span>
         </div>
 
@@ -360,16 +373,27 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
               <span className={`text-[11px] font-black px-3 py-1 rounded-full border ${
                 isMalignant 
                   ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' 
+                  : isUncertain
+                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-400'
                   : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
               }`}>
                 {classification.risk_level || (isMalignant ? 'HIGH RISK' : 'LOW RISK')}
               </span>
             </div>
 
+            {isUncertain && (
+              <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-amber-300 text-xs font-semibold flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>
+                  Borderline prediction near calibrated threshold ({classification.calibrated_threshold ?? 45.4}%). Clinical review is strongly advised.
+                </span>
+              </div>
+            )}
+
             <div className="p-5 rounded-2xl bg-slate-950/80 border border-slate-800/90 flex justify-between items-center">
               <div>
                 <p className="text-[11px] text-slate-400 uppercase font-semibold">Primary Prediction</p>
-                <p className={`text-2xl sm:text-3xl font-black mt-0.5 ${isMalignant ? 'text-rose-400' : 'text-emerald-400'}`}>
+                <p className={`text-2xl sm:text-3xl font-black mt-0.5 ${isMalignant ? 'text-rose-400' : isUncertain ? 'text-amber-400' : 'text-emerald-400'}`}>
                   {classification.prediction}
                 </p>
               </div>
@@ -393,25 +417,29 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
               </div>
             </div>
 
-            <div className="pt-2 flex items-start gap-2.5 text-xs text-slate-300 bg-slate-950/50 p-3.5 rounded-xl border border-slate-800/60">
+            <div className="pt-2 flex items-start gap-2.5 text-xs text-slate-300 bg-slate-950/50 p-3.5 rounded-xl border border-slate-800/60" dir={classification.clinical_note ? 'rtl' : 'ltr'}>
               {isMalignant ? (
                 <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              ) : isUncertain ? (
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
               ) : (
                 <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
               )}
               <span>
-                {isMalignant 
-                  ? 'High-priority morphological features detected. Immediate clinical dermatological biopsy/examination is strongly advised.' 
-                  : 'Lesion morphology aligns with benign patterns. Continue periodic self-monitoring via longitudinal archive.'}
+                {classification.clinical_note || (
+                  isMalignant 
+                    ? 'High-priority morphological features detected. Immediate clinical dermatological biopsy/examination is strongly advised.' 
+                    : 'Lesion morphology aligns with benign patterns. Continue periodic self-monitoring via longitudinal archive.'
+                )}
               </span>
             </div>
           </div>
 
-          {/* 2. Authenticity Screener Card */}
+          {/* 2. Image Quality Gate Card */}
           <div className="medvolve-card rounded-3xl p-6 space-y-3">
             <div className="flex justify-between items-center">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-400">
-                <Scan className="w-4 h-4" /> Image Authenticity Shield
+                <Scan className="w-4 h-4" /> OpenCV Image Quality Gate
               </div>
               <span className={`text-[11px] font-bold px-3 py-1 rounded-full border ${
                 authenticity.is_authentic 
@@ -423,8 +451,18 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
             </div>
             <div className="flex justify-between items-baseline pt-1">
               <p className="text-2xl font-black text-white">{authenticity.score}%</p>
-              <p className="text-xs text-slate-400">Optical Capture Integrity Score</p>
+              <p className="text-xs text-slate-400">
+                {authenticity.quality_checks?.resolution ? `Resolution: ${authenticity.quality_checks.resolution} • ` : ''}
+                Optical Capture Integrity Score
+              </p>
             </div>
+            {qualityIssues.length > 0 && (
+              <ul className="mt-2 space-y-1.5 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-300" dir="rtl">
+                {qualityIssues.map((issue, idx) => (
+                  <li key={idx}>• {issue}</li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {/* 3. ABCDE Clinical Correlation Guide */}

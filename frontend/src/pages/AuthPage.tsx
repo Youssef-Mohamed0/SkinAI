@@ -166,7 +166,7 @@ export default function AuthPage({ onAuthSuccess }: AuthPageProps) {
 
         <div className="pt-4 border-t border-slate-800/80 flex items-center justify-center gap-2 text-[11px] text-slate-400">
           <ShieldCheck className="w-4 h-4 text-teal-400" />
-          <span>SHA-256 Encrypted Credentials • Isolated SQLite Records</span>
+          <span>bcrypt + JWT Secured Authentication • User-Isolated SQLite Records</span>
         </div>
       </div>
     </div>

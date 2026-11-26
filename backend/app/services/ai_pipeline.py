@@ -2,11 +2,11 @@ import os
 import io
 import json
 import math
-import cv2
 import numpy as np
 from PIL import Image, ImageOps
 import tensorflow as tf
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
+from app.services.quality_gate import evaluate_image_quality_gate
 from app.services.gradcam import (
     generate_gradcam_heatmap,
     overlay_heatmap_on_image,
@@ -95,67 +95,21 @@ class AIPipelineService:
         if self.skin_model is None:
             print("⚠️ [AI Pipeline] No oncology model found in ml_models/.")
 
-    def _decode_oriented_rgb(self, image_bytes: bytes) -> tuple[Image.Image, bytes]:
-        """Decode image and apply EXIF orientation so mobile photos are upright."""
+    def _decode_oriented_rgb(self, image_bytes: bytes) -> tuple[Image.Image, bytes, tuple[int, int]]:
+        """Decode image, apply EXIF orientation, and cap working resolution at 1024px JPEG."""
         pil_img = Image.open(io.BytesIO(image_bytes))
         pil_img = ImageOps.exif_transpose(pil_img).convert("RGB")
+        orig_size = pil_img.size
+
+        if max(orig_size) > 1024:
+            pil_img.thumbnail((1024, 1024), Image.LANCZOS)
+
         buf = io.BytesIO()
-        pil_img.save(buf, format="PNG")
-        return pil_img, buf.getvalue()
+        pil_img.save(buf, format="JPEG", quality=88, optimize=True)
+        return pil_img, buf.getvalue(), orig_size
 
-    def _evaluate_image_quality(self, pil_img: Image.Image) -> dict:
-        """Real Image Quality Gate replacing the deprecated authenticity_detector.h5."""
-        rgb = np.array(pil_img, dtype=np.uint8)
-        h, w = rgb.shape[:2]
-        gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
-
-        min_dim = min(h, w)
-        lap_var = float(cv2.Laplacian(gray, cv2.CV_64F).var())
-        brightness = float(np.mean(gray))
-        contrast = float(np.std(gray))
-
-        issues = []
-        penalty = 0.0
-
-        if min_dim < 120:
-            issues.append("دقة الصورة منخفضة جدًا (يفضل التصوير عن قرب بدقة أعلى).")
-            penalty += 35.0
-        elif min_dim < 224:
-            issues.append("دقة الصورة متوسطة؛ يفضل تقريب الكاميرا قليلًا.")
-            penalty += 10.0
-
-        if lap_var < 25.0:
-            issues.append("الصورة مهزوزة أو غير واضحة (Blur).")
-            penalty += 35.0
-        elif lap_var < 60.0:
-            penalty += 10.0
-
-        if brightness < 30.0:
-            issues.append("الإضاءة ضعيفة جدًا (صورة مظلمة).")
-            penalty += 30.0
-        elif brightness > 235.0:
-            issues.append("الإضاءة قوية جدًا / فلاش مباشر يطمس التفاصيل.")
-            penalty += 25.0
-
-        if contrast < 12.0:
-            issues.append("تباين الصورة منخفض جدًا (لا توجد تفاصيل جلدية واضحة).")
-            penalty += 30.0
-
-        quality_score = float(np.clip(100.0 - penalty, 10.0, 99.0))
-        passed = quality_score >= 55.0
-
-        return {
-            "is_authentic": passed,
-            "score": round(quality_score, 1),
-            "status_label": "QUALITY VERIFIED" if passed else "LOW IMAGE QUALITY",
-            "quality_checks": {
-                "resolution": f"{w}x{h}",
-                "sharpness_laplacian": round(lap_var, 1),
-                "brightness_mean": round(brightness, 1),
-                "contrast_std": round(contrast, 1),
-                "issues": issues,
-            },
-        }
+    def _evaluate_image_quality(self, pil_img: Image.Image, orig_size: tuple[int, int] | None = None) -> dict:
+        return evaluate_image_quality_gate(pil_img, orig_size=orig_size)
 
     def preprocess_image(self, pil_img: Image.Image) -> np.ndarray:
         size = int(self.config.get("input_size", 224))
@@ -169,11 +123,11 @@ class AIPipelineService:
         return preprocess_input(img_array)
 
     def analyze_lesion(self, image_bytes: bytes) -> dict:
-        pil_img, oriented_bytes = self._decode_oriented_rgb(image_bytes)
+        pil_img, oriented_bytes, orig_size = self._decode_oriented_rgb(image_bytes)
         img_tensor = self.preprocess_image(pil_img)
         original_b64 = encode_original_image_base64(oriented_bytes)
 
-        quality_result = self._evaluate_image_quality(pil_img)
+        quality_result = self._evaluate_image_quality(pil_img, orig_size=orig_size)
 
         threshold = float(self.config.get("threshold", 0.45))
         temperature = float(self.config.get("temperature", 1.0))
@@ -240,7 +194,6 @@ class AIPipelineService:
                 "المؤشرات تميل لكونها حميدة، لكن هذه أداة مساعدة تعليمية وليست بديلاً عن التشخيص الطبي عند تغيّر الشكل أو اللون."
             )
 
-        gradcam_base64 = None
         try:
             heatmap = generate_gradcam_heatmap(self.skin_model, img_tensor)
             gradcam_base64 = overlay_heatmap_on_image(oriented_bytes, heatmap)

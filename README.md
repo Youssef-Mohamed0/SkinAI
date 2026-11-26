@@ -53,11 +53,11 @@ Evaluated on **1,123 held-out test images** grouped by perceptual hash (`dhash`)
 ## Project Structure
 
 - **Backend (`backend/`)**
-  - `app/main.py` — FastAPI routes, JWT protection (`Depends(get_current_user)`), `/uploads` static serving, and `/api/v1/models/info`.
-  - `app/services/ai_pipeline.py` — Oncology inference, temperature scaling, EXIF orientation fix, and OpenCV Image Quality Gate.
-  - `app/services/skincare_pipeline.py` — 6-class SkinCare v4 inference, safety abstain gate, CIELAB/HSV biomarkers, and localized treatment plans.
+  - `app/main.py` — FastAPI routes, JWT protection (`Depends(get_current_user)`), protected `/api/v1/media/...` serving, and `/api/v1/models/info`.
+  - `app/services/ai_pipeline.py` & `app/services/quality_gate.py` — Oncology inference, temperature scaling, EXIF orientation fix, 1024px resize, and shared OpenCV Image Quality Gate.
+  - `app/services/skincare_pipeline.py` — 6-class SkinCare v4 inference, safety abstain gate, pregnancy/nursing retinoid filter, CIELAB/HSV biomarkers, and localized treatment plans.
   - `app/services/gradcam.py` — Nested MobileNetV2 Grad-CAM heatmap generation with morphological saliency fallback.
-  - `app/services/auth.py` & `app/services/database.py` — `bcrypt` password hashing, `PyJWT` tokens, disk-based `/uploads` storage, and SQLite archive.
+  - `app/services/auth.py` & `app/services/database.py` — `bcrypt` password hashing, `PyJWT` access + scoped media tokens, WAL-mode SQLite archive, and private disk media storage.
 - **Frontend (`frontend/`)**
   - **Stack:** React 18, TypeScript, Vite, Tailwind CSS, Recharts, Lucide Icons.
   - `src/services/api.ts` — Typed API client with automatic JWT Bearer token handling.
@@ -77,7 +77,8 @@ Evaluated on **1,123 held-out test images** grouped by perceptual hash (`dhash`)
 | `GET` | `/api/v1/models/info` | Public | Live calibration configs & evaluation metrics |
 | `POST` | `/api/v1/auth/register` / `login` | Public | User registration & JWT token issuance |
 | `POST` | `/api/v1/analyze` | JWT | Oncology lesion triage + Grad-CAM + Image Quality Gate |
-| `POST` | `/api/v1/skincare/analyze` | JWT | 6-class SkinCare v4 analysis + biomarkers + routine |
+| `POST` | `/api/v1/skincare/analyze` | JWT | 6-class SkinCare v4 analysis + biomarkers + pregnancy filter + routine |
+| `GET` | `/api/v1/media/{cat}/{uid}/{file}` | JWT / Signed | Protected user scan media access |
 | `GET` | `/api/v1/history` / `/api/v1/stats` | JWT | User scan archive & latest-15 progression trend |
 
 ---

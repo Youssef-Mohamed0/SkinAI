@@ -6,6 +6,13 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 try:
+    from dotenv import load_dotenv
+    _BACKEND_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    load_dotenv(os.path.join(_BACKEND_DIR, ".env"))
+except ImportError:
+    pass
+
+try:
     import bcrypt
 except ImportError:
     bcrypt = None
@@ -15,9 +22,14 @@ try:
 except ImportError:
     jwt = None
 
-JWT_SECRET = os.environ.get("SKINAI_JWT_SECRET", "skinai-dev-secret-change-in-production-2026")
+_DEFAULT_DEV_SECRET = "skinai-dev-secret-change-in-production-2026"
+JWT_SECRET = os.environ.get("SKINAI_JWT_SECRET") or _DEFAULT_DEV_SECRET
+if JWT_SECRET == _DEFAULT_DEV_SECRET:
+    print("⚠️ [Auth] Using default development SKINAI_JWT_SECRET. Set SKINAI_JWT_SECRET in backend/.env for production.")
+
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_DAYS = 7
+MEDIA_TOKEN_EXPIRE_MINUTES = 30
 
 security_scheme = HTTPBearer(auto_error=False)
 
@@ -60,10 +72,44 @@ def create_access_token(user: dict) -> str:
         "sub": str(user["id"]),
         "email": user["email"],
         "role": user.get("role", "Patient / Client"),
+        "purpose": "access",
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(days=JWT_EXPIRE_DAYS)).timestamp()),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+def create_media_token(user_id: int, rel_path: str, expires_minutes: int = MEDIA_TOKEN_EXPIRE_MINUTES) -> str:
+    """Create a short-lived signed token scoped to a single media path for <img> and PDF export."""
+    if jwt is None:
+        raise RuntimeError("PyJWT is not installed. Run: pip install bcrypt PyJWT")
+    now = datetime.now(timezone.utc)
+    payload = {
+        "sub": str(user_id),
+        "purpose": "media",
+        "path": rel_path.lstrip("/"),
+        "iat": int(now.timestamp()),
+        "exp": int((now + timedelta(minutes=expires_minutes)).timestamp()),
+    }
+    return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+
+def verify_media_token(token: str, expected_rel_path: str) -> int:
+    """Verify a scoped media token against the requested relative media path."""
+    if jwt is None:
+        raise RuntimeError("PyJWT is not installed. Run: pip install bcrypt PyJWT")
+    try:
+        payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Media token expired.")
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid media token.")
+
+    if payload.get("purpose") != "media":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token scope for media.")
+    if payload.get("path") != expected_rel_path.lstrip("/"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Media token path mismatch.")
+    return int(payload["sub"])
 
 
 def decode_access_token(token: str) -> dict:
@@ -71,11 +117,18 @@ def decode_access_token(token: str) -> dict:
         raise RuntimeError("PyJWT is not installed. Run: pip install bcrypt PyJWT")
     try:
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+        if payload.get("purpose") == "media":
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Media token cannot be used for API authentication.",
+            )
         return {
             "id": int(payload["sub"]),
             "email": payload.get("email", ""),
             "role": payload.get("role", "Patient / Client"),
         }
+    except HTTPException:
+        raise
     except jwt.ExpiredSignatureError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

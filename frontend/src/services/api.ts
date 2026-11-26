@@ -13,6 +13,22 @@ export function clearAuthToken() {
   localStorage.removeItem(TOKEN_KEY);
 }
 
+export function hasValidSessionToken(): boolean {
+  const token = getAuthToken();
+  if (!token) return false;
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
+    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+    if (typeof payload.exp === "number" && Date.now() >= payload.exp * 1000) {
+      return false;
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function authHeaders(extra: Record<string, string> = {}): Record<string, string> {
   const token = getAuthToken();
   return token ? { ...extra, Authorization: `Bearer ${token}` } : { ...extra };
@@ -27,6 +43,20 @@ export interface UserProfile {
   created_at: string;
 }
 
+export interface QualityEvaluation {
+  is_authentic: boolean;
+  score: number;
+  status_label: string;
+  quality_checks?: {
+    resolution: string;
+    sharpness_laplacian: number;
+    brightness_mean: number;
+    contrast_std: number;
+    noise_ratio?: number;
+    issues: string[];
+  };
+}
+
 export interface AnalysisResultData {
   success: boolean;
   record_id?: number;
@@ -35,18 +65,7 @@ export interface AnalysisResultData {
   body_site?: string;
   timestamp?: string;
   analysis: {
-    authenticity: {
-      is_authentic: boolean;
-      score: number;
-      status_label: string;
-      quality_checks?: {
-        resolution: string;
-        sharpness_laplacian: number;
-        brightness_mean: number;
-        contrast_std: number;
-        issues: string[];
-      };
-    };
+    authenticity: QualityEvaluation;
     classification: {
       prediction: "Benign" | "Malignant" | string;
       risk_level?: string;
@@ -81,12 +100,14 @@ export interface SkinCareReportData {
     severity: string;
     confidence_percent: number;
     skin_type_analyzed: string;
+    pregnant_or_nursing?: boolean;
     predicted_class?: string;
     abstained?: boolean;
     out_of_scope?: boolean;
     abstain_threshold_percent?: number;
     class_probabilities?: Record<string, number>;
     model_file?: string;
+    quality_checks?: QualityEvaluation;
     biomarkers: {
       erythema_redness_index: number;
       pigmentation_pih_index: number;
@@ -269,12 +290,14 @@ export async function analyzeSkinCareApi(
   file: File,
   skinType = "Oily",
   mainConcern = "Auto-Detect",
-  _userId = 1
+  _userId = 1,
+  pregnantOrNursing = false
 ): Promise<SkinCareReportData> {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("skin_type", skinType);
   formData.append("main_concern", mainConcern);
+  formData.append("pregnant_or_nursing", String(pregnantOrNursing));
 
   const response = await fetch(`${API_BASE_URL}/skincare/analyze`, {
     method: "POST",

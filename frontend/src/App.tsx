@@ -18,13 +18,24 @@ import SettingsPage from './pages/SettingsPage';
 import ModelCardPage from './pages/ModelCardPage';
 import { 
   AnalysisResultData, UserProfile, SkinCareHistoryRecord, 
-  SkinCareReportData, fetchSkinCareHistory, deleteSkinCareHistoryItem, clearAuthToken 
+  SkinCareReportData, fetchSkinCareHistory, deleteSkinCareHistoryItem, clearAuthToken, hasValidSessionToken 
 } from './services/api';
 
 export default function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(() => {
-    const saved = localStorage.getItem('skinai_user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem('skinai_user');
+      if (!saved || !hasValidSessionToken()) {
+        localStorage.removeItem('skinai_user');
+        clearAuthToken();
+        return null;
+      }
+      return JSON.parse(saved);
+    } catch {
+      localStorage.removeItem('skinai_user');
+      clearAuthToken();
+      return null;
+    }
   });
 
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -106,7 +117,7 @@ export default function App() {
       setTransitionStep(
         suite === 'skincare'
           ? 'Mounting DermNet + Pharmacy Medication Matrix...'
-          : 'Activating Deepfake Authenticity Shield & ROI Reticle...'
+          : 'Activating OpenCV Quality Gate & ROI Reticle...'
       );
     }, 450);
 

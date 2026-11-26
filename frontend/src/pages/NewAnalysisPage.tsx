@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Upload, FileImage, AlertCircle, Loader2, UserCheck, MapPin, Sparkles } from 'lucide-react';
 import { analyzeSkinImage, AnalysisResultData, UserProfile } from '../services/api';
 
@@ -14,6 +14,12 @@ export default function NewAnalysisPage({ onAnalyzeComplete, currentUser }: NewA
   const [bodySite, setBodySite] = useState<string>('Upper Back / Torso');
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {

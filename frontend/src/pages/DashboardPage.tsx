@@ -164,13 +164,13 @@ export default function DashboardPage({ onNavigate, onSelectRecord, currentUser 
 
         <div className="p-5 rounded-2xl medvolve-card space-y-3">
           <div className="flex justify-between items-center text-slate-400">
-            <span className="text-xs font-semibold">Synthetic / AI Filtered</span>
+            <span className="text-xs font-semibold">Low Quality Screened</span>
             <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
               <ShieldAlert className="w-4 h-4" />
             </div>
           </div>
           <div className="text-3xl font-black text-amber-400">{syntheticCount}</div>
-          <p className="text-[11px] text-amber-300/80">Authenticity screener active</p>
+          <p className="text-[11px] text-amber-300/80">OpenCV quality gate active</p>
         </div>
       </div>
 

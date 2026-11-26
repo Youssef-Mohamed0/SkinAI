@@ -31,7 +31,7 @@ export default function Footer() {
             <ul className="space-y-2 text-xs">
               <li>Privacy Policy</li>
               <li>Terms of Service</li>
-              <li>Encrypted Database Policy</li>
+              <li>User-Isolated SQLite Archive</li>
             </ul>
           </div>
 
@@ -50,7 +50,7 @@ export default function Footer() {
         <div className="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
           <p>© 2026 SkinAI. Graduation Project Prototype.</p>
           <div className="flex items-center gap-1.5 text-gray-500">
-            <span>Secured with AI Authenticity Screening</span>
+            <span>Protected with JWT Auth & Optical Quality Gate</span>
             <ShieldCheck className="w-4 h-4 text-teal-400" />
           </div>
         </div>

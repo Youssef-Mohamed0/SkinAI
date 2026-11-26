@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { 
   Sparkles, Upload, Droplets, Sun, Moon, AlertTriangle, 
-  Loader2, Pill, Flame, Eye, RefreshCw, FileDown, Stethoscope, CheckCircle2
+  Loader2, Pill, Flame, Eye, RefreshCw, FileDown, Stethoscope, CheckCircle2, BarChart3
 } from 'lucide-react';
 import { analyzeSkinCareApi, SkinCareReportData, UserProfile } from '../services/api';
+import { escapeHtml } from '../utils/html';
 
 interface SkinCarePageProps {
   currentUser: UserProfile;
   initialReport?: SkinCareReportData | null;
 }
+
+const RETINOID_REGEX = /(adapalene|differin|marpalene|epiduo|acretin|tretinoin|retinoid|ديفرين|ماربالين|إبيدو|أكريتين|فيتامين A|ريتينويد)/i;
 
 export default function SkinCarePage({ currentUser, initialReport = null }: SkinCarePageProps) {
   const [skinType, setSkinType] = useState<string>('Oily');
@@ -19,7 +22,9 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
   const [error, setError] = useState<string | null>(null);
   const [reportData, setReportData] = useState<SkinCareReportData | null>(initialReport);
   const [showAnnotated, setShowAnnotated] = useState<boolean>(true);
-  const [isPregnantOrNursing, setIsPregnantOrNursing] = useState<boolean>(false);
+  const [isPregnantOrNursing, setIsPregnantOrNursing] = useState<boolean>(
+    Boolean(initialReport?.skincare_report?.pregnant_or_nursing)
+  );
 
   useEffect(() => {
     return () => {
@@ -27,12 +32,12 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
     };
   }, [previewUrl]);
 
-  const isRetinoidItem = (text: string) =>
-    /adapalene|differin|marpalene|epiduo|acretin|tretinoin|retinoid/i.test(text);
+  const isRetinoidItem = (text: string) => RETINOID_REGEX.test(text);
 
   useEffect(() => {
     if (initialReport) {
       setReportData(initialReport);
+      setIsPregnantOrNursing(Boolean(initialReport.skincare_report?.pregnant_or_nursing));
     }
   }, [initialReport]);
 
@@ -69,7 +74,13 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
     setError(null);
 
     try {
-      const res = await analyzeSkinCareApi(selectedFile, skinType, mainConcern, currentUser.id);
+      const res = await analyzeSkinCareApi(
+        selectedFile,
+        skinType,
+        mainConcern,
+        currentUser.id,
+        isPregnantOrNursing
+      );
       setReportData(res);
     } catch (err: any) {
       setError(err.message || 'Failed to analyze skin care image.');
@@ -79,6 +90,32 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
   };
 
   const report = reportData?.skincare_report;
+  const activePregnantSafe = isPregnantOrNursing || Boolean(report?.pregnant_or_nursing);
+
+  const safeMedications = (report?.pharmacy_medications || []).filter(
+    (m) => !activePregnantSafe || !isRetinoidItem(`${m.trade_name} ${m.active} ${m.usage}`)
+  );
+  const safeIngredients = (report?.active_ingredients || []).filter(
+    (ing) => !activePregnantSafe || !isRetinoidItem(ing)
+  );
+  const safeSpotTreatment = report
+    ? (activePregnantSafe && isRetinoidItem(report.targeted_spot_treatment)
+        ? 'كريم Azelaic Acid 20% (Skinoren / Azaderm) أو Niacinamide 5% — بديل آمن خالٍ من مشتقات فيتامين A أثناء الحمل والرضاعة.'
+        : report.targeted_spot_treatment)
+    : '';
+  const safeAmRoutine = (report?.am_routine || []).filter(
+    (step) => !activePregnantSafe || !isRetinoidItem(step)
+  );
+  const safePmRoutine = (report?.pm_routine || []).map((step) =>
+    activePregnantSafe && isRetinoidItem(step)
+      ? 'الدهان الموضعي الآمن: كريم Azelaic Acid 20% (Skinoren / Azaderm) أو Niacinamide 5%.'
+      : step
+  );
+
+  const sortedProbabilities = report?.class_probabilities
+    ? Object.entries(report.class_probabilities).sort((a, b) => b[1] - a[1])
+    : [];
+  const qualityIssues = report?.quality_checks?.quality_checks?.issues || [];
 
   // دالة تصدير الروشتة والروتين الصباحي والمسائي كملف PDF
   const handleExportRoutinePDF = () => {
@@ -91,13 +128,12 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
 
     const reportId = reportData.record_id ? `DERM-${String(reportData.record_id).padStart(4, '0')}` : `DERM-${Math.floor(1000 + Math.random() * 9000)}`;
     const reportDate = reportData.timestamp || new Date().toLocaleString();
-    const meds = report.pharmacy_medications || [];
 
     const html = `
       <!DOCTYPE html>
       <html>
       <head>
-        <title>SkinAI_DermCare_Prescription_${reportId}</title>
+        <title>SkinAI_DermCare_Prescription_${escapeHtml(reportId)}</title>
         <style>
           @page { size: A4; margin: 12mm; }
           * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
@@ -112,6 +148,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
           .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; font-size: 11px; }
           .info-grid span { display: block; font-size: 9px; color: #64748B; text-transform: uppercase; font-weight: 700; }
           .info-grid strong { display: block; font-size: 12px; color: #0F172A; margin-top: 2px; }
+          .preg-banner { background: #FEF3C7; border: 1.5px solid #D97706; color: #92400E; padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; margin-top: 10px; direction: rtl; }
           .diag-box { background: #F0FDFA; border: 2px solid #0D9488; border-radius: 10px; padding: 12px 16px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
           .diag-box h2 { margin: 0; font-size: 18px; color: #0F766E; }
           .diag-box p { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #1E293B; }
@@ -134,47 +171,53 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
           <div class="brand">
             <div class="badge">SKIN AI</div>
             <div>
-              <h1>AI DermCare & Acne Clinical Prescription</h1>
-              <p>Personalized Blemish Analysis, Pharmacy Trade Medications & AM/PM Regimen</p>
+              <h1>AI DermCare &amp; Acne Clinical Prescription</h1>
+              <p>Personalized Blemish Analysis, Pharmacy Trade Medications &amp; AM/PM Regimen</p>
             </div>
           </div>
           <div class="meta">
-            <div><strong>Prescription ID:</strong> ${reportId}</div>
-            <div><strong>Patient:</strong> ${currentUser.full_name} (${currentUser.user_code})</div>
-            <div><strong>Date:</strong> ${reportDate}</div>
+            <div><strong>Prescription ID:</strong> ${escapeHtml(reportId)}</div>
+            <div><strong>Patient:</strong> ${escapeHtml(currentUser.full_name)} (${escapeHtml(currentUser.user_code)})</div>
+            <div><strong>Date:</strong> ${escapeHtml(reportDate)}</div>
           </div>
         </div>
 
         <div class="info-grid">
-          <div><span>Analyzed Skin Type</span><strong>${report.skin_type_analyzed} Skin</strong></div>
-          <div><span>Erythema / Redness</span><strong>${report.biomarkers.erythema_redness_index}%</strong></div>
-          <div><span>PIH Dark Spots</span><strong>${report.biomarkers.pigmentation_pih_index}%</strong></div>
-          <div><span>Sebum / Oiliness</span><strong>${report.biomarkers.sebum_oiliness_index}%</strong></div>
+          <div><span>Analyzed Skin Type</span><strong>${escapeHtml(report.skin_type_analyzed)} Skin</strong></div>
+          <div><span>Erythema / Redness</span><strong>${escapeHtml(report.biomarkers.erythema_redness_index)}%</strong></div>
+          <div><span>PIH Dark Spots</span><strong>${escapeHtml(report.biomarkers.pigmentation_pih_index)}%</strong></div>
+          <div><span>Sebum / Oiliness</span><strong>${escapeHtml(report.biomarkers.sebum_oiliness_index)}%</strong></div>
         </div>
+
+        ${activePregnantSafe ? `
+          <div class="preg-banner">
+            وضع أمان الحمل والرضاعة مفعّل: تم استبعاد جميع مشتقات فيتامين A والريتينويدات من هذه الروشتة واستبدالها ببدائل آمنة (مثل Azelaic Acid / Niacinamide / Panthenol). يُنصح بمراجعة الطبيب قبل الاستخدام.
+          </div>
+        ` : ''}
 
         <div class="diag-box">
           <div>
-            <h2>${report.detected_condition}</h2>
-            <p>${report.arabic_title}</p>
+            <h2>${escapeHtml(report.detected_condition)}</h2>
+            <p>${escapeHtml(report.arabic_title)}</p>
           </div>
           <div style="text-align:right">
             <span style="font-size:10px;color:#0F766E;font-weight:800;">AI CONFIDENCE</span>
-            <div style="font-size:20px;font-weight:900;color:#0F172A;">${report.confidence_percent}%</div>
+            <div style="font-size:20px;font-weight:900;color:#0F172A;">${escapeHtml(report.confidence_percent)}%</div>
           </div>
         </div>
 
         <div class="imgs">
           <div class="img-card">
             <h4>Original Smartphone Capture</h4>
-            <img src="${report.original_image_base64}" />
+            <img src="${escapeHtml(report.original_image_base64)}" />
           </div>
           <div class="img-card">
-            <h4>AI Blemish & Erythema Target Map</h4>
-            <img src="${report.annotated_map_base64}" />
+            <h4>AI Blemish &amp; Erythema Target Map</h4>
+            <img src="${escapeHtml(report.annotated_map_base64)}" />
           </div>
         </div>
 
-        <div class="sec-title">Suggested Pharmacy Medications & Trade Names (الأدوية والمراهم المقترحة من الصيدلية)</div>
+        <div class="sec-title">Suggested Pharmacy Medications &amp; Trade Names (الأدوية والمراهم المقترحة من الصيدلية)</div>
         <table>
           <thead>
             <tr>
@@ -184,11 +227,11 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
             </tr>
           </thead>
           <tbody>
-            ${meds.map(m => `
+            ${safeMedications.map(m => `
               <tr>
-                <td><strong style="color:#0F766E;">${m.trade_name}</strong></td>
-                <td>${m.active}</td>
-                <td>${m.usage}</td>
+                <td><strong style="color:#0F766E;">${escapeHtml(m.trade_name)}</strong></td>
+                <td>${escapeHtml(m.active)}</td>
+                <td>${escapeHtml(m.usage)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -199,20 +242,20 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
           <div class="r-card">
             <h4>☀️ الروتين الصباحي (Morning AM Routine)</h4>
             <ul>
-              ${report.am_routine.map(s => `<li>${s}</li>`).join('')}
+              ${safeAmRoutine.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
             </ul>
           </div>
           <div class="r-card">
             <h4>🌙 الروتين المسائي (Evening PM Routine)</h4>
             <ul>
-              ${report.pm_routine.map(s => `<li>${s}</li>`).join('')}
+              ${safePmRoutine.map(s => `<li>${escapeHtml(s)}</li>`).join('')}
             </ul>
           </div>
         </div>
 
         <div class="footer">
-          <span>Archived in SkinAI SQLite Database under Account ${currentUser.user_code}</span>
-          <span>For educational & assistive dermatological guidance • Consult a pharmacist/dermatologist before use</span>
+          <span>Archived in SkinAI SQLite Database under Account ${escapeHtml(currentUser.user_code)}</span>
+          <span>For educational &amp; assistive dermatological guidance • Consult a pharmacist/dermatologist before use</span>
         </div>
 
         <script>
@@ -310,7 +353,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
               <div>
                 <div className="text-xs font-bold text-amber-300">حالة الحمل أو الرضاعة (فحص سلامة الريتينويد)</div>
                 <div className="text-[10px] text-slate-400">
-                  فعّل الخيار ده لحجب مشتقات فيتامين A (Differin / Acretin / Epiduo) أوتوماتيكياً
+                  فعّل الخيار ده لحجب مشتقات فيتامين A (Differin / Acretin / Epiduo) من الروشتة والروتين وملف الـ PDF
                 </div>
               </div>
               <input
@@ -374,7 +417,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          {/* Left Column: Visual Biomarker Map & Indices */}
+          {/* Left Column: Visual Biomarker Map, Indices & Class Probabilities */}
           <div className="lg:col-span-5 space-y-6">
             <div className="medvolve-card p-5 rounded-3xl space-y-4">
               <div className="flex justify-between items-center">
@@ -415,6 +458,35 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   </div>
                 ))}
               </div>
+
+              {sortedProbabilities.length > 0 && (
+                <div className="pt-4 border-t border-slate-800/80 space-y-2.5">
+                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="flex items-center gap-1.5">
+                      <BarChart3 className="w-3.5 h-3.5 text-teal-400" /> 6-Class Model Probabilities
+                    </span>
+                    <span className="font-mono text-[10px] text-teal-400">
+                      Abstain Thr: {report.abstain_threshold_percent ?? 63}%
+                    </span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {sortedProbabilities.map(([clsName, prob]) => (
+                      <div key={clsName} className="space-y-1">
+                        <div className="flex justify-between text-[10px] font-mono">
+                          <span className="text-slate-300">{clsName}</span>
+                          <span className="text-teal-300 font-bold">{prob}%</span>
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-teal-400 to-cyan-400"
+                            style={{ width: `${Math.min(100, Math.max(2, prob))}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -432,8 +504,17 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
 
               {report.abstained && (
                 <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-amber-300 text-xs font-bold" dir="rtl">
-                  ⚠️ الثقة أقل من الحد الآمن ({report.abstain_threshold_percent}%) — امتنع الموديل عن التخمين. يُرجى إعادة التصوير بإضاءة طبيعية واضحة.
+                  ⚠️ {report.predicted_class === 'quality_rejected'
+                    ? 'الصورة لم تجتز بوابة الجودة البصرية (إضاءة أو دقة أو تشويش غير مناسب) — يُرجى إعادة التصوير بوضوح.'
+                    : `الثقة أقل من الحد الآمن (${report.abstain_threshold_percent}%) — امتنع الموديل عن التخمين. يُرجى إعادة التصوير بإضاءة طبيعية واضحة.`}
                 </div>
+              )}
+              {qualityIssues.length > 0 && (
+                <ul className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs space-y-1" dir="rtl">
+                  {qualityIssues.map((iss, idx) => (
+                    <li key={idx}>• {iss}</li>
+                  ))}
+                </ul>
               )}
               {report.out_of_scope && (
                 <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/35 text-rose-300 text-xs font-bold" dir="rtl">
@@ -445,9 +526,9 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   ✅ البشرة تبدو صافية وصحية — الروتين المقترح وقائي فقط بدون أدوية حبوب.
                 </div>
               )}
-              {isPregnantOrNursing && (
+              {activePregnantSafe && (
                 <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs" dir="rtl">
-                  🤰 <strong>وضع أمان الحمل والرضاعة مفعّل:</strong> تم استبعاد مشتقات فيتامين A (Adapalene / Tretinoin)؛ يُفضّل استشارة الطبيب قبل أي علاج موضعي.
+                  🤰 <strong>وضع أمان الحمل والرضاعة مفعّل:</strong> تم استبعاد جميع مشتقات فيتامين A والريتينويدات من الأدوية والروتين والـ PDF واستبدالها ببدائل آمنة؛ يُفضّل استشارة الطبيب قبل أي علاج موضعي.
                 </div>
               )}
 
@@ -461,13 +542,13 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
               </p>
 
               {/* قسم الأدوية والمراهم المقترحة من الصيدلية (Pharmacy Trade Names) */}
-              {report.pharmacy_medications && report.pharmacy_medications.length > 0 && (
+              {safeMedications.length > 0 && (
                 <div className="space-y-3 pt-2" dir="rtl">
                   <h3 className="text-xs font-black text-teal-400 flex items-center gap-2">
                     <Stethoscope className="w-4 h-4" /> الأدوية والمراهم المقترحة من الصيدلية (Pharmacy Medications & Trade Names):
                   </h3>
                   <div className="grid grid-cols-1 gap-2.5">
-                    {report.pharmacy_medications.filter((m) => !isPregnantOrNursing || !isRetinoidItem(`${m.trade_name} ${m.active}`)).map((med, i) => (
+                    {safeMedications.map((med, i) => (
                       <div key={i} className="p-3.5 rounded-2xl bg-slate-950/85 border border-teal-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                           <div className="text-xs font-black text-white">{med.trade_name}</div>
@@ -487,7 +568,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   <Pill className="w-4 h-4" /> ملخص التدخل الموضعي السريع (Targeted Spot Summary):
                 </div>
                 <p className="text-xs text-white leading-relaxed font-medium">
-                  {report.targeted_spot_treatment}
+                  {safeSpotTreatment}
                 </p>
               </div>
 
@@ -496,7 +577,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   Active Scientific Compounds (المواد الفعالة العلمية):
                 </span>
                 <div className="flex flex-wrap gap-2">
-                  {report.active_ingredients.filter((ing) => !isPregnantOrNursing || !isRetinoidItem(ing)).map((ing, idx) => (
+                  {safeIngredients.map((ing, idx) => (
                     <span
                       key={idx}
                       className="px-3 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/30 text-xs font-bold text-cyan-300"
@@ -515,7 +596,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   <Sun className="w-4 h-4" /> الروتين الصباحي (AM Routine)
                 </h3>
                 <ul className="space-y-2.5 text-xs text-slate-200">
-                  {report.am_routine.map((step, i) => (
+                  {safeAmRoutine.map((step, i) => (
                     <li key={i} className="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
                       <span className="font-black text-amber-400">{i + 1}.</span>
                       <span>{step}</span>
@@ -529,7 +610,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   <Moon className="w-4 h-4" /> الروتين المسائي (PM Routine)
                 </h3>
                 <ul className="space-y-2.5 text-xs text-slate-200">
-                  {report.pm_routine.map((step, i) => (
+                  {safePmRoutine.map((step, i) => (
                     <li key={i} className="flex items-start gap-2 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80">
                       <span className="font-black text-cyan-400">{i + 1}.</span>
                       <span>{step}</span>

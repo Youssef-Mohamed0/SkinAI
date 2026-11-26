@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Lock, BadgeCheck, CheckCircle2, AlertCircle, ShieldAlert } from 'lucide-react';
 import { updateProfileApi, UserProfile } from '../services/api';
 
@@ -15,6 +15,11 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setFullName(currentUser.full_name);
+    setEmail(currentUser.email);
+  }, [currentUser.full_name, currentUser.email]);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -140,9 +145,10 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
                 </label>
                 <input
                   type="password"
+                  minLength={4}
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Enter new password if you want to change it"
+                  placeholder="Min 4 characters (leave blank to keep current)"
                   className="w-full bg-slate-950 border border-slate-800 focus:border-cyan-400 rounded-xl p-2.5 text-white focus:outline-none"
                 />
               </div>

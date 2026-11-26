@@ -4,7 +4,6 @@ import {
   Microscope, Droplets, ShieldCheck, Sun, CheckCircle2, 
   ArrowLeft, Pill, Flame, ArrowDown, Lock, FileDown
 } from 'lucide-react';
-import skincareHeroImg from './skincare-hero.jpg.jpg';
 
 export type LandingSubMode = 'gateway' | 'oncology' | 'skincare';
 
@@ -14,8 +13,8 @@ interface LandingPageProps {
   onEnterWorkspace: (suite: 'oncology' | 'skincare') => void;
 }
 
-const ONCOLOGY_DEMO_IMG = "https://upload.wikimedia.org/wikipedia/commons/6/6c/Melanoma.jpg";
-const SKINCARE_DEMO_IMG = skincareHeroImg;
+const ONCOLOGY_DEMO_IMG = "/oncology-hero.jpg";
+const SKINCARE_DEMO_IMG = "/skincare-hero.webp";
 
 export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace }: LandingPageProps) {
   const [hoveredCard, setHoveredCard] = useState<'oncology' | 'skincare' | null>(null);
@@ -62,7 +61,7 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
             </h1>
 
             <p className="text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-              Powered by a dual-stage deep learning pipeline trained on hybrid clinical & dermoscopic datasets (HAM10000 + PAD-UFES-20). Filter synthetic imagery, quantify malignancy probability, inspect real-time Grad-CAM activation maps, and track lesion evolution over time.
+              Powered by a dual-stage pipeline trained on hybrid clinical & dermoscopic datasets (HAM10000 + PAD-UFES-20). Verify optical image quality, quantify calibrated malignancy probability, inspect real-time Grad-CAM activation maps, and track lesion evolution over time.
             </p>
 
             <div className="flex flex-wrap gap-4 pt-2">
@@ -82,8 +81,8 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
 
             <div className="grid grid-cols-3 gap-4 pt-6 max-w-xl">
               <div className="medvolve-card p-4 rounded-2xl">
-                <div className="text-2xl font-black text-white">Dual-AI</div>
-                <p className="text-[11px] text-cyan-400 font-semibold mt-0.5">Authenticity + Risk</p>
+                <div className="text-2xl font-black text-white">Dual-Stage</div>
+                <p className="text-[11px] text-cyan-400 font-semibold mt-0.5">Quality Gate + Risk</p>
               </div>
               <div className="medvolve-card p-4 rounded-2xl">
                 <div className="text-2xl font-black text-teal-400">Grad-CAM</div>
@@ -138,10 +137,10 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
               <div className="mt-5 space-y-3 bg-[#060a17]/90 p-4 rounded-2xl border border-slate-800">
                 <div className="flex justify-between items-center">
                   <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                    <Scan className="w-4 h-4 text-teal-400" /> Authenticity Verification
+                    <Scan className="w-4 h-4 text-teal-400" /> Optical Quality Gate
                   </span>
                   <span className="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                    99.2% GENUINE
+                    99.0% QUALITY VERIFIED
                   </span>
                 </div>
 
@@ -177,9 +176,9 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
                 <div className="p-3.5 bg-teal-500/10 text-teal-400 w-fit rounded-2xl border border-teal-500/20">
                   <Scan className="w-6 h-6" />
                 </div>
-                <h3 className="text-white font-bold text-lg">Synthetic & Deepfake Filter</h3>
+                <h3 className="text-white font-bold text-lg">OpenCV Optical Quality Gate</h3>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Screens uploaded images before classification to verify genuine optical/dermoscopic capture and reject AI-generated artifacts.
+                  Screens uploaded images for sharpness, exposure, contrast, minimum resolution, and static noise before clinical classification.
                 </p>
               </div>
 
@@ -214,7 +213,7 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
               {[
                 { step: '01', title: 'Tag & Upload Scan', desc: 'Assign a Patient ID & anatomical body site, then upload a dermoscopic or clinical smartphone photo.' },
-                { step: '02', title: 'Dual Neural Inference', desc: 'Model 1 verifies image authenticity while Model 2 computes calibrated malignancy probability.' },
+                { step: '02', title: 'Quality Gate & Neural Triage', desc: 'OpenCV checks image clarity & exposure while MobileNetV2 computes calibrated malignancy probability.' },
                 { step: '03', title: 'Grad-CAM & PDF Export', desc: 'Compare original vs heatmap overlays, track risk progression, and export a clinical A4 PDF report.' }
               ].map((item, i) => (
                 <div key={i} className="medvolve-card p-7 rounded-3xl text-left space-y-3">
@@ -447,7 +446,7 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
         <div className="lg:col-span-7 space-y-7 text-left">
           <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold shadow-lg shadow-cyan-500/5">
             <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-            <span>SkinAI Medvolve v2.3 • Triple-Model Clinical Dermatology Platform</span>
+            <span>SkinAI Medvolve v2.6 • Dual-Track Clinical Dermatology Platform</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-white">
@@ -459,7 +458,7 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
           </h1>
 
           <p className="text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-            SkinAI bridges clinical dermoscopic oncology with everyday facial skincare intelligence. Powered by three specialized neural pipelines: Deepfake Authenticity Screening, Grad-CAM Melanoma Classification, and CIELAB Acne & Pharmacy Regimen Prescription.
+            SkinAI bridges clinical dermoscopic oncology with everyday facial skincare intelligence. Powered by OpenCV Optical Quality Screening, calibrated Grad-CAM Oncology Classification, and SkinCare v4 + CIELAB Pharmacy Regimen Advisor.
           </p>
 
           <div className="flex flex-wrap gap-4 pt-2">
@@ -479,12 +478,12 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
 
           <div className="grid grid-cols-3 gap-4 pt-6 max-w-xl">
             <div className="medvolve-card p-4 rounded-2xl">
-              <div className="text-2xl font-black text-white">3 Models</div>
-              <p className="text-[11px] text-cyan-400 font-semibold mt-0.5">Auth + Cancer + Acne</p>
+              <div className="text-2xl font-black text-white">2 Neural</div>
+              <p className="text-[11px] text-cyan-400 font-semibold mt-0.5">+ OpenCV Quality Gate</p>
             </div>
             <div className="medvolve-card p-4 rounded-2xl">
-              <div className="text-2xl font-black text-teal-400">+50,000</div>
-              <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Hybrid Training Images</p>
+              <div className="text-2xl font-black text-teal-400">20,120+</div>
+              <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Labeled Derm Images</p>
             </div>
             <div className="medvolve-card p-4 rounded-2xl">
               <div className="text-2xl font-black text-blue-400">SQLite DB</div>
@@ -506,7 +505,7 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
                 </span>
               </div>
               <span className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-bold">
-                3 ENGINES ONLINE
+                DUAL ENGINES ONLINE
               </span>
             </div>
 
@@ -538,7 +537,7 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
                   <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
                     <div className="h-full w-[92%] bg-gradient-to-r from-cyan-400 via-amber-400 to-rose-500" />
                   </div>
-                  <p className="text-[10px] text-slate-400">Deepfake Screener + SQLite Archive + A4 PDF Report</p>
+                  <p className="text-[10px] text-slate-400">Image Quality Gate + SQLite Archive + A4 PDF Report</p>
                 </div>
               </div>
             </div>
@@ -578,7 +577,7 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
 
             <div className="pt-2 flex items-center justify-between text-[11px] text-slate-400 px-1">
               <span className="flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-cyan-400" /> SHA-256 Multi-User Accounts
+                <Lock className="w-3.5 h-3.5 text-cyan-400" /> bcrypt + JWT Accounts
               </span>
               <span className="flex items-center gap-1.5">
                 <FileDown className="w-3.5 h-3.5 text-teal-400" /> Instant PDF Prescriptions
@@ -592,7 +591,7 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
       <section className="py-10 border-y border-cyan-500/15 bg-[#050915]/80">
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            { icon: Scan, title: 'Authenticity Shield', desc: 'Filters out AI-generated & synthetic images prior to clinical inference.', color: 'text-cyan-400' },
+            { icon: Scan, title: 'Optical Quality Gate', desc: 'Filters blurry, low-resolution, blank, and static-noise images prior to inference.', color: 'text-cyan-400' },
             { icon: Layers, title: 'Grad-CAM Heatmaps', desc: 'Visualizes exact convolutional pixel activations driving cancer predictions.', color: 'text-rose-400' },
             { icon: Pill, title: 'Pharmacy Medications', desc: 'Matches skin types with exact trade ointments (Differin, Epiduo, Skinoren).', color: 'text-teal-400' },
             { icon: Database, title: 'Dual SQLite Tracking', desc: 'Saves both oncology scans and acne routines under each user account.', color: 'text-blue-400' },
@@ -671,7 +670,7 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
                 </div>
                 <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
                   <Scan className="w-4 h-4 text-teal-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200">Deepfake Screener</span>
+                  <span className="text-xs font-semibold text-slate-200">Image Quality Gate</span>
                 </div>
                 <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
                   <Database className="w-4 h-4 text-blue-400 shrink-0" />
@@ -772,9 +771,9 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="medvolve-card p-7 rounded-3xl space-y-3">
               <div className="text-xs font-mono font-bold text-cyan-400">STAGE 01 • INPUT INTEGRITY</div>
-              <h3 className="text-lg font-bold text-white">Deepfake & Optical Screening</h3>
+              <h3 className="text-lg font-bold text-white">OpenCV Optical Quality Gate</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                Before running clinical predictions, `authenticity_detector.h5` verifies that the uploaded image is a genuine camera/dermoscopic capture and not synthetic AI art.
+                Before running clinical predictions, our OpenCV Image Quality Gate verifies resolution, sharpness, exposure, contrast, and natural texture.
               </p>
             </div>
             <div className="medvolve-card p-7 rounded-3xl space-y-3">
@@ -786,9 +785,9 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
             </div>
             <div className="medvolve-card p-7 rounded-3xl space-y-3">
               <div className="text-xs font-mono font-bold text-teal-400">STAGE 03 • DERMCARE CORE</div>
-              <h3 className="text-lg font-bold text-white">Acne Classifier + Pharmacy Matrix</h3>
+              <h3 className="text-lg font-bold text-white">Acne Classifier v4 + Pharmacy Matrix</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                `skincare_classifier.h5` works alongside OpenCV CIELAB color-space channels to measure redness and sebum, mapping findings to trade-name ointments and AM/PM routines.
+                `skincare_classifier_v4.keras` works alongside OpenCV CIELAB color-space channels and a 0.63 abstain gate to map findings to pharmacy ointments and AM/PM routines.
               </p>
             </div>
           </div>

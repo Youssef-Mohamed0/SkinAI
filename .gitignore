@@ -1,5 +1,6 @@
 venv/
 .venv/
+.aeo/
 __pycache__/
 *.pyc
 backend/skinai_history.db

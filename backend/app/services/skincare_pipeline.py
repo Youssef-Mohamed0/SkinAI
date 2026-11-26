@@ -1,5 +1,6 @@
 import os
 import io
+import re
 import json
 import cv2
 import base64
@@ -7,12 +8,18 @@ import numpy as np
 from PIL import Image, ImageOps
 import tensorflow as tf
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
+from app.services.quality_gate import evaluate_image_quality_gate
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODEL_DIR = os.path.join(BASE_DIR, "ml_models")
 
 SKINCARE_CONFIG_PATH = os.path.join(MODEL_DIR, "skincare_config.json")
 SKINCARE_METRICS_PATH = os.path.join(MODEL_DIR, "skincare_metrics.json")
+
+RETINOID_PATTERN = re.compile(
+    r"(adapalene|differin|marpalene|epiduo|acretin|tretinoin|retinoid|ديفرين|ماربالين|إبيدو|أكريتين|فيتامين A|ريتينويد)",
+    re.IGNORECASE,
+)
 
 DEFAULT_CLASS_NAMES = [
     "comedonal_acne",
@@ -117,12 +124,19 @@ class SkinCareAdvisorService:
         image_bytes: bytes,
         skin_type: str = "Oily",
         main_concern: str = "Auto-Detect",
+        pregnant_or_nursing: bool = False,
     ) -> dict:
         try:
             pil_img = Image.open(io.BytesIO(image_bytes))
             pil_img = ImageOps.exif_transpose(pil_img).convert("RGB")
         except Exception:
             raise ValueError("Invalid image file.")
+
+        orig_size = pil_img.size
+        if max(orig_size) > 1024:
+            pil_img.thumbnail((1024, 1024), Image.LANCZOS)
+
+        quality_result = evaluate_image_quality_gate(pil_img, orig_size=orig_size)
 
         img_rgb = np.array(pil_img, dtype=np.uint8)
         img_bgr = cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR)
@@ -162,7 +176,31 @@ class SkinCareAdvisorService:
         temperature = float(self.config.get("temperature", 1.0))
         oos_class = str(self.config.get("out_of_scope_class", "other_not_in_scope"))
 
-        if main_concern != "Auto-Detect":
+        # Run model inference first whenever loaded so class_probabilities are real even for manual focus
+        if self.model is not None:
+            tensor_in = self._preprocess_for_model(pil_img)
+            raw_preds = self.model.predict(tensor_in, verbose=0)[0]
+            cal_probs = _softmax_temperature(raw_preds, temperature)
+            n_out = min(len(cal_probs), len(self.class_names))
+            class_probabilities = {
+                self.class_names[i]: round(float(cal_probs[i] * 100.0), 1)
+                for i in range(n_out)
+            }
+            pred_idx = int(np.argmax(cal_probs[:n_out]))
+            top_prob = float(cal_probs[pred_idx])
+            model_confidence = top_prob * 100.0
+            model_pred_class = self.class_names[pred_idx]
+        else:
+            top_prob = 0.0
+            model_pred_class = None
+
+        # Reject blank / pure white / pure black / static-noise / <120px inputs before returning clear_skin
+        if not quality_result["is_authentic"]:
+            abstained = True
+            condition_key = "uncertain_abstain"
+            predicted_class = "quality_rejected"
+            model_confidence = 0.0
+        elif main_concern != "Auto-Detect":
             concern_map = {
                 "Whitehead / Pustule": "whitehead_pustule",
                 "Red Inflammatory Pimples": "inflammatory_acne",
@@ -173,22 +211,11 @@ class SkinCareAdvisorService:
             }
             condition_key = concern_map.get(main_concern, "inflammatory_acne")
             predicted_class = condition_key
-        elif self.model is not None:
-            tensor_in = self._preprocess_for_model(pil_img)
-            raw_preds = self.model.predict(tensor_in, verbose=0)[0]
-            cal_probs = _softmax_temperature(raw_preds, temperature)
-
-            n_out = min(len(cal_probs), len(self.class_names))
-            class_probabilities = {
-                self.class_names[i]: round(float(cal_probs[i] * 100.0), 1)
-                for i in range(n_out)
-            }
-
-            pred_idx = int(np.argmax(cal_probs[:n_out]))
-            top_prob = float(cal_probs[pred_idx])
-            model_confidence = top_prob * 100.0
-            predicted_class = self.class_names[pred_idx]
-
+            if class_probabilities:
+                mapped_model_key = "inflammatory_acne" if condition_key == "whitehead_pustule" else condition_key
+                model_confidence = float(class_probabilities.get(mapped_model_key, model_confidence or 0.0))
+        elif self.model is not None and model_pred_class is not None:
+            predicted_class = model_pred_class
             print(
                 f"🔍 [SkinCare v4] Pred={predicted_class} | Conf={model_confidence:.1f}% | "
                 f"AbstainThr={abstain_threshold * 100:.1f}%"
@@ -216,29 +243,36 @@ class SkinCareAdvisorService:
             else:
                 condition_key = "comedonal_acne"
             predicted_class = condition_key
+            model_confidence = float(np.clip(60.0 + (redness_score * 0.2), 60.0, 82.0))
 
         annotated_b64 = self._create_annotated_skin_map(img_resized, A_chan, L_chan, condition_key)
         original_b64 = self._encode_bgr(img_resized)
-        prescription = self._build_clinical_prescription(condition_key, skin_type)
-
-        final_conf = (
-            model_confidence
-            if model_confidence is not None
-            else float(np.clip(82.0 + (redness_score * 0.12), 84.5, 96.8))
+        prescription = self._build_clinical_prescription(
+            condition_key=condition_key,
+            skin_type=skin_type,
+            pregnant_or_nursing=pregnant_or_nursing,
         )
+
+        if not quality_result["is_authentic"] and quality_result["quality_checks"]["issues"]:
+            issues_txt = " — ".join(quality_result["quality_checks"]["issues"])
+            prescription["explanation"] = f"تم رفض الصورة بواسطة بوابة جودة الصورة: {issues_txt}"
+
+        final_conf = model_confidence if model_confidence is not None else 0.0
 
         return {
             "detected_condition": prescription["title"],
             "arabic_title": prescription["arabic_title"],
             "severity": prescription["severity"],
-            "confidence_percent": round(final_conf, 1),
+            "confidence_percent": round(float(final_conf), 1),
             "skin_type_analyzed": skin_type,
+            "pregnant_or_nursing": bool(pregnant_or_nursing),
             "predicted_class": predicted_class,
             "abstained": abstained,
             "out_of_scope": out_of_scope,
             "abstain_threshold_percent": round(abstain_threshold * 100.0, 1),
             "class_probabilities": class_probabilities,
             "model_file": self.model_file,
+            "quality_checks": quality_result,
             "biomarkers": {
                 "erythema_redness_index": round(redness_score, 1),
                 "pigmentation_pih_index": round(pigmentation_score, 1),
@@ -291,11 +325,20 @@ class SkinCareAdvisorService:
         return self._encode_bgr(blended)
 
     def _encode_bgr(self, img_bgr):
-        _, buffer = cv2.imencode(".png", img_bgr)
-        return f"data:image/png;base64,{base64.b64encode(buffer).decode('utf-8')}"
+        ok, buffer = cv2.imencode(".jpg", img_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+        if not ok:
+            raise ValueError("Failed to encode skincare image.")
+        return f"data:image/jpeg;base64,{base64.b64encode(buffer).decode('utf-8')}"
 
-    def _build_clinical_prescription(self, condition_key: str, skin_type: str) -> dict:
+    def _build_clinical_prescription(
+        self,
+        condition_key: str,
+        skin_type: str,
+        pregnant_or_nursing: bool = False,
+    ) -> dict:
         is_gentle = skin_type in ["Dry", "Sensitive"]
+        use_pregnancy_safe = bool(pregnant_or_nursing)
+        use_safe_non_retinoid = is_gentle or use_pregnancy_safe
 
         irritation_entry = {
             "title": "Barrier Impairment / Redness, Rosacea & Eczema",
@@ -335,22 +378,22 @@ class SkinCareAdvisorService:
                 "severity": "Moderate Inflammatory",
                 "explanation": "المسام مسدودة بـ Sebum وبكتيريا C. acnes مما تسبب في تكوين بؤرة بيضاء محاطة بهالة التهابية حمراء. يمنع عصرها باليد تماماً لتجنب ترك ندبة أو حفرة دائمة.",
                 "spot_treatment": (
-                    "كريم Skinoren (Azelaic Acid) أو محلول Clindasol 1% الموضعي على رأس الحباية مرتين يومياً + لاصقات الحبوب (Hydrocolloid Acne Patches)."
-                    if is_gentle
+                    "كريم Skinoren (Azelaic Acid 20%) أو جل Clindasol 1% الموضعي على رأس الحباية مرتين يومياً + لاصقات الحبوب (Hydrocolloid Acne Patches)."
+                    if use_safe_non_retinoid
                     else "جل Differin 0.1% (أو Marpalene) أو جل Acnex / Benzoyl Peroxide 2.5% يوضع كنقطة صغيرة على الحباية فقط ليلاً لتجفيفها وقتل البكتيريا."
                 ),
                 "active_ingredients": (
                     ["Azelaic Acid 15-20%", "Clindamycin 1%", "Niacinamide 5%", "Hydrocolloid Patches"]
-                    if is_gentle
+                    if use_safe_non_retinoid
                     else ["Adapalene 0.1% (Vitamin A)", "Benzoyl Peroxide 2.5%", "Salicylic Acid 2%", "Niacinamide 5%"]
                 ),
                 "pharmacy_medications": (
                     [
-                        {"trade_name": "Skinoren Cream / Azaderm (سكينورين أو أزاديرم)", "active": "Azelaic Acid 20%", "usage": "نقطة على الحباية مرتين يومياً (آمن للبشرة الحساسة)"},
+                        {"trade_name": "Skinoren Cream / Azaderm (سكينورين أو أزاديرم)", "active": "Azelaic Acid 20%", "usage": "نقطة على الحباية مرتين يومياً (آمن للحمل والرضاعة والبشرة الحساسة)"},
                         {"trade_name": "Clindasol Gel / Dalacin-T (كلينداسول جل)", "active": "Clindamycin 1%", "usage": "دهان موضعي على الرأس الأبيض صباحاً ومساءً"},
                         {"trade_name": "La Roche-Posay Cicaplast Baume B5", "active": "Panthenol 5% + Madecassoside", "usage": "مرطب مرمم حول الحباية لمنع التقشير والاحمرار"},
                     ]
-                    if is_gentle
+                    if use_safe_non_retinoid
                     else [
                         {"trade_name": "Differin 0.1% Gel / Marpalene (ديفرين أو ماربالين جل)", "active": "Adapalene 0.1% (Retinoid)", "usage": "مسحة خفيفة على الحبوب ليلاً فقط في الظلام"},
                         {"trade_name": "Epiduo Gel / Acnex (إبيدو جل)", "active": "Adapalene + Benzoyl Peroxide", "usage": "نقطة موضعية على الحباية الملتهبة ليلاً لتجفيفها سريعاً"},
@@ -362,24 +405,24 @@ class SkinCareAdvisorService:
                 "title": "Inflammatory Papular Acne",
                 "arabic_title": "حبوب حمراء ملتهبة تحت السطح (Papular Acne)",
                 "severity": "Moderate-High Erythema",
-                "explanation": "التهاب نشط داخل جدار المسام يظهر على شكل حبوب حمراء مؤلمة. يحتاج لمضادات التهاب موضعية ومشتقات فيتامين A لتنظيم المسام.",
+                "explanation": "التهاب نشط داخل جدار المسام يظهر على شكل حبوب حمراء مؤلمة. يحتاج لمضادات التهاب موضعية آمنة وتنظيم لإفرازات المسام.",
                 "spot_treatment": (
-                    "كريم Skinoren / Azaderm + جل Clindasol 1% لتهدئة الالتهاب دون إضعاف حاجز البشرة الجافة/الحساسة."
-                    if is_gentle
+                    "كريم Skinoren / Azaderm (Azelaic Acid 20%) + جل Clindasol 1% لتهدئة الالتهاب بأمان تام دون مشتقات فيتامين A."
+                    if use_safe_non_retinoid
                     else "جل Epiduo (Adapalene 0.1% + Benzoyl Peroxide 2.5%) أو Differin Gel نقطة خفيفة على الحبوب الملتهبة ليلاً."
                 ),
                 "active_ingredients": (
-                    ["Azelaic Acid 15-20%", "Clindamycin 1%", "Centella Asiatica (Cica)", "Ceramides"]
-                    if is_gentle
+                    ["Azelaic Acid 15-20%", "Clindamycin 1%", "Niacinamide 5%", "Panthenol (Vitamin B5)"]
+                    if use_safe_non_retinoid
                     else ["Adapalene 0.1% (Retinoid)", "Benzoyl Peroxide 2.5%", "Salicylic Acid 2%", "Zinc PCA"]
                 ),
                 "pharmacy_medications": (
                     [
-                        {"trade_name": "Azaderm / Skinoren Cream (أزاديرم أو سكينورين)", "active": "Azelaic Acid 20%", "usage": "دهان على الحبوب الحمراء مساءً لتهدئة الالتهاب"},
+                        {"trade_name": "Azaderm / Skinoren Cream (أزاديرم أو سكينورين)", "active": "Azelaic Acid 20%", "usage": "دهان على الحبوب الحمراء مساءً لتهدئة الالتهاب بأمان"},
                         {"trade_name": "Clindasol Solution / Gel (كلينداسول)", "active": "Clindamycin 1% Antibiotic", "usage": "نقطة على الحباية الملتهبة مرتين يومياً لمدة 7 أيام"},
                         {"trade_name": "Topigent / Shan Soothing Gel", "active": "Panthenol + Ceramides", "usage": "مرطب طبي خفيف صباحاً ومساءً"},
                     ]
-                    if is_gentle
+                    if use_safe_non_retinoid
                     else [
                         {"trade_name": "Epiduo Gel (إبيدو جل)", "active": "Adapalene 0.1% + Benzoyl Peroxide 2.5%", "usage": "نقطة صغيرة على الحبوب الحمراء ليلاً (3-4 مرات أسبوعياً)"},
                         {"trade_name": "Differin Gel / Acretin 0.025% (ديفرين أو أكريتين)", "active": "Retinoid (Vitamin A Derivative)", "usage": "مسحة بحجم حبة البازلاء ليلاً بعد الغسول بـ 20 دقيقة"},
@@ -391,24 +434,24 @@ class SkinCareAdvisorService:
                 "title": "Post-Inflammatory Hyperpigmentation (PIH)",
                 "arabic_title": "آثار حبوب بنية وتصبغات ما بعد الالتهاب (PIH)",
                 "severity": "Pigmentary Sequelae",
-                "explanation": "بقع بنية أو داكنة مسطحة ناتجة عن إفراز الميلانين الزائد بعد شفاء حبوب سابقة. العلاج يعتمد على مثبطات الميلانين والتجديد الخلوي مع حماية صارمة من الشمس.",
+                "explanation": "بقع بنية أو داكنة مسطحة ناتجة عن إفراز الميلانين الزائد بعد شفاء حبوب سابقة. العلاج يعتمد على مثبطات الميلانين والتجديد الآمن مع حماية صارمة من الشمس.",
                 "spot_treatment": (
-                    "سيروم Alpha Arbutin 2% + Niacinamide 5% مع كريم Skinoren (Azelaic Acid) ليلاً لتفتيح الآثار البنية بأمان تام."
-                    if is_gentle
+                    "سيروم Niacinamide 5% مع كريم Skinoren (Azelaic Acid 20%) ليلاً لتفتيح الآثار البنية بأمان تام."
+                    if use_safe_non_retinoid
                     else "سيروم Niacinamide 10% + Alpha Arbutin صباحاً، مع استخدام جل Differin 0.1% أو Acretin 0.025% ليلاً لتسريع تبديل طبقات الجلد المتصبغة."
                 ),
                 "active_ingredients": (
-                    ["Alpha Arbutin 2%", "Azelaic Acid 15%", "Licorice Root Extract", "Vitamin C"]
-                    if is_gentle
+                    ["Azelaic Acid 15-20%", "Niacinamide 5%", "Vitamin C (Ascorbic Acid)", "Licorice Root Extract"]
+                    if use_safe_non_retinoid
                     else ["Adapalene 0.1% / Tretinoin", "Niacinamide 10%", "Alpha Arbutin 2%", "Tranexamic Acid 3%"]
                 ),
                 "pharmacy_medications": (
                     [
                         {"trade_name": "Skinoren / Azaderm Cream (سكينورين كريم)", "active": "Azelaic Acid 20%", "usage": "يدهن على البقع البنية ليلاً لتفتيح التصبغات بأمان"},
-                        {"trade_name": "The Ordinary Alpha Arbutin 2% + HA / Isis Unitone", "active": "Alpha Arbutin + Kojic/Ascorbic", "usage": "سيروم/كريم مفتح للآثار البنية مرتين يومياً"},
+                        {"trade_name": "La Roche-Posay Mela B3 / Niacinamide Serum", "active": "Niacinamide + Melasyl / Vitamin C", "usage": "سيروم مفتح للآثار البنية صباحاً ومساءً"},
                         {"trade_name": "La Roche-Posay Anthelios Invisible SPF 50+", "active": "Broad-Spectrum UV Filters", "usage": "واقي شمس أساسي صباحاً لمنع غمقان الآثار"},
                     ]
-                    if is_gentle
+                    if use_safe_non_retinoid
                     else [
                         {"trade_name": "Differin 0.1% / Acretin 0.025% (ديفرين أو أكريتين)", "active": "Retinoid Cell-Turnover", "usage": "ليلاً لتقشير الطبقة المتصبغة وتجديد الجلد"},
                         {"trade_name": "Mela-Off / Isis Pharma Neotone / Starville Whitening", "active": "Alpha Arbutin + Niacinamide + Licorice", "usage": "دهان موضعي على الآثار البنية لتثبيط الميلانين"},
@@ -420,29 +463,45 @@ class SkinCareAdvisorService:
                 "title": "Closed & Open Comedones (Blackheads / Texture)",
                 "arabic_title": "رؤوس سوداء وحبوب تحت الجلد ومسام مسدودة",
                 "severity": "Mild-Moderate Comedonal",
-                "explanation": "تراكم الدهون المؤكسدة والخلايا الميتة داخل المسام (رؤوس سوداء أو حبوب صغيرة بلون الجلد). الحل الأساسي هو حمض الساليسيليك ومشتقات فيتامين A.",
+                "explanation": "تراكم الدهون المؤكسدة والخلايا الميتة داخل المسام (رؤوس سوداء أو حبوب صغيرة بلون الجلد). يتم التعامل معها بمقشرات لطيفة ومنظمات دهون متوافقة مع حالة البشرة.",
                 "spot_treatment": (
-                    "مقشر لطيف بـ Mandelic Acid 10% أو Lactic Acid 5% مرتين أسبوعياً ليلاً لتنظيف المسام دون جفاف."
-                    if is_gentle
-                    else "سيروم Salicylic Acid (BHA) 2% لتسليك المسام الدهنية + جل Differin 0.1% (Adapalene) ليلاً لمنع تكون الرؤوس السوداء."
+                    "كريم Skinoren (Azelaic Acid 20%) مع مقشر لطيف بـ Mandelic Acid 10% أو Lactic Acid 5% مرتين أسبوعياً ليلاً لتنظيف المسام بأمان تام."
+                    if use_pregnancy_safe
+                    else (
+                        "مقشر لطيف بـ Mandelic Acid 10% أو Lactic Acid 5% مرتين أسبوعياً ليلاً لتنظيف المسام دون جفاف."
+                        if is_gentle
+                        else "سيروم Salicylic Acid (BHA) 2% لتسليك المسام الدهنية + جل Differin 0.1% (Adapalene) ليلاً لمنع تكون الرؤوس السوداء."
+                    )
                 ),
                 "active_ingredients": (
-                    ["Mandelic Acid 10%", "PHA (Gluconolactone)", "Niacinamide 5%", "Squalane"]
-                    if is_gentle
-                    else ["Salicylic Acid (BHA) 2%", "Adapalene 0.1% (Vitamin A)", "Niacinamide 10%", "Kaolin Clay"]
+                    ["Azelaic Acid 20%", "Niacinamide 5%", "Mandelic Acid 10%", "Panthenol (Vitamin B5)"]
+                    if use_pregnancy_safe
+                    else (
+                        ["Mandelic Acid 10%", "PHA (Gluconolactone)", "Niacinamide 5%", "Squalane"]
+                        if is_gentle
+                        else ["Salicylic Acid (BHA) 2%", "Adapalene 0.1% (Vitamin A)", "Niacinamide 10%", "Kaolin Clay"]
+                    )
                 ),
                 "pharmacy_medications": (
                     [
-                        {"trade_name": "Marpalene / Differin 0.1% Cream (كريم ديفرين أو ماربالين)", "active": "Adapalene 0.1% Cream", "usage": "مرتين أسبوعياً ليلاً فوق طبقة مرطب (طريقة الساندوتش)"},
-                        {"trade_name": "CeraVe Hydrating Cleanser / Cetaphil", "active": "Ceramides + Hyaluronic Acid", "usage": "غسول طبي غير مسبب لانسداد المسام"},
-                        {"trade_name": "Shan Gel / Malinda Cream", "active": "Panthenol + Vitamin E", "usage": "مرطب يومي خفيف"},
+                        {"trade_name": "Skinoren / Azaderm Cream (سكينورين أو أزاديرم)", "active": "Azelaic Acid 20%", "usage": "يدهن على مناطق الرؤوس السوداء مساءً (بديل آمن أثناء الحمل والرضاعة)"},
+                        {"trade_name": "CeraVe Hydrating Cleanser / Cetaphil", "active": "Ceramides + Niacinamide", "usage": "غسول طبي غير مسبب لانسداد المسام"},
+                        {"trade_name": "Shan Gel / Cicaplast Baume B5", "active": "Panthenol + Hyaluronic Acid", "usage": "مرطب يومي خفيف لدعم حاجز البشرة"},
                     ]
-                    if is_gentle
-                    else [
-                        {"trade_name": "Differin 0.1% Gel / Acretin 0.025% (ديفرين أو أكريتين)", "active": "Retinoid (Vitamin A Derivative)", "usage": "العلاج الذهبي للحبوب تحت الجلد والرؤوس السوداء ليلاً"},
-                        {"trade_name": "La Roche-Posay Effaclar Serum / Paula's Choice BHA", "active": "Salicylic Acid 2% (BHA)", "usage": "يذيب الدهون المتأكسدة داخل المسام (3 مرات أسبوعياً بالتبادل)"},
-                        {"trade_name": "CeraVe SA Smoothing Cleanser / Starville Acne Wash", "active": "Salicylic Acid + Ceramides", "usage": "غسول يومي يُترك دقيقة على الأنف والجبهة قبل الشطف"},
-                    ]
+                    if use_pregnancy_safe
+                    else (
+                        [
+                            {"trade_name": "Marpalene / Differin 0.1% Cream (كريم ديفرين أو ماربالين)", "active": "Adapalene 0.1% Cream", "usage": "مرتين أسبوعياً ليلاً فوق طبقة مرطب (طريقة الساندوتش)"},
+                            {"trade_name": "CeraVe Hydrating Cleanser / Cetaphil", "active": "Ceramides + Hyaluronic Acid", "usage": "غسول طبي غير مسبب لانسداد المسام"},
+                            {"trade_name": "Shan Gel / Malinda Cream", "active": "Panthenol + Vitamin E", "usage": "مرطب يومي خفيف"},
+                        ]
+                        if is_gentle
+                        else [
+                            {"trade_name": "Differin 0.1% Gel / Acretin 0.025% (ديفرين أو أكريتين)", "active": "Retinoid (Vitamin A Derivative)", "usage": "العلاج الذهبي للحبوب تحت الجلد والرؤوس السوداء ليلاً"},
+                            {"trade_name": "La Roche-Posay Effaclar Serum / Paula's Choice BHA", "active": "Salicylic Acid 2% (BHA)", "usage": "يذيب الدهون المتأكسدة داخل المسام (3 مرات أسبوعياً بالتبادل)"},
+                            {"trade_name": "CeraVe SA Smoothing Cleanser / Starville Acne Wash", "active": "Salicylic Acid + Ceramides", "usage": "غسول يومي يُترك دقيقة على الأنف والجبهة قبل الشطف"},
+                        ]
+                    )
                 ),
             },
             "irritation_redness": irritation_entry,
@@ -485,7 +544,7 @@ class SkinCareAdvisorService:
             },
         }
 
-        info = catalog.get(condition_key, catalog["inflammatory_acne"])
+        info = dict(catalog.get(condition_key, catalog["inflammatory_acne"]))
 
         if condition_key in ("other_not_in_scope", "uncertain_abstain"):
             return {
@@ -499,7 +558,7 @@ class SkinCareAdvisorService:
                     "تجنب تجربة خلطات أو مقشرات قوية لحين التأكد من التشخيص أو إعادة التصوير.",
                 ],
                 "avoid_list": [
-                    "استخدام كريمات كورتيزون أو ريتينويدات قوية بدون استشارة طبيب جلدية.",
+                    "استخدام كريمات كورتيزون أو مقشرات قوية بدون استشارة طبيب جلدية.",
                     "التصوير في إضاءة ضعيفة أو باستخدام فلاتر تجميل تخفي ملمس الجلد.",
                 ],
             }
@@ -522,7 +581,7 @@ class SkinCareAdvisorService:
                 ],
             }
 
-        if skin_type == "Oily":
+        if skin_type == "Oily" and not use_pregnancy_safe:
             am_routine = [
                 "غسول رغوي بـ Salicylic Acid 2% أو Zinc (مثل Effaclar Gel أو Starville) لتقليل إفراز الدهون الصباحي.",
                 "سيروم Niacinamide 5-10% لتنظيم المسام وتهدئة الاحمرار.",
@@ -533,6 +592,18 @@ class SkinCareAdvisorService:
                 "غسول منظف للمسام بعمق لإزالة الدهون وواقي الشمس.",
                 f"الدهان الدوائي الموضعي: {info['spot_treatment']}",
                 "مرطب جل خفيف يدعم حاجز البشرة بعد جفاف المرهم بـ 20 دقيقة.",
+            ]
+        elif skin_type == "Oily" and use_pregnancy_safe:
+            am_routine = [
+                "غسول جل لطيف بـ Zinc أو Niacinamide خالي من المقشرات القاسية.",
+                "سيروم Niacinamide 5% لتنظيم المسام وتهدئة الاحمرار بأمان.",
+                "مرطب جل مائي خفيف خالي من الزيوت (مثل Shan Gel أو Panthenol Gel).",
+                "واقي شمس فلويد جاف الملمس (Mattifying Fluid SPF 50+).",
+            ]
+            pm_routine = [
+                "غسول لطيف لإزالة الدهون المتراكمة وواقي الشمس.",
+                f"الدهان الموضعي الآمن: {info['spot_treatment']}",
+                "مرطب جل خفيف يحتوي على Panthenol و Ceramides لدعم حاجز البشرة.",
             ]
         elif skin_type == "Combination":
             am_routine = [
@@ -559,13 +630,42 @@ class SkinCareAdvisorService:
                 "طبقة من كريم مرمم يحتوي على Panthenol 5% و Ceramides (مثل Cicaplast B5).",
             ]
 
-        avoid_list = [
-            "عصر أو تفريغ الحبوب باليد (يسبب انتشار البكتيريا وحفر دائمة).",
-            "استخدام المقشرات الفيزيائية الخشنة (Scrubs بالحبيبات) على الحبوب الملتهبة.",
-            "الجمع بين مشتقات فيتامين A (Differin/Acretin) ومقشرات الأحماض في نفس الليلة.",
-            "الخروج في الشمس بدون SPF 50+ (يحول مكان الحباية الحمراء إلى بقعة بنية دائمة).",
-            "تنبيه سلامة: مشتقات فيتامين A (Adapalene / Tretinoin) تُمنع تماماً أثناء الحمل أو الرضاعة.",
-        ]
+        if use_pregnancy_safe:
+            avoid_list = [
+                "عصر أو تفريغ الحبوب باليد (يسبب انتشار البكتيريا وحفر دائمة).",
+                "استخدام المقشرات الفيزيائية الخشنة (Scrubs بالحبيبات) على الحبوب الملتهبة.",
+                "استخدام أي مشتقات فيتامين A أو مقشرات قوية بدون استشارة الطبيب المتابع للحمل/الرضاعة.",
+                "الخروج في الشمس بدون SPF 50+ (يحول مكان الحباية الحمراء إلى بقعة بنية دائمة).",
+            ]
+            # Defense-in-depth runtime guard ensuring zero retinoid tokens leak into any prescription field
+            info["pharmacy_medications"] = [
+                m for m in info["pharmacy_medications"]
+                if not RETINOID_PATTERN.search(f"{m.get('trade_name', '')} {m.get('active', '')} {m.get('usage', '')}")
+            ]
+            info["active_ingredients"] = [
+                ing for ing in info["active_ingredients"]
+                if not RETINOID_PATTERN.search(ing)
+            ]
+            if RETINOID_PATTERN.search(info["spot_treatment"]):
+                info["spot_treatment"] = "كريم Azelaic Acid 20% (Skinoren / Azaderm) مساءً — بديل آمن ومثبت الفعالية."
+            pm_routine = [
+                (
+                    "الدهان الموضعي الآمن: كريم Azelaic Acid 20% (Skinoren / Azaderm) أو Niacinamide 5%."
+                    if RETINOID_PATTERN.search(step) else step
+                )
+                for step in pm_routine
+            ]
+            am_routine = [
+                step for step in am_routine if not RETINOID_PATTERN.search(step)
+            ]
+        else:
+            avoid_list = [
+                "عصر أو تفريغ الحبوب باليد (يسبب انتشار البكتيريا وحفر دائمة).",
+                "استخدام المقشرات الفيزيائية الخشنة (Scrubs بالحبيبات) على الحبوب الملتهبة.",
+                "الجمع بين مشتقات فيتامين A (Differin/Acretin) ومقشرات الأحماض في نفس الليلة.",
+                "الخروج في الشمس بدون SPF 50+ (يحول مكان الحباية الحمراء إلى بقعة بنية دائمة).",
+                "تنبيه سلامة: مشتقات فيتامين A (Adapalene / Tretinoin) تُمنع تماماً أثناء الحمل أو الرضاعة.",
+            ]
 
         return {
             **info,
