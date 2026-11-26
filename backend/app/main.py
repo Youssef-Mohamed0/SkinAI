@@ -1,6 +1,6 @@
 import os
 import re
-from typing import Optional
+from typing import Literal, Optional
 from fastapi import FastAPI, File, UploadFile, Form, HTTPException, Depends, Query
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +19,7 @@ from app.services.auth import (
 )
 from app.services.database import (
     UPLOADS_DIR,
+    get_user_token_version,
     register_user,
     authenticate_user,
     update_user_profile,
@@ -57,7 +58,15 @@ class RegisterRequest(BaseModel):
     full_name: str
     email: str
     password: str
-    role: Optional[str] = "Patient / Client"
+    role: Literal["Patient / Client", "Dermatologist / Clinician", "Medical Researcher"] = "Patient / Client"
+
+
+def require_active_user(current_user: dict = Depends(get_current_user)) -> dict:
+    """Verify the JWT token_version matches the user's current database version."""
+    db_tv = get_user_token_version(current_user["id"])
+    if db_tv is None or db_tv != current_user.get("token_version", 0):
+        raise HTTPException(status_code=401, detail="Session expired or revoked. Please sign in again.")
+    return current_user
 
 
 class LoginRequest(BaseModel):
@@ -146,6 +155,9 @@ def get_protected_media(
 
     if credentials and credentials.credentials:
         current_user = decode_access_token(credentials.credentials)
+        db_tv = get_user_token_version(current_user["id"])
+        if db_tv is None or db_tv != current_user.get("token_version", 0):
+            raise HTTPException(status_code=401, detail="Session expired or revoked. Please sign in again.")
         if current_user["id"] != user_id:
             raise HTTPException(status_code=403, detail="Access denied for this media resource.")
     elif token:
@@ -162,13 +174,13 @@ def get_protected_media(
     if not os.path.isfile(target_path):
         raise HTTPException(status_code=404, detail="Media file not found.")
 
-    return FileResponse(target_path)
+    return FileResponse(target_path, headers={"Cache-Control": "private, no-store"})
 
 
 @app.post("/api/v1/auth/register")
 def api_register(req: RegisterRequest):
     email_clean = req.email.strip().lower()
-    if not req.full_name.strip() or not EMAIL_REGEX.match(email_clean) or len(req.password) < 4:
+    if not req.full_name.strip() or not EMAIL_REGEX.match(email_clean) or not req.password.strip() or len(req.password) < 4:
         raise HTTPException(
             status_code=400,
             detail="Please provide a valid name, email address, and password (min 4 chars).",
@@ -193,7 +205,7 @@ def api_login(req: LoginRequest):
 @app.put("/api/v1/auth/profile")
 def api_update_profile(
     req: ProfileUpdateRequest,
-    current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(require_active_user),
 ):
     email_clean = req.email.strip().lower()
     if not req.current_password:
@@ -208,7 +220,11 @@ def api_update_profile(
             current_password=req.current_password,
             new_password=req.new_password,
         )
-        return {"success": True, "user": updated}
+        resp = {"success": True, "user": updated}
+        if updated and req.new_password:
+            resp["access_token"] = create_access_token(updated)
+            resp["token_type"] = "bearer"
+        return resp
     except PermissionError as e:
         raise HTTPException(status_code=401, detail=str(e))
     except LookupError as e:
@@ -222,7 +238,7 @@ async def analyze_image(
     file: UploadFile = File(...),
     patient_tag: str = Form("General Scan"),
     body_site: str = Form("Unspecified"),
-    current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(require_active_user),
 ):
     image_bytes = await _read_validated_upload(file)
     safe_filename = os.path.basename(file.filename or "upload.jpg")
@@ -254,7 +270,7 @@ async def analyze_image(
 
 
 @app.get("/api/v1/history")
-def fetch_history(current_user: dict = Depends(get_current_user)):
+def fetch_history(current_user: dict = Depends(require_active_user)):
     return {
         "success": True,
         "history": get_all_history(user_id=current_user["id"]),
@@ -262,7 +278,7 @@ def fetch_history(current_user: dict = Depends(get_current_user)):
 
 
 @app.get("/api/v1/stats")
-def fetch_stats(current_user: dict = Depends(get_current_user)):
+def fetch_stats(current_user: dict = Depends(require_active_user)):
     return {
         "success": True,
         "stats": get_dashboard_stats(user_id=current_user["id"]),
@@ -270,7 +286,7 @@ def fetch_stats(current_user: dict = Depends(get_current_user)):
 
 
 @app.delete("/api/v1/history/{record_id}")
-def remove_record(record_id: int, current_user: dict = Depends(get_current_user)):
+def remove_record(record_id: int, current_user: dict = Depends(require_active_user)):
     deleted = delete_history_record(record_id, user_id=current_user["id"])
     if not deleted:
         raise HTTPException(status_code=404, detail="Record not found")
@@ -283,7 +299,7 @@ async def analyze_skincare(
     skin_type: str = Form("Oily"),
     main_concern: str = Form("Auto-Detect"),
     pregnant_or_nursing: bool = Form(False),
-    current_user: dict = Depends(get_current_user),
+    current_user: dict = Depends(require_active_user),
 ):
     image_bytes = await _read_validated_upload(file)
     safe_filename = os.path.basename(file.filename or "upload.jpg")
@@ -316,7 +332,7 @@ async def analyze_skincare(
 
 
 @app.get("/api/v1/skincare/history")
-def fetch_skincare_history(current_user: dict = Depends(get_current_user)):
+def fetch_skincare_history(current_user: dict = Depends(require_active_user)):
     return {
         "success": True,
         "history": get_skincare_history(user_id=current_user["id"]),
@@ -324,7 +340,7 @@ def fetch_skincare_history(current_user: dict = Depends(get_current_user)):
 
 
 @app.delete("/api/v1/skincare/history/{record_id}")
-def remove_skincare_record(record_id: int, current_user: dict = Depends(get_current_user)):
+def remove_skincare_record(record_id: int, current_user: dict = Depends(require_active_user)):
     deleted = delete_skincare_record(record_id, user_id=current_user["id"])
     if not deleted:
         raise HTTPException(status_code=404, detail="SkinCare record not found")

@@ -1,6 +1,33 @@
+import io
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
+
+MAX_DECODED_PIXELS = 25_000_000  # 25 MP cap blocks decompression/pixel bombs before RGB expansion
+Image.MAX_IMAGE_PIXELS = MAX_DECODED_PIXELS
+
+
+def decode_and_normalize_image(
+    image_bytes: bytes,
+    max_dim: int = 1024,
+    max_pixels: int = MAX_DECODED_PIXELS,
+) -> tuple[Image.Image, tuple[int, int]]:
+    """Decode raw image bytes safely, reject >25 MP pixel bombs, fix EXIF orientation, and cap dimensions."""
+    try:
+        pil_img = Image.open(io.BytesIO(image_bytes))
+        width, height = pil_img.size
+        if width <= 0 or height <= 0 or (width * height) > max_pixels:
+            raise ValueError(f"Image resolution ({width}x{height}) exceeds the maximum 25 MP limit.")
+        pil_img = ImageOps.exif_transpose(pil_img).convert("RGB")
+    except ValueError:
+        raise
+    except Exception as exc:
+        raise ValueError("Invalid or corrupted image file.") from exc
+
+    orig_size = pil_img.size
+    if max(orig_size) > max_dim:
+        pil_img.thumbnail((max_dim, max_dim), Image.BILINEAR)
+    return pil_img, orig_size
 
 
 def evaluate_image_quality_gate(pil_img: Image.Image, orig_size: tuple[int, int] | None = None) -> dict:
@@ -45,7 +72,11 @@ def evaluate_image_quality_gate(pil_img: Image.Image, orig_size: tuple[int, int]
         penalty += 60.0
         hard_fail = True
 
-    if lap_var < 25.0:
+    if lap_var < 12.0:
+        issues.append("الصورة مهزوزة جدًا أو تفتقر للتفاصيل الدقيقة (Blur).")
+        penalty += 50.0
+        hard_fail = True
+    elif lap_var < 25.0:
         issues.append("الصورة مهزوزة أو غير واضحة (Blur).")
         penalty += 35.0
     elif lap_var < 60.0:

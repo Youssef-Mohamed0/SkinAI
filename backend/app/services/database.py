@@ -3,9 +3,12 @@ import os
 import json
 import uuid
 import base64
+import logging
 from datetime import datetime
 from typing import Optional
 from app.services.auth import hash_password, verify_password, create_media_token
+
+logger = logging.getLogger(__name__)
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DB_PATH = os.path.join(BASE_DIR, "skinai_history.db")
@@ -59,8 +62,8 @@ def _resolve_image_url(val: Optional[str]) -> Optional[str]:
             try:
                 token = create_media_token(int(uid_str), rel)
                 return f"{PUBLIC_BASE_URL.rstrip('/')}/api/v1/media/{rel}?token={token}"
-            except Exception:
-                pass
+            except Exception as exc:
+                logger.warning("Failed to sign media URL for %s: %s", rel, exc)
         return f"{PUBLIC_BASE_URL.rstrip('/')}/api/v1/media/{rel}"
     return val
 
@@ -69,23 +72,23 @@ def _remove_disk_file(stored_path: Optional[str]):
     if not stored_path:
         return
     clean_path = stored_path.split("?", 1)[0]
-    rel = None
+    rel_under_uploads = None
     if clean_path.startswith("/uploads/"):
-        rel = clean_path.lstrip("/")
+        rel_under_uploads = clean_path[len("/uploads/"):].lstrip("/")
     elif "/api/v1/media/" in clean_path:
-        rel = "uploads/" + clean_path.split("/api/v1/media/", 1)[1].lstrip("/")
-    if not rel:
+        rel_under_uploads = clean_path.split("/api/v1/media/", 1)[1].lstrip("/")
+    if not rel_under_uploads:
         return
 
-    full_path = os.path.realpath(os.path.join(BASE_DIR, rel.replace("/", os.sep)))
+    full_path = os.path.realpath(os.path.join(UPLOADS_DIR, rel_under_uploads.replace("/", os.sep)))
     uploads_real = os.path.realpath(UPLOADS_DIR)
     if not full_path.startswith(uploads_real + os.sep):
         return
     try:
         if os.path.exists(full_path):
             os.remove(full_path)
-    except Exception:
-        pass
+    except OSError as exc:
+        logger.warning("Could not remove disk media %s: %s", full_path, exc)
 
 
 def init_db():
@@ -101,6 +104,7 @@ def init_db():
                 email TEXT UNIQUE NOT NULL,
                 password_hash TEXT NOT NULL,
                 role TEXT DEFAULT 'Patient / Client',
+                token_version INTEGER DEFAULT 0,
                 created_at TEXT NOT NULL
             )
         """)
@@ -143,6 +147,11 @@ def init_db():
             )
         """)
 
+        cursor.execute("PRAGMA table_info(users)")
+        user_cols = [col[1] for col in cursor.fetchall()]
+        if "token_version" not in user_cols:
+            cursor.execute("ALTER TABLE users ADD COLUMN token_version INTEGER DEFAULT 0")
+
         cursor.execute("PRAGMA table_info(analysis_history)")
         columns = [col[1] for col in cursor.fetchall()]
         if "user_id" not in columns:
@@ -152,6 +161,16 @@ def init_db():
         cursor.execute("CREATE INDEX IF NOT EXISTS idx_skincare_history_user_id ON skincare_history(user_id, id DESC)")
 
         conn.commit()
+    finally:
+        conn.close()
+
+
+def get_user_token_version(user_id: int) -> Optional[int]:
+    """Return the active token_version for a user ID, or None if the user does not exist."""
+    conn = _get_conn()
+    try:
+        row = conn.execute("SELECT COALESCE(token_version, 0) AS tv FROM users WHERE id = ?", (user_id,)).fetchone()
+        return int(row["tv"]) if row else None
     finally:
         conn.close()
 
@@ -184,7 +203,7 @@ def register_user(full_name: str, email: str, password: str, role: str = "Patien
         cursor.execute("UPDATE users SET user_code = ? WHERE id = ?", (user_code, user_id))
         conn.commit()
 
-        cursor.execute("SELECT id, user_code, full_name, email, role, created_at FROM users WHERE id = ?", (user_id,))
+        cursor.execute("SELECT id, user_code, full_name, email, role, COALESCE(token_version, 0) AS token_version, created_at FROM users WHERE id = ?", (user_id,))
         return dict(cursor.fetchone())
     finally:
         conn.close()
@@ -196,7 +215,7 @@ def authenticate_user(email: str, password: str):
         cursor = conn.cursor()
         email_clean = email.strip().lower()
         cursor.execute(
-            "SELECT id, user_code, full_name, email, password_hash, role, created_at FROM users WHERE email = ?",
+            "SELECT id, user_code, full_name, email, password_hash, role, COALESCE(token_version, 0) AS token_version, created_at FROM users WHERE email = ?",
             (email_clean,),
         )
         row = cursor.fetchone()
@@ -220,6 +239,7 @@ def authenticate_user(email: str, password: str):
             "full_name": row["full_name"],
             "email": row["email"],
             "role": row["role"],
+            "token_version": int(row["token_version"]),
             "created_at": row["created_at"],
         }
     finally:
@@ -254,15 +274,18 @@ def update_user_profile(
         if cursor.fetchone():
             raise ValueError("This email is already in use by another account.")
 
-        clean_new_pw = new_password.strip() if isinstance(new_password, str) else ""
-        if new_password is not None and new_password != "" and len(clean_new_pw) < 4:
-            raise ValueError("New password must be at least 4 characters.")
+        changing_pw = new_password is not None and new_password != ""
+        if changing_pw:
+            if not new_password.strip() or len(new_password) < 4:
+                raise ValueError("New password must be at least 4 non-space characters.")
+            if len(new_password.encode("utf-8")) > 72:
+                raise ValueError("New password cannot exceed 72 bytes.")
 
         try:
-            if len(clean_new_pw) >= 4:
+            if changing_pw:
                 cursor.execute(
-                    "UPDATE users SET full_name = ?, email = ?, password_hash = ? WHERE id = ?",
-                    (clean_name, clean_email, hash_password(clean_new_pw), user_id),
+                    "UPDATE users SET full_name = ?, email = ?, password_hash = ?, token_version = COALESCE(token_version, 0) + 1 WHERE id = ?",
+                    (clean_name, clean_email, hash_password(new_password), user_id),
                 )
             else:
                 cursor.execute(
@@ -273,7 +296,7 @@ def update_user_profile(
         except sqlite3.IntegrityError:
             raise ValueError("This email is already in use by another account.")
 
-        cursor.execute("SELECT id, user_code, full_name, email, role, created_at FROM users WHERE id = ?", (user_id,))
+        cursor.execute("SELECT id, user_code, full_name, email, role, COALESCE(token_version, 0) AS token_version, created_at FROM users WHERE id = ?", (user_id,))
         updated = cursor.fetchone()
         return dict(updated) if updated else None
     finally:
@@ -496,7 +519,8 @@ def get_skincare_history(user_id: Optional[int] = None, limit: int = 30):
                     rep["original_image_base64"] = _resolve_image_url(rep.get("original_image_base64"))
                     rep["annotated_map_base64"] = _resolve_image_url(rep.get("annotated_map_base64"))
                 d["skincare_report"] = rep
-            except Exception:
+            except (json.JSONDecodeError, TypeError) as exc:
+                logger.warning("Could not parse report_json for skincare record %s: %s", d.get("id"), exc)
                 d["skincare_report"] = None
             rows.append(d)
         return rows

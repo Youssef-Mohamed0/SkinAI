@@ -5,10 +5,10 @@ import json
 import cv2
 import base64
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image
 import tensorflow as tf
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
-from app.services.quality_gate import evaluate_image_quality_gate
+from app.services.quality_gate import decode_and_normalize_image, evaluate_image_quality_gate
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 MODEL_DIR = os.path.join(BASE_DIR, "ml_models")
@@ -17,7 +17,7 @@ SKINCARE_CONFIG_PATH = os.path.join(MODEL_DIR, "skincare_config.json")
 SKINCARE_METRICS_PATH = os.path.join(MODEL_DIR, "skincare_metrics.json")
 
 RETINOID_PATTERN = re.compile(
-    r"(adapalene|differin|marpalene|epiduo|acretin|tretinoin|retinoid|ديفرين|ماربالين|إبيدو|أكريتين|فيتامين A|ريتينويد)",
+    r"(adapalene|differin|marpalene|epiduo|acretin|tretinoin|retinol|retinal|retinaldehyde|isotretinoin|tazarotene|trifarotene|retin-a|retinoid|ديفرين|ماربالين|إبيدو|أكريتين|فيتامين A|فيتامين أ|ريتينويد)",
     re.IGNORECASE,
 )
 
@@ -109,6 +109,9 @@ class SkinCareAdvisorService:
 
         if self.model is None:
             print("⚠️ [SkinCare Pipeline] No Deep Learning model loaded; falling back to OpenCV heuristics.")
+        else:
+            size = int(self.config.get("input_size", 224))
+            self.model.predict(np.zeros((1, size, size, 3), dtype=np.float32), verbose=0)
 
     def _preprocess_for_model(self, pil_img: Image.Image) -> np.ndarray:
         size = int(self.config.get("input_size", 224))
@@ -126,16 +129,7 @@ class SkinCareAdvisorService:
         main_concern: str = "Auto-Detect",
         pregnant_or_nursing: bool = False,
     ) -> dict:
-        try:
-            pil_img = Image.open(io.BytesIO(image_bytes))
-            pil_img = ImageOps.exif_transpose(pil_img).convert("RGB")
-        except Exception:
-            raise ValueError("Invalid image file.")
-
-        orig_size = pil_img.size
-        if max(orig_size) > 1024:
-            pil_img.thumbnail((1024, 1024), Image.LANCZOS)
-
+        pil_img, orig_size = decode_and_normalize_image(image_bytes, max_dim=1024)
         quality_result = evaluate_image_quality_gate(pil_img, orig_size=orig_size)
 
         img_rgb = np.array(pil_img, dtype=np.uint8)
@@ -176,74 +170,74 @@ class SkinCareAdvisorService:
         temperature = float(self.config.get("temperature", 1.0))
         oos_class = str(self.config.get("out_of_scope_class", "other_not_in_scope"))
 
-        # Run model inference first whenever loaded so class_probabilities are real even for manual focus
-        if self.model is not None:
-            tensor_in = self._preprocess_for_model(pil_img)
-            raw_preds = self.model.predict(tensor_in, verbose=0)[0]
-            cal_probs = _softmax_temperature(raw_preds, temperature)
-            n_out = min(len(cal_probs), len(self.class_names))
-            class_probabilities = {
-                self.class_names[i]: round(float(cal_probs[i] * 100.0), 1)
-                for i in range(n_out)
-            }
-            pred_idx = int(np.argmax(cal_probs[:n_out]))
-            top_prob = float(cal_probs[pred_idx])
-            model_confidence = top_prob * 100.0
-            model_pred_class = self.class_names[pred_idx]
-        else:
-            top_prob = 0.0
-            model_pred_class = None
-
-        # Reject blank / pure white / pure black / static-noise / <120px inputs before returning clear_skin
+        # Reject blank / pure white / pure black / static-noise / severe-blur / <120px inputs before running CNN
         if not quality_result["is_authentic"]:
             abstained = True
             condition_key = "uncertain_abstain"
             predicted_class = "quality_rejected"
             model_confidence = 0.0
-        elif main_concern != "Auto-Detect":
-            concern_map = {
-                "Whitehead / Pustule": "whitehead_pustule",
-                "Red Inflammatory Pimples": "inflammatory_acne",
-                "Dark Spots & Acne Scars (PIH)": "dark_spots_pih",
-                "Blackheads & Clogged Pores": "comedonal_acne",
-                "Redness / Eczema / Irritation": "irritation_redness",
-                "Clear / Normal Skin": "clear_skin",
-            }
-            condition_key = concern_map.get(main_concern, "inflammatory_acne")
-            predicted_class = condition_key
-            if class_probabilities:
-                mapped_model_key = "inflammatory_acne" if condition_key == "whitehead_pustule" else condition_key
-                model_confidence = float(class_probabilities.get(mapped_model_key, model_confidence or 0.0))
-        elif self.model is not None and model_pred_class is not None:
-            predicted_class = model_pred_class
-            print(
-                f"🔍 [SkinCare v4] Pred={predicted_class} | Conf={model_confidence:.1f}% | "
-                f"AbstainThr={abstain_threshold * 100:.1f}%"
-            )
-
-            if predicted_class == oos_class:
-                out_of_scope = True
-                condition_key = "other_not_in_scope"
-            elif top_prob < abstain_threshold:
-                abstained = True
-                condition_key = "uncertain_abstain"
-            else:
-                condition_key = predicted_class
-                if condition_key == "inflammatory_acne" and whitehead_ratio > 0.012:
-                    condition_key = "whitehead_pustule"
         else:
-            if redness_score >= 52 and whitehead_ratio > 0.012:
-                condition_key = "whitehead_pustule"
-            elif redness_score >= 55:
-                condition_key = "inflammatory_acne"
-            elif pigmentation_score >= 58 and redness_score < 48:
-                condition_key = "dark_spots_pih"
-            elif texture_score >= 65 and skin_type in ["Dry", "Sensitive"]:
-                condition_key = "irritation_redness"
+            if self.model is not None:
+                tensor_in = self._preprocess_for_model(pil_img)
+                raw_preds = self.model.predict(tensor_in, verbose=0)[0]
+                cal_probs = _softmax_temperature(raw_preds, temperature)
+                n_out = min(len(cal_probs), len(self.class_names))
+                class_probabilities = {
+                    self.class_names[i]: round(float(cal_probs[i] * 100.0), 1)
+                    for i in range(n_out)
+                }
+                pred_idx = int(np.argmax(cal_probs[:n_out]))
+                top_prob = float(cal_probs[pred_idx])
+                model_confidence = top_prob * 100.0
+                model_pred_class = self.class_names[pred_idx]
             else:
-                condition_key = "comedonal_acne"
-            predicted_class = condition_key
-            model_confidence = float(np.clip(60.0 + (redness_score * 0.2), 60.0, 82.0))
+                top_prob = 0.0
+                model_pred_class = None
+
+            if main_concern != "Auto-Detect":
+                concern_map = {
+                    "Whitehead / Pustule": "whitehead_pustule",
+                    "Red Inflammatory Pimples": "inflammatory_acne",
+                    "Dark Spots & Acne Scars (PIH)": "dark_spots_pih",
+                    "Blackheads & Clogged Pores": "comedonal_acne",
+                    "Redness / Eczema / Irritation": "irritation_redness",
+                    "Clear / Normal Skin": "clear_skin",
+                }
+                condition_key = concern_map.get(main_concern, "inflammatory_acne")
+                predicted_class = condition_key
+                if class_probabilities:
+                    mapped_model_key = "inflammatory_acne" if condition_key == "whitehead_pustule" else condition_key
+                    model_confidence = float(class_probabilities.get(mapped_model_key, model_confidence or 0.0))
+            elif self.model is not None and model_pred_class is not None:
+                predicted_class = model_pred_class
+                print(
+                    f"🔍 [SkinCare v4] Pred={predicted_class} | Conf={model_confidence:.1f}% | "
+                    f"AbstainThr={abstain_threshold * 100:.1f}%"
+                )
+
+                if predicted_class == oos_class:
+                    out_of_scope = True
+                    condition_key = "other_not_in_scope"
+                elif top_prob < abstain_threshold:
+                    abstained = True
+                    condition_key = "uncertain_abstain"
+                else:
+                    condition_key = predicted_class
+                    if condition_key == "inflammatory_acne" and whitehead_ratio > 0.012:
+                        condition_key = "whitehead_pustule"
+            else:
+                if redness_score >= 52 and whitehead_ratio > 0.012:
+                    condition_key = "whitehead_pustule"
+                elif redness_score >= 55:
+                    condition_key = "inflammatory_acne"
+                elif pigmentation_score >= 58 and redness_score < 48:
+                    condition_key = "dark_spots_pih"
+                elif texture_score >= 65 and skin_type in ["Dry", "Sensitive"]:
+                    condition_key = "irritation_redness"
+                else:
+                    condition_key = "comedonal_acne"
+                predicted_class = condition_key
+                model_confidence = float(np.clip(60.0 + (redness_score * 0.2), 60.0, 82.0))
 
         annotated_b64 = self._create_annotated_skin_map(img_resized, A_chan, L_chan, condition_key)
         original_b64 = self._encode_bgr(img_resized)
@@ -407,7 +401,7 @@ class SkinCareAdvisorService:
                 "severity": "Moderate-High Erythema",
                 "explanation": "التهاب نشط داخل جدار المسام يظهر على شكل حبوب حمراء مؤلمة. يحتاج لمضادات التهاب موضعية آمنة وتنظيم لإفرازات المسام.",
                 "spot_treatment": (
-                    "كريم Skinoren / Azaderm (Azelaic Acid 20%) + جل Clindasol 1% لتهدئة الالتهاب بأمان تام دون مشتقات فيتامين A."
+                    "كريم Skinoren / Azaderm (Azelaic Acid 20%) + جل Clindasol 1% لتهدئة الالتهاب بأمان تام أثناء الحمل والرضاعة والبشرة الحساسة."
                     if use_safe_non_retinoid
                     else "جل Epiduo (Adapalene 0.1% + Benzoyl Peroxide 2.5%) أو Differin Gel نقطة خفيفة على الحبوب الملتهبة ليلاً."
                 ),

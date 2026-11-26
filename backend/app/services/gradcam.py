@@ -24,8 +24,8 @@ def _encode_jpeg_base64(img_bgr: np.ndarray, quality: int = 88) -> str:
 
 def generate_gradcam_heatmap(model, img_array):
     """
-    حساب خريطة Grad-CAM بطريقة تدعم الموديلات المتداخلة (Nested Functional/Sequential Models)
-    مثل MobileNetV2 بدون خطأ Graph Disconnected في TensorFlow 2.x.
+    Compute a Grad-CAM heatmap supporting nested Functional/Sequential models
+    (such as MobileNetV2) without Graph Disconnected errors in TensorFlow 2.x.
     """
     img_tensor = tf.cast(img_array, tf.float32)
 
@@ -93,8 +93,8 @@ def generate_gradcam_heatmap(model, img_array):
 
 def generate_morphological_fallback_heatmap(img_bgr):
     """
-    خريطة تركيز بصرية احتياطية (Morphological Saliency) تضمن عمل الـ Heatmap
-    في حال تعذر استخراج التدرجات من الطبقات الالتفافية.
+    Morphological saliency fallback heatmap used when convolutional gradients
+    cannot be extracted or evaluate to near-zero.
     """
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
     inv = 255 - gray
@@ -111,7 +111,7 @@ def overlay_heatmap_on_image(original_img_bytes, heatmap, alpha=0.48, colormap=c
     img = _resize_max_dim(img, max_dim=1024)
     height, width, _ = img.shape
 
-    if heatmap is None or np.isnan(np.max(heatmap)) or np.max(heatmap) <= 1e-5:
+    if heatmap is None or getattr(heatmap, "size", 0) == 0 or not np.isfinite(heatmap).all() or np.max(heatmap) <= 1e-5:
         heatmap = generate_morphological_fallback_heatmap(img)
 
     heatmap_resized = cv2.resize(heatmap.astype(np.float32), (width, height))
@@ -132,12 +132,3 @@ def overlay_heatmap_on_image(original_img_bytes, heatmap, alpha=0.48, colormap=c
     color_heatmap = cv2.applyColorMap(heatmap_uint8, colormap)
     overlay = cv2.addWeighted(img, 1 - alpha, color_heatmap, alpha, 0)
     return _encode_jpeg_base64(overlay, quality=88)
-
-
-def encode_original_image_base64(original_img_bytes):
-    nparr = np.frombuffer(original_img_bytes, np.uint8)
-    img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
-    if img is None:
-        raise ValueError("Could not decode image.")
-    img = _resize_max_dim(img, max_dim=1024)
-    return _encode_jpeg_base64(img, quality=88)

@@ -4,7 +4,7 @@ import {
   Layers, Sliders, MapPin, User, CheckCircle2, FileDown, AlertTriangle 
 } from 'lucide-react';
 import { AnalysisResultData } from '../services/api';
-import { escapeHtml } from '../utils/html';
+import { escapeHtml, safeImageSrc } from '../utils/html';
 
 interface ResultsPageProps {
   onBack: () => void;
@@ -163,17 +163,25 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
         <div class="note-box">
           <strong>Clinical Note:</strong> ${escapeHtml(noteText)}
         </div>
+        ${qualityIssues.length > 0 ? `
+          <div class="note-box" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;direction:rtl;">
+            <strong>Quality Gate Notices:</strong>
+            <ul style="margin:6px 0 0;padding-right:18px;">
+              ${qualityIssues.map((iss) => `<li>${escapeHtml(iss)}</li>`).join('')}
+            </ul>
+          </div>
+        ` : ''}
 
         <div class="section-title">3. Visual Explainability (Original vs. Grad-CAM Activation Map)</div>
         <div class="images-grid">
           <div class="img-card">
             <h4>Original Dermoscopic / Clinical Input</h4>
-            <img src="${escapeHtml(baseOriginalImg)}" alt="Original Lesion" />
+            <img src="${escapeHtml(safeImageSrc(baseOriginalImg))}" alt="Original Lesion" />
             <p>Oriented optical capture submitted for neural screening.</p>
           </div>
           <div class="img-card">
             <h4>Grad-CAM Saliency Activation Overlay</h4>
-            <img src="${escapeHtml(gradcamImg)}" alt="Grad-CAM Overlay" />
+            <img src="${escapeHtml(safeImageSrc(gradcamImg))}" alt="Grad-CAM Overlay" />
             <p>Warm regions (Red/Yellow) localize high gradient activation driving the model output.</p>
           </div>
         </div>

@@ -780,14 +780,14 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
               <div className="text-xs font-mono font-bold text-rose-400">STAGE 02 • ONCOLOGY CORE</div>
               <h3 className="text-lg font-bold text-white">Hybrid Dermoscopy + Grad-CAM</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                `skin_classifier.h5` combines HAM10000 microscopic patterns with PAD-UFES-20 clinical images, generating Gaussian-smoothed Grad-CAM heatmaps over atypical zones.
+                <code className="font-mono text-cyan-300">skin_classifier.h5</code> combines HAM10000 microscopic patterns with PAD-UFES-20 clinical images, generating Gaussian-smoothed Grad-CAM heatmaps over atypical zones.
               </p>
             </div>
             <div className="medvolve-card p-7 rounded-3xl space-y-3">
               <div className="text-xs font-mono font-bold text-teal-400">STAGE 03 • DERMCARE CORE</div>
               <h3 className="text-lg font-bold text-white">Acne Classifier v4 + Pharmacy Matrix</h3>
               <p className="text-xs text-slate-400 leading-relaxed">
-                `skincare_classifier_v4.keras` works alongside OpenCV CIELAB color-space channels and a 0.63 abstain gate to map findings to pharmacy ointments and AM/PM routines.
+                <code className="font-mono text-teal-300">skincare_classifier_v4.keras</code> works alongside OpenCV CIELAB color-space channels and a 0.63 abstain gate to map findings to pharmacy ointments and AM/PM routines.
               </p>
             </div>
           </div>

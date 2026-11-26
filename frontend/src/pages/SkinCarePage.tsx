@@ -4,14 +4,14 @@ import {
   Loader2, Pill, Flame, Eye, RefreshCw, FileDown, Stethoscope, CheckCircle2, BarChart3
 } from 'lucide-react';
 import { analyzeSkinCareApi, SkinCareReportData, UserProfile } from '../services/api';
-import { escapeHtml } from '../utils/html';
+import { escapeHtml, safeImageSrc } from '../utils/html';
 
 interface SkinCarePageProps {
   currentUser: UserProfile;
   initialReport?: SkinCareReportData | null;
 }
 
-const RETINOID_REGEX = /(adapalene|differin|marpalene|epiduo|acretin|tretinoin|retinoid|ديفرين|ماربالين|إبيدو|أكريتين|فيتامين A|ريتينويد)/i;
+const RETINOID_REGEX = /(adapalene|differin|marpalene|epiduo|acretin|tretinoin|retinol|retinal|retinaldehyde|isotretinoin|tazarotene|trifarotene|retin-a|retinoid|ديفرين|ماربالين|إبيدو|أكريتين|فيتامين A|فيتامين أ|ريتينويد)/i;
 
 export default function SkinCarePage({ currentUser, initialReport = null }: SkinCarePageProps) {
   const [skinType, setSkinType] = useState<string>('Oily');
@@ -100,7 +100,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
   );
   const safeSpotTreatment = report
     ? (activePregnantSafe && isRetinoidItem(report.targeted_spot_treatment)
-        ? 'كريم Azelaic Acid 20% (Skinoren / Azaderm) أو Niacinamide 5% — بديل آمن خالٍ من مشتقات فيتامين A أثناء الحمل والرضاعة.'
+        ? 'كريم Azelaic Acid 20% (Skinoren / Azaderm) أو Niacinamide 5% — بديل آمن أثناء الحمل والرضاعة.'
         : report.targeted_spot_treatment)
     : '';
   const safeAmRoutine = (report?.am_routine || []).filter(
@@ -191,7 +191,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
 
         ${activePregnantSafe ? `
           <div class="preg-banner">
-            وضع أمان الحمل والرضاعة مفعّل: تم استبعاد جميع مشتقات فيتامين A والريتينويدات من هذه الروشتة واستبدالها ببدائل آمنة (مثل Azelaic Acid / Niacinamide / Panthenol). يُنصح بمراجعة الطبيب قبل الاستخدام.
+            وضع أمان الحمل والرضاعة مفعّل: تم استبعاد جميع المكونات غير المناسبة واستبدالها ببدائل آمنة (مثل Azelaic Acid / Niacinamide / Panthenol). يُنصح بمراجعة الطبيب قبل الاستخدام.
           </div>
         ` : ''}
 
@@ -209,12 +209,18 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
         <div class="imgs">
           <div class="img-card">
             <h4>Original Smartphone Capture</h4>
-            <img src="${escapeHtml(report.original_image_base64)}" />
+            <img src="${escapeHtml(safeImageSrc(report.original_image_base64))}" />
           </div>
           <div class="img-card">
             <h4>AI Blemish &amp; Erythema Target Map</h4>
-            <img src="${escapeHtml(report.annotated_map_base64)}" />
+            <img src="${escapeHtml(safeImageSrc(report.annotated_map_base64))}" />
           </div>
+        </div>
+
+        <div class="sec-title">Targeted Spot Treatment &amp; Active Ingredients</div>
+        <div class="r-card" style="direction:rtl;margin-top:6px;">
+          <p style="margin:0 0 6px;font-size:11px;"><strong>التدخل الموضعي السريع:</strong> ${escapeHtml(safeSpotTreatment)}</p>
+          <p style="margin:0;font-size:11px;"><strong>المواد الفعالة:</strong> ${safeIngredients.map((ing) => escapeHtml(ing)).join(' • ')}</p>
         </div>
 
         <div class="sec-title">Suggested Pharmacy Medications &amp; Trade Names (الأدوية والمراهم المقترحة من الصيدلية)</div>

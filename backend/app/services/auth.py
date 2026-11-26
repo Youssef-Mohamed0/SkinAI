@@ -1,5 +1,6 @@
 import os
 import hashlib
+import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from fastapi import Depends, HTTPException, status
@@ -22,10 +23,16 @@ try:
 except ImportError:
     jwt = None
 
-_DEFAULT_DEV_SECRET = "skinai-dev-secret-change-in-production-2026"
-JWT_SECRET = os.environ.get("SKINAI_JWT_SECRET") or _DEFAULT_DEV_SECRET
-if JWT_SECRET == _DEFAULT_DEV_SECRET:
-    print("⚠️ [Auth] Using default development SKINAI_JWT_SECRET. Set SKINAI_JWT_SECRET in backend/.env for production.")
+_PLACEHOLDER_SECRET = "replace-with-a-strong-random-secret-at-least-32-chars"
+_env_secret = (os.environ.get("SKINAI_JWT_SECRET") or "").strip()
+if not _env_secret or _env_secret == _PLACEHOLDER_SECRET or len(_env_secret.encode("utf-8")) < 32:
+    JWT_SECRET = secrets.token_urlsafe(48)
+    print(
+        "⚠️ [Auth] SKINAI_JWT_SECRET missing/placeholder/too short; generated ephemeral runtime secret. "
+        "Set a >=32-char SKINAI_JWT_SECRET in backend/.env to persist sessions across restarts."
+    )
+else:
+    JWT_SECRET = _env_secret
 
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_DAYS = 7
@@ -41,20 +48,26 @@ def _legacy_sha256(password: str) -> str:
 def hash_password(password: str) -> str:
     if bcrypt is None:
         raise RuntimeError("bcrypt is not installed. Run: pip install bcrypt PyJWT")
+    raw_pw = password.encode("utf-8")
+    if len(raw_pw) > 72:
+        raise ValueError("Password cannot exceed 72 bytes.")
     salt = bcrypt.gensalt(rounds=12)
-    return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
+    return bcrypt.hashpw(raw_pw, salt).decode("utf-8")
 
 
 def verify_password(plain_password: str, stored_hash: str) -> tuple[bool, bool]:
     """Returns (is_valid, needs_rehash). Auto-migrates legacy SHA-256 hashes on login."""
-    if not stored_hash:
+    if not stored_hash or not plain_password:
         return False, False
 
     if stored_hash.startswith("$2a$") or stored_hash.startswith("$2b$") or stored_hash.startswith("$2y$"):
         if bcrypt is None:
             raise RuntimeError("bcrypt is not installed. Run: pip install bcrypt PyJWT")
+        raw_pw = plain_password.encode("utf-8")
+        if len(raw_pw) > 72:
+            return False, False
         try:
-            ok = bcrypt.checkpw(plain_password.encode("utf-8"), stored_hash.encode("utf-8"))
+            ok = bcrypt.checkpw(raw_pw, stored_hash.encode("utf-8"))
             return ok, False
         except Exception:
             return False, False
@@ -72,6 +85,7 @@ def create_access_token(user: dict) -> str:
         "sub": str(user["id"]),
         "email": user["email"],
         "role": user.get("role", "Patient / Client"),
+        "tv": int(user.get("token_version", 0)),
         "purpose": "access",
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(days=JWT_EXPIRE_DAYS)).timestamp()),
@@ -102,14 +116,17 @@ def verify_media_token(token: str, expected_rel_path: str) -> int:
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Media token expired.")
-    except Exception:
+    except jwt.PyJWTError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid media token.")
 
     if payload.get("purpose") != "media":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid token scope for media.")
     if payload.get("path") != expected_rel_path.lstrip("/"):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Media token path mismatch.")
-    return int(payload["sub"])
+    try:
+        return int(payload["sub"])
+    except (KeyError, TypeError, ValueError):
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid media token subject.")
 
 
 def decode_access_token(token: str) -> dict:
@@ -117,15 +134,16 @@ def decode_access_token(token: str) -> dict:
         raise RuntimeError("PyJWT is not installed. Run: pip install bcrypt PyJWT")
     try:
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
-        if payload.get("purpose") == "media":
+        if payload.get("purpose") != "access":
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="Media token cannot be used for API authentication.",
+                detail="Invalid token scope for API authentication.",
             )
         return {
             "id": int(payload["sub"]),
             "email": payload.get("email", ""),
             "role": payload.get("role", "Patient / Client"),
+            "token_version": int(payload.get("tv", 0)),
         }
     except HTTPException:
         raise
@@ -134,7 +152,7 @@ def decode_access_token(token: str) -> dict:
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Session expired. Please sign in again.",
         )
-    except Exception:
+    except (jwt.PyJWTError, KeyError, TypeError, ValueError):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid authentication token.",

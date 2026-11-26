@@ -2,15 +2,15 @@ import os
 import io
 import json
 import math
+import base64
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image
 import tensorflow as tf
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
-from app.services.quality_gate import evaluate_image_quality_gate
+from app.services.quality_gate import decode_and_normalize_image, evaluate_image_quality_gate
 from app.services.gradcam import (
     generate_gradcam_heatmap,
     overlay_heatmap_on_image,
-    encode_original_image_base64,
 )
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -94,18 +94,20 @@ class AIPipelineService:
 
         if self.skin_model is None:
             print("⚠️ [AI Pipeline] No oncology model found in ml_models/.")
+        else:
+            size = int(self.config.get("input_size", 224))
+            dummy = np.zeros((1, size, size, 3), dtype=np.float32)
+            self.skin_model.predict(dummy, verbose=0)
+            try:
+                generate_gradcam_heatmap(self.skin_model, dummy)
+            except Exception:
+                pass
 
     def _decode_oriented_rgb(self, image_bytes: bytes) -> tuple[Image.Image, bytes, tuple[int, int]]:
         """Decode image, apply EXIF orientation, and cap working resolution at 1024px JPEG."""
-        pil_img = Image.open(io.BytesIO(image_bytes))
-        pil_img = ImageOps.exif_transpose(pil_img).convert("RGB")
-        orig_size = pil_img.size
-
-        if max(orig_size) > 1024:
-            pil_img.thumbnail((1024, 1024), Image.LANCZOS)
-
+        pil_img, orig_size = decode_and_normalize_image(image_bytes, max_dim=1024)
         buf = io.BytesIO()
-        pil_img.save(buf, format="JPEG", quality=88, optimize=True)
+        pil_img.save(buf, format="JPEG", quality=88)
         return pil_img, buf.getvalue(), orig_size
 
     def _evaluate_image_quality(self, pil_img: Image.Image, orig_size: tuple[int, int] | None = None) -> dict:
@@ -125,7 +127,7 @@ class AIPipelineService:
     def analyze_lesion(self, image_bytes: bytes) -> dict:
         pil_img, oriented_bytes, orig_size = self._decode_oriented_rgb(image_bytes)
         img_tensor = self.preprocess_image(pil_img)
-        original_b64 = encode_original_image_base64(oriented_bytes)
+        original_b64 = f"data:image/jpeg;base64,{base64.b64encode(oriented_bytes).decode('utf-8')}"
 
         quality_result = self._evaluate_image_quality(pil_img, orig_size=orig_size)
 

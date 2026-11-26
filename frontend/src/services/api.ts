@@ -241,12 +241,11 @@ export async function updateProfileApi(
   email: string,
   currentPassword: string,
   newPassword?: string
-): Promise<{ success: boolean; user: UserProfile }> {
+): Promise<{ success: boolean; user: UserProfile; access_token?: string }> {
   const response = await fetch(`${API_BASE_URL}/auth/profile`, {
     method: "PUT",
     headers: authHeaders({ "Content-Type": "application/json" }),
     body: JSON.stringify({
-      user_id: userId,
       full_name: fullName,
       email,
       current_password: currentPassword,
@@ -257,7 +256,9 @@ export async function updateProfileApi(
     const err = await response.json().catch(() => ({}));
     throw new Error(err.detail || "Failed to update profile");
   }
-  return response.json();
+  const data = await response.json();
+  if (data.access_token) setAuthToken(data.access_token);
+  return data;
 }
 
 export async function analyzeSkinImage(
