@@ -1,10 +1,36 @@
-import React, { useState } from 'react';
-import { 
-  ShieldCheck, ShieldAlert, ArrowLeft, Activity, Scan, 
-  Layers, Sliders, MapPin, User, CheckCircle2, FileDown, AlertTriangle 
+import React, { useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  ShieldCheck,
+  ShieldAlert,
+  ArrowLeft,
+  Activity,
+  Scan,
+  Layers,
+  Sliders,
+  MapPin,
+  User,
+  CheckCircle2,
+  FileDown,
+  AlertTriangle,
+  GripVertical,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
 } from 'lucide-react';
 import { AnalysisResultData } from '../services/api';
 import { escapeHtml, safeImageSrc } from '../utils/html';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 interface ResultsPageProps {
   onBack: () => void;
@@ -12,31 +38,148 @@ interface ResultsPageProps {
   originalImageUrl: string | null;
 }
 
-export default function ResultsPage({ onBack, resultData, originalImageUrl }: ResultsPageProps) {
-  const [viewMode, setViewMode] = useState<'blend' | 'original' | 'side-by-side'>('blend');
+const ABCDE_CRITERIA = [
+  {
+    letter: 'A',
+    label: 'Asymmetry',
+    detail: 'One half of the lesion does not mirror the other across any bisection axis.',
+  },
+  {
+    letter: 'B',
+    label: 'Border',
+    detail: 'Edges appear notched, scalloped, blurred, or poorly demarcated from normal skin.',
+  },
+  {
+    letter: 'C',
+    label: 'Color',
+    detail: 'Multiple shades present (tan, brown, black, red, white, or blue-gray zones).',
+  },
+  {
+    letter: 'D',
+    label: 'Diameter',
+    detail: 'Lesion exceeds 6 mm across, though early atypical melanomas can be smaller.',
+  },
+  {
+    letter: 'E',
+    label: 'Evolving',
+    detail: 'Any recent change in size, shape, elevation, color, bleeding, or itching.',
+  },
+] as const;
+
+export default function ResultsPage({
+  onBack,
+  resultData,
+  originalImageUrl,
+}: ResultsPageProps) {
+  const reduceMotion = useReducedMotion();
+  const wipeContainerRef = useRef<HTMLDivElement | null>(null);
+
+  const [viewMode, setViewMode] = useState<'wipe' | 'blend' | 'split'>('wipe');
+  const [wipePercent, setWipePercent] = useState<number>(55);
+  const [isDraggingWipe, setIsDraggingWipe] = useState<boolean>(false);
   const [heatmapOpacity, setHeatmapOpacity] = useState<number>(85);
+  const [activeAbcde, setActiveAbcde] = useState<string>('A');
 
   if (!resultData || !resultData.analysis) {
     return (
-      <div className="max-w-4xl mx-auto px-6 py-20 text-center space-y-4">
-        <p className="text-slate-400 text-sm">No active scan loaded in the HUD. Please run a scan or select one from the archive.</p>
-        <button onClick={onBack} className="glow-btn text-slate-950 px-6 py-2.5 rounded-full font-black text-xs cursor-pointer">
-          Start New Scan
-        </button>
+      <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6">
+        <Card className="text-center">
+          <CardContent className="space-y-4 p-10">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-surface-elevated text-muted-foreground">
+              <Scan className="h-6 w-6" aria-hidden="true" />
+            </div>
+            <div className="space-y-1">
+              <h2 className="text-base font-bold text-foreground">No Active Scan Loaded</h2>
+              <p className="text-xs text-muted-foreground">
+                Please run a new lesion scan or select a saved record from your archive.
+              </p>
+            </div>
+            <Button onClick={onBack} className="min-h-[44px] px-6">
+              Start New Scan
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
-  const { authenticity, classification, gradcam_overlay_base64, original_image_base64 } = resultData.analysis;
+  const { authenticity, classification, gradcam_overlay_base64, original_image_base64 } =
+    resultData.analysis;
   const isMalignant = classification.prediction === 'Malignant';
   const isUncertain = Boolean(classification.is_uncertain);
   const qualityIssues = authenticity.quality_checks?.issues || [];
-  const baseOriginalImg = original_image_base64 || originalImageUrl || gradcam_overlay_base64 || '';
+  const qualityChecks = authenticity.quality_checks;
+  const baseOriginalImg =
+    original_image_base64 || originalImageUrl || gradcam_overlay_base64 || '';
   const gradcamImg = gradcam_overlay_base64 || baseOriginalImg;
   const reportDate = resultData.timestamp || new Date().toLocaleString();
-  const reportId = resultData.record_id ? `SKN-${String(resultData.record_id).padStart(4, '0')}` : `SKN-${Math.floor(1000 + Math.random() * 9000)}`;
+  const reportId = resultData.record_id
+    ? `SKN-${String(resultData.record_id).padStart(4, '0')}`
+    : `SKN-${Math.floor(1000 + Math.random() * 9000)}`;
 
-  // دالة توليد وتصدير التقرير الطبي الرسمي PDF
+  const malignantProb = Math.min(100, Math.max(0, classification.malignant_probability));
+  const benignProb = Number((100 - malignantProb).toFixed(1));
+  const thresholdPercent = Math.min(
+    100,
+    Math.max(0, classification.calibrated_threshold ?? 45.4)
+  );
+
+  const noteText =
+    classification.clinical_note ||
+    (isMalignant
+      ? 'High-priority morphological features detected. Immediate clinical dermatological biopsy/examination is strongly advised.'
+      : 'Lesion morphology aligns with benign patterns. Continue periodic self-monitoring via longitudinal archive.');
+  const isArabicNote = /[\u0600-\u06FF]/.test(noteText);
+
+  const activeCriterion =
+    ABCDE_CRITERIA.find((item) => item.letter === activeAbcde) ?? ABCDE_CRITERIA[0];
+
+  // Semi-circle gauge geometry (cx=130, cy=125, r=96)
+  const gaugeRadius = 96;
+  const gaugeArcLength = Math.PI * gaugeRadius;
+  const gaugeDashOffset = gaugeArcLength * (1 - malignantProb / 100);
+  const thresholdTheta = Math.PI * (1 - thresholdPercent / 100);
+  const tickInnerX = 130 + (gaugeRadius - 11) * Math.cos(thresholdTheta);
+  const tickInnerY = 125 - (gaugeRadius - 11) * Math.sin(thresholdTheta);
+  const tickOuterX = 130 + (gaugeRadius + 11) * Math.cos(thresholdTheta);
+  const tickOuterY = 125 - (gaugeRadius + 11) * Math.sin(thresholdTheta);
+  const tickLabelX = 130 + (gaugeRadius + 22) * Math.cos(thresholdTheta);
+  const tickLabelY = Math.max(12, 125 - (gaugeRadius + 22) * Math.sin(thresholdTheta));
+
+  const gaugeStrokeColor = isMalignant
+    ? '#E11D48'
+    : isUncertain
+    ? '#D97706'
+    : '#0D9488';
+
+  const updateWipeFromClientX = (clientX: number) => {
+    const el = wipeContainerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setWipePercent(Math.round(Math.min(100, Math.max(0, pct))));
+  };
+
+  const handleWipePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setIsDraggingWipe(true);
+    updateWipeFromClientX(e.clientX);
+  };
+
+  const handleWipePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingWipe) return;
+    updateWipeFromClientX(e.clientX);
+  };
+
+  const handleWipePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isDraggingWipe) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+      setIsDraggingWipe(false);
+    }
+  };
+
+  // Official A4 clinical PDF report export
   const handleExportPDF = () => {
     const printWindow = window.open('', '_blank', 'width=950,height=1100');
     if (!printWindow) {
@@ -47,11 +190,11 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
     const riskColor = isMalignant ? '#E11D48' : isUncertain ? '#D97706' : '#059669';
     const riskBg = isMalignant ? '#FFE4E6' : isUncertain ? '#FEF3C7' : '#D1FAE5';
     const riskText = classification.risk_level || (isMalignant ? 'HIGH RISK' : 'LOW RISK');
-    const noteText = classification.clinical_note || (
-      isMalignant
+    const pdfNoteText =
+      classification.clinical_note ||
+      (isMalignant
         ? 'High-priority atypical features detected. Clinical dermatologist evaluation and dermoscopy advised.'
-        : 'Morphology aligns with typical benign parameters. Continue periodic self-monitoring.'
-    );
+        : 'Morphology aligns with typical benign parameters. Continue periodic self-monitoring.');
 
     const htmlContent = `
       <!DOCTYPE html>
@@ -161,7 +304,7 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
           </div>
         </div>
         <div class="note-box">
-          <strong>Clinical Note:</strong> ${escapeHtml(noteText)}
+          <strong>Clinical Note:</strong> ${escapeHtml(pdfNoteText)}
         </div>
         ${qualityIssues.length > 0 ? `
           <div class="note-box" style="background:#FFFBEB;border-color:#FDE68A;color:#92400E;direction:rtl;">
@@ -247,252 +390,552 @@ export default function ResultsPage({ onBack, resultData, originalImageUrl }: Re
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-8 space-y-8">
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <button 
-          onClick={onBack}
-          className="flex items-center gap-2 text-xs font-bold text-slate-300 hover:text-cyan-400 medvolve-card px-4 py-2.5 rounded-xl transition-colors cursor-pointer"
-        >
-          <ArrowLeft className="w-4 h-4" /> New Scan
-        </button>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button variant="outline" onClick={onBack} className="min-h-[44px]">
+            <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+            <span>New Scan</span>
+          </Button>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs">
+          <Badge variant="outline" className="h-9 rounded-xl px-3 font-mono tabular-nums">
+            {reportId}
+          </Badge>
           {resultData.patient_tag && (
-            <span className="medvolve-card px-3 py-2 rounded-xl text-slate-300 flex items-center gap-1.5">
-              <User className="w-3.5 h-3.5 text-cyan-400" /> {resultData.patient_tag}
-            </span>
+            <Badge variant="default" className="h-9 rounded-xl px-3">
+              <User className="h-3.5 w-3.5 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+              <span>{resultData.patient_tag}</span>
+            </Badge>
           )}
           {resultData.body_site && (
-            <span className="medvolve-card px-3 py-2 rounded-xl text-slate-300 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-teal-400" /> {resultData.body_site}
-            </span>
+            <Badge variant="teal" className="h-9 rounded-xl px-3">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{resultData.body_site}</span>
+            </Badge>
           )}
-          <span className="medvolve-card px-3 py-2 rounded-xl text-slate-400 font-mono">
-            File: {resultData.filename}
-          </span>
-
-          {/* زرار تصدير التقرير الطبي الرسمي PDF */}
-          <button
-            onClick={handleExportPDF}
-            className="glow-btn text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs flex items-center gap-2 cursor-pointer"
-          >
-            <FileDown className="w-4 h-4" /> Export Clinical PDF Report
-          </button>
         </div>
-      </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* LEFT COLUMN: Interactive Grad-CAM Visual Workbench */}
-        <div className="lg:col-span-6 space-y-4">
-          <div className="medvolve-card rounded-3xl p-5 space-y-4">
-            <div className="flex flex-wrap justify-between items-center gap-2">
-              <h3 className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-2">
-                <Layers className="w-4 h-4 text-cyan-400" /> Grad-CAM Explainability HUD
-              </h3>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="hidden font-mono text-xs text-muted-foreground md:inline">
+            {resultData.filename}
+          </span>
+          <Button onClick={handleExportPDF} className="min-h-[44px] px-5 font-bold">
+            <FileDown className="h-4 w-4" aria-hidden="true" />
+            <span>Export Clinical PDF Report</span>
+          </Button>
+        </div>
+      </header>
 
-              {/* Mode Switcher */}
-              <div className="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-[11px] font-semibold">
-                <button
-                  onClick={() => setViewMode('blend')}
-                  className={`px-2.5 py-1 rounded-lg cursor-pointer ${viewMode === 'blend' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400'}`}
-                >
-                  Overlay
-                </button>
-                <button
-                  onClick={() => setViewMode('original')}
-                  className={`px-2.5 py-1 rounded-lg cursor-pointer ${viewMode === 'original' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400'}`}
-                >
-                  Original
-                </button>
-                <button
-                  onClick={() => setViewMode('side-by-side')}
-                  className={`px-2.5 py-1 rounded-lg cursor-pointer ${viewMode === 'side-by-side' ? 'bg-cyan-500 text-slate-950 font-bold' : 'text-slate-400'}`}
-                >
-                  Split View
-                </button>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* LEFT COLUMN: Interactive Grad-CAM Explainability Workbench */}
+        <div className="lg:col-span-6">
+          <Card>
+            <CardHeader className="pb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <Layers className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                  <span>Grad-CAM Visual Explainability</span>
+                </CardTitle>
+                <Badge variant="outline" className="font-mono text-[10px]">
+                  CONV_LAYER: ACTIVE
+                </Badge>
               </div>
-            </div>
+              <CardDescription>
+                Inspect regions driving the neural malignancy score across Original and Grad-CAM views.
+              </CardDescription>
+            </CardHeader>
 
-            {/* Image Display Container */}
-            {viewMode === 'side-by-side' ? (
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono uppercase text-slate-400">Original Input</span>
-                  <div className="aspect-square rounded-2xl overflow-hidden border border-slate-800 bg-slate-950">
-                    <img src={baseOriginalImg} alt="Original" className="w-full h-full object-cover" />
+            <CardContent className="space-y-4">
+              <Tabs
+                value={viewMode}
+                onValueChange={(v) => setViewMode(v as 'wipe' | 'blend' | 'split')}
+              >
+                <TabsList className="grid h-auto w-full grid-cols-3">
+                  <TabsTrigger
+                    value="wipe"
+                    className="min-w-0 px-1.5 text-[11px] sm:px-3 sm:text-xs"
+                  >
+                    Wipe Slider
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="blend"
+                    className="min-w-0 px-1.5 text-[11px] sm:px-3 sm:text-xs"
+                  >
+                    Opacity
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="split"
+                    className="min-w-0 px-1.5 text-[11px] sm:px-3 sm:text-xs"
+                  >
+                    Side-by-Side
+                  </TabsTrigger>
+                </TabsList>
+
+                {/* Mode 1: Interactive Wipe Comparison (Default) */}
+                <TabsContent value="wipe" className="space-y-3">
+                  <div
+                    ref={wipeContainerRef}
+                    dir="ltr"
+                    onPointerDown={handleWipePointerDown}
+                    onPointerMove={handleWipePointerMove}
+                    onPointerUp={handleWipePointerUp}
+                    onPointerCancel={handleWipePointerUp}
+                    className="relative aspect-square w-full touch-none select-none overflow-hidden rounded-2xl border border-border bg-muted cursor-ew-resize"
+                  >
+                    <img
+                      src={baseOriginalImg}
+                      alt="Original Dermoscopic Capture"
+                      draggable={false}
+                      className="h-full w-full object-cover"
+                    />
+                    <img
+                      src={gradcamImg}
+                      alt="Grad-CAM Activation Overlay"
+                      draggable={false}
+                      style={{ clipPath: `inset(0 ${100 - wipePercent}% 0 0)` }}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+
+                    {/* Corner Labels */}
+                    <span className="pointer-events-none absolute start-3 top-3 rounded-lg border border-white/20 bg-slate-950/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+                      Grad-CAM
+                    </span>
+                    <span className="pointer-events-none absolute end-3 top-3 rounded-lg border border-white/20 bg-slate-950/80 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+                      Original
+                    </span>
+
+                    {/* Vertical Divider & Handle */}
+                    <div
+                      aria-hidden="true"
+                      style={{ left: `${wipePercent}%` }}
+                      className="pointer-events-none absolute inset-y-0 -translate-x-1/2"
+                    >
+                      <div className="h-full w-0.5 bg-white shadow-[0_0_8px_rgba(15,23,42,0.5)]" />
+                      <div className="absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg">
+                        <ChevronLeft className="h-3 w-3" />
+                        <GripVertical className="h-3.5 w-3.5 text-[#0B7A70] dark:text-teal-400" />
+                        <ChevronRight className="h-3 w-3" />
+                      </div>
+                    </div>
                   </div>
-                </div>
-                <div className="space-y-1.5">
-                  <span className="text-[10px] font-mono uppercase text-cyan-400">Grad-CAM Activation</span>
-                  <div className="aspect-square rounded-2xl overflow-hidden border border-cyan-500/40 bg-slate-950">
-                    <img src={gradcamImg} alt="GradCAM" className="w-full h-full object-cover" />
+
+                  {/* Keyboard & Precision Synced Wipe Range Input */}
+                  <div className="clinical-subcard space-y-2 rounded-xl p-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <label htmlFor="gradcam-wipe-slider" className="font-medium text-foreground">
+                        Wipe Split Position
+                      </label>
+                      <span className="font-mono font-semibold tabular-nums text-[#0B7A70] dark:text-teal-300">
+                        {wipePercent}% Grad-CAM / {100 - wipePercent}% Original
+                      </span>
+                    </div>
+                    <input
+                      id="gradcam-wipe-slider"
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={wipePercent}
+                      onChange={(e) => setWipePercent(Number(e.target.value))}
+                      aria-label="Grad-CAM wipe comparison slider"
+                      className="h-2 w-full cursor-pointer accent-[#0B7A70] dark:accent-teal-400"
+                    />
                   </div>
-                </div>
-              </div>
-            ) : (
-              <div className="relative aspect-square rounded-2xl overflow-hidden border border-cyan-500/30 bg-slate-950">
-                <img src={baseOriginalImg} alt="Original Base" className="w-full h-full object-cover" />
-                {viewMode === 'blend' && (
-                  <img 
-                    src={gradcamImg} 
-                    alt="GradCAM Overlay" 
-                    style={{ opacity: heatmapOpacity / 100 }}
-                    className="absolute inset-0 w-full h-full object-cover transition-opacity duration-150" 
-                  />
-                )}
-              </div>
-            )}
+                </TabsContent>
 
-            {/* Interactive Opacity Slider */}
-            {viewMode === 'blend' && (
-              <div className="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800/80 space-y-2">
-                <div className="flex justify-between text-xs">
-                  <span className="text-slate-300 font-semibold flex items-center gap-1.5">
-                    <Sliders className="w-3.5 h-3.5 text-cyan-400" /> Heatmap Layer Opacity
-                  </span>
-                  <span className="font-mono text-cyan-400 font-bold">{heatmapOpacity}%</span>
-                </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={heatmapOpacity}
-                  onChange={(e) => setHeatmapOpacity(Number(e.target.value))}
-                  className="w-full accent-cyan-400 cursor-pointer"
-                />
-              </div>
-            )}
+                {/* Mode 2: Opacity Overlay */}
+                <TabsContent value="blend" className="space-y-3">
+                  <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-border bg-muted">
+                    <img
+                      src={baseOriginalImg}
+                      alt="Original Base"
+                      className="h-full w-full object-cover"
+                    />
+                    <img
+                      src={gradcamImg}
+                      alt="Grad-CAM Overlay"
+                      style={{ opacity: heatmapOpacity / 100 }}
+                      className="absolute inset-0 h-full w-full object-cover transition-opacity duration-150"
+                    />
+                  </div>
 
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              * Warm zones (Red/Yellow) indicate high neural gradient activation driving the model's diagnostic decision.
-            </p>
-          </div>
+                  <div className="clinical-subcard space-y-2 rounded-xl p-3.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <label
+                        htmlFor="gradcam-opacity-slider"
+                        className="flex items-center gap-1.5 font-medium text-foreground"
+                      >
+                        <Sliders className="h-3.5 w-3.5 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                        <span>Heatmap Layer Opacity</span>
+                      </label>
+                      <span className="font-mono font-semibold tabular-nums text-[#0B7A70] dark:text-teal-300">
+                        {heatmapOpacity}%
+                      </span>
+                    </div>
+                    <input
+                      id="gradcam-opacity-slider"
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={heatmapOpacity}
+                      onChange={(e) => setHeatmapOpacity(Number(e.target.value))}
+                      aria-label="Heatmap layer opacity slider"
+                      className="h-2 w-full cursor-pointer accent-[#0B7A70] dark:accent-teal-400"
+                    />
+                  </div>
+                </TabsContent>
+
+                {/* Mode 3: Side-by-Side */}
+                <TabsContent value="split">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-muted-foreground">
+                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                        Original Input
+                      </span>
+                      <div className="aspect-square overflow-hidden rounded-2xl border border-border bg-muted">
+                        <img
+                          src={baseOriginalImg}
+                          alt="Original"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-[#0B7A70] dark:text-teal-300">
+                        <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                        Grad-CAM Activation
+                      </span>
+                      <div className="aspect-square overflow-hidden rounded-2xl border border-border bg-muted">
+                        <img
+                          src={gradcamImg}
+                          alt="Grad-CAM"
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </TabsContent>
+              </Tabs>
+
+              <p className="text-[11px] leading-relaxed text-muted-foreground">
+                Warm zones (red/amber) localize higher gradient saliency driving the calibrated classification decision.
+              </p>
+            </CardContent>
+          </Card>
         </div>
 
         {/* RIGHT COLUMN: Diagnostic Telemetry Cards */}
-        <div className="lg:col-span-6 space-y-5">
-          {/* 1. Primary Classification Card */}
-          <div className="medvolve-card rounded-3xl p-6 space-y-5">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-cyan-400">
-                <Activity className="w-4 h-4" /> Neural Risk Classification
+        <div className="space-y-5 lg:col-span-6">
+          {/* 1. Primary Neural Classification + SVG Radial Gauge */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <Activity className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                  <span>Neural Risk Classification</span>
+                </CardTitle>
+                <Badge variant={isMalignant ? 'rose' : isUncertain ? 'amber' : 'emerald'}>
+                  {classification.risk_level || (isMalignant ? 'HIGH RISK' : 'LOW RISK')}
+                </Badge>
               </div>
-              <span className={`text-[11px] font-black px-3 py-1 rounded-full border ${
-                isMalignant 
-                  ? 'bg-rose-500/15 border-rose-500/40 text-rose-400' 
-                  : isUncertain
-                  ? 'bg-amber-500/15 border-amber-500/40 text-amber-400'
-                  : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400'
-              }`}>
-                {classification.risk_level || (isMalignant ? 'HIGH RISK' : 'LOW RISK')}
-              </span>
-            </div>
+            </CardHeader>
 
-            {isUncertain && (
-              <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/35 text-amber-300 text-xs font-semibold flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>
-                  Borderline prediction near calibrated threshold ({classification.calibrated_threshold ?? 45.4}%). Clinical review is strongly advised.
-                </span>
-              </div>
-            )}
-
-            <div className="p-5 rounded-2xl bg-slate-950/80 border border-slate-800/90 flex justify-between items-center">
-              <div>
-                <p className="text-[11px] text-slate-400 uppercase font-semibold">Primary Prediction</p>
-                <p className={`text-2xl sm:text-3xl font-black mt-0.5 ${isMalignant ? 'text-rose-400' : isUncertain ? 'text-amber-400' : 'text-emerald-400'}`}>
-                  {classification.prediction}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-[11px] text-slate-400 uppercase font-semibold">Decision Confidence</p>
-                <p className="text-2xl sm:text-3xl font-black text-white mt-0.5">{classification.confidence_percent}%</p>
-              </div>
-            </div>
-
-            {/* Probability Bar */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-xs font-semibold">
-                <span className="text-emerald-400">Benign: {(100 - classification.malignant_probability).toFixed(1)}%</span>
-                <span className="text-rose-400">Malignant Risk: {classification.malignant_probability}%</span>
-              </div>
-              <div className="w-full h-3 rounded-full bg-slate-900 overflow-hidden p-0.5 border border-slate-800">
-                <div 
-                  className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-500"
-                  style={{ width: `${Math.max(5, classification.malignant_probability)}%` }}
-                />
-              </div>
-            </div>
-
-            <div className="pt-2 flex items-start gap-2.5 text-xs text-slate-300 bg-slate-950/50 p-3.5 rounded-xl border border-slate-800/60" dir={classification.clinical_note ? 'rtl' : 'ltr'}>
-              {isMalignant ? (
-                <ShieldAlert className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
-              ) : isUncertain ? (
-                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              ) : (
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-              )}
-              <span>
-                {classification.clinical_note || (
-                  isMalignant 
-                    ? 'High-priority morphological features detected. Immediate clinical dermatological biopsy/examination is strongly advised.' 
-                    : 'Lesion morphology aligns with benign patterns. Continue periodic self-monitoring via longitudinal archive.'
-                )}
-              </span>
-            </div>
-          </div>
-
-          {/* 2. Image Quality Gate Card */}
-          <div className="medvolve-card rounded-3xl p-6 space-y-3">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-400">
-                <Scan className="w-4 h-4" /> OpenCV Image Quality Gate
-              </div>
-              <span className={`text-[11px] font-bold px-3 py-1 rounded-full border ${
-                authenticity.is_authentic 
-                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' 
-                  : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
-              }`}>
-                {authenticity.status_label}
-              </span>
-            </div>
-            <div className="flex justify-between items-baseline pt-1">
-              <p className="text-2xl font-black text-white">{authenticity.score}%</p>
-              <p className="text-xs text-slate-400">
-                {authenticity.quality_checks?.resolution ? `Resolution: ${authenticity.quality_checks.resolution} • ` : ''}
-                Optical Capture Integrity Score
-              </p>
-            </div>
-            {qualityIssues.length > 0 && (
-              <ul className="mt-2 space-y-1.5 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 text-xs text-amber-300" dir="rtl">
-                {qualityIssues.map((issue, idx) => (
-                  <li key={idx}>• {issue}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {/* 3. ABCDE Clinical Correlation Guide */}
-          <div className="medvolve-card rounded-3xl p-6 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-cyan-400" /> ABCDE Clinical Inspection Reference
-            </h4>
-            <div className="grid grid-cols-5 gap-2 pt-1 text-center">
-              {[
-                { letter: 'A', label: 'Asymmetry' },
-                { letter: 'B', label: 'Border' },
-                { letter: 'C', label: 'Color' },
-                { letter: 'D', label: 'Diameter' },
-                { letter: 'E', label: 'Evolving' },
-              ].map((item) => (
-                <div key={item.letter} className="bg-slate-950/70 border border-slate-800/80 rounded-xl p-2.5">
-                  <div className="text-base font-black text-cyan-400">{item.letter}</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">{item.label}</div>
+            <CardContent className="space-y-5">
+              {isUncertain && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-amber-300 bg-[#FFFBEB] p-3.5 text-xs font-medium text-[#92400E] dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>
+                    Borderline prediction near calibrated threshold (
+                    <span className="font-mono font-semibold tabular-nums">
+                      {thresholdPercent}%
+                    </span>
+                    ). Clinical review is strongly advised.
+                  </span>
                 </div>
-              ))}
-            </div>
-          </div>
+              )}
+
+              {/* Animated SVG Semi-Circle Radial Gauge */}
+              <div className="clinical-subcard flex flex-col items-center rounded-2xl p-4 sm:p-5">
+                <svg
+                  viewBox="0 0 260 155"
+                  role="img"
+                  aria-label={`Malignant probability gauge: ${malignantProb}% against ${thresholdPercent}% calibrated threshold`}
+                  className="h-auto w-full max-w-[270px]"
+                >
+                  {/* Track */}
+                  <path
+                    d="M 34 125 A 96 96 0 0 1 226 125"
+                    fill="none"
+                    stroke="hsl(var(--border))"
+                    strokeWidth="14"
+                    strokeLinecap="round"
+                  />
+
+                  {/* Animated Value Arc */}
+                  <motion.path
+                    d="M 34 125 A 96 96 0 0 1 226 125"
+                    fill="none"
+                    stroke={gaugeStrokeColor}
+                    strokeWidth="14"
+                    strokeLinecap="round"
+                    strokeDasharray={gaugeArcLength}
+                    initial={
+                      reduceMotion
+                        ? { strokeDashoffset: gaugeDashOffset }
+                        : { strokeDashoffset: gaugeArcLength }
+                    }
+                    animate={{ strokeDashoffset: gaugeDashOffset }}
+                    transition={
+                      reduceMotion
+                        ? { duration: 0 }
+                        : { duration: 0.85, ease: [0.16, 1, 0.3, 1] }
+                    }
+                  />
+
+                  {/* Calibrated Threshold Marker Tick */}
+                  <line
+                    x1={tickInnerX}
+                    y1={tickInnerY}
+                    x2={tickOuterX}
+                    y2={tickOuterY}
+                    stroke="hsl(var(--foreground))"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <text
+                    x={tickLabelX}
+                    y={tickLabelY}
+                    textAnchor="middle"
+                    className="fill-foreground font-mono text-[9px] font-semibold"
+                  >
+                    Threshold {thresholdPercent}%
+                  </text>
+
+                  {/* Center Numeric Readout */}
+                  <text
+                    x="130"
+                    y="102"
+                    textAnchor="middle"
+                    className="fill-foreground font-mono text-[28px] font-bold tabular-nums"
+                  >
+                    {malignantProb}%
+                  </text>
+                  <text
+                    x="130"
+                    y="122"
+                    textAnchor="middle"
+                    className="fill-muted-foreground font-sans text-[10px] font-semibold uppercase tracking-wider"
+                  >
+                    Malignant Probability
+                  </text>
+
+                  {/* Scale End Labels */}
+                  <text
+                    x="34"
+                    y="146"
+                    textAnchor="middle"
+                    className="fill-muted-foreground font-mono text-[10px]"
+                  >
+                    0%
+                  </text>
+                  <text
+                    x="226"
+                    y="146"
+                    textAnchor="middle"
+                    className="fill-muted-foreground font-mono text-[10px]"
+                  >
+                    100%
+                  </text>
+                </svg>
+
+                <div className="mt-2 grid w-full grid-cols-3 gap-2 border-t border-border pt-3 text-center">
+                  <div>
+                    <p className="text-[11px] font-medium text-muted-foreground">Prediction</p>
+                    <p
+                      className={cn(
+                        'mt-0.5 text-sm font-bold',
+                        isMalignant
+                          ? 'text-[#BE123C] dark:text-rose-400'
+                          : isUncertain
+                          ? 'text-[#92400E] dark:text-amber-300'
+                          : 'text-[#047857] dark:text-emerald-400'
+                      )}
+                    >
+                      {classification.prediction}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium text-muted-foreground">Benign</p>
+                    <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#047857] dark:text-emerald-400">
+                      {benignProb}%
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-medium text-muted-foreground">Confidence</p>
+                    <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-foreground">
+                      {classification.confidence_percent}%
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Clinical Note Card */}
+              <div
+                dir={isArabicNote ? 'rtl' : 'ltr'}
+                className={cn(
+                  'clinical-subcard flex items-start gap-2.5 rounded-xl p-3.5 text-xs leading-relaxed text-foreground',
+                  isArabicNote && 'font-arabic'
+                )}
+              >
+                {isMalignant ? (
+                  <ShieldAlert
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#BE123C] dark:text-rose-400"
+                    aria-hidden="true"
+                  />
+                ) : isUncertain ? (
+                  <AlertTriangle
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#92400E] dark:text-amber-300"
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <ShieldCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-[#047857] dark:text-emerald-400"
+                    aria-hidden="true"
+                  />
+                )}
+                <span>{noteText}</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* 2. OpenCV Image Quality Gate Card */}
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-2 text-sm">
+                  <Scan className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                  <span>OpenCV Image Quality Gate</span>
+                </CardTitle>
+                <Badge variant={authenticity.is_authentic ? 'emerald' : 'amber'}>
+                  {authenticity.status_label}
+                </Badge>
+              </div>
+            </CardHeader>
+
+            <CardContent className="space-y-4">
+              <div className="flex items-baseline justify-between gap-4">
+                <p className="font-mono text-3xl font-bold tabular-nums text-foreground">
+                  {authenticity.score}%
+                </p>
+                <p className="text-xs text-muted-foreground">Optical Capture Integrity Score</p>
+              </div>
+
+              {qualityChecks && (
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div className="clinical-subcard rounded-xl p-2.5">
+                    <span className="block text-[10px] font-medium text-muted-foreground">
+                      Resolution
+                    </span>
+                    <span className="mt-0.5 block font-mono text-xs font-semibold tabular-nums text-foreground">
+                      {qualityChecks.resolution}
+                    </span>
+                  </div>
+                  <div className="clinical-subcard rounded-xl p-2.5">
+                    <span className="block text-[10px] font-medium text-muted-foreground">
+                      Sharpness
+                    </span>
+                    <span className="mt-0.5 block font-mono text-xs font-semibold tabular-nums text-foreground">
+                      {qualityChecks.sharpness_laplacian}
+                    </span>
+                  </div>
+                  <div className="clinical-subcard rounded-xl p-2.5">
+                    <span className="block text-[10px] font-medium text-muted-foreground">
+                      Brightness
+                    </span>
+                    <span className="mt-0.5 block font-mono text-xs font-semibold tabular-nums text-foreground">
+                      {qualityChecks.brightness_mean}
+                    </span>
+                  </div>
+                  <div className="clinical-subcard rounded-xl p-2.5">
+                    <span className="block text-[10px] font-medium text-muted-foreground">
+                      Contrast SD
+                    </span>
+                    <span className="mt-0.5 block font-mono text-xs font-semibold tabular-nums text-foreground">
+                      {qualityChecks.contrast_std}
+                    </span>
+                  </div>
+                </div>
+              )}
+
+              {qualityIssues.length > 0 && (
+                <ul
+                  dir="rtl"
+                  className="font-arabic space-y-1.5 rounded-xl border border-amber-300 bg-[#FFFBEB] p-3.5 text-xs font-medium text-[#92400E] dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300"
+                >
+                  {qualityIssues.map((issue, idx) => (
+                    <li key={idx} className="flex items-start gap-2">
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{issue}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* 3. ABCDE Clinical Inspection Reference */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2 text-sm">
+                <CheckCircle2
+                  className="h-4 w-4 text-[#0B7A70] dark:text-teal-400"
+                  aria-hidden="true"
+                />
+                <span>ABCDE Clinical Inspection Reference</span>
+              </CardTitle>
+            </CardHeader>
+
+            <CardContent className="space-y-3">
+              <div className="grid grid-cols-5 gap-1 sm:gap-2" role="tablist" aria-label="ABCDE criteria">
+                {ABCDE_CRITERIA.map((item) => {
+                  const selected = activeAbcde === item.letter;
+                  return (
+                    <button
+                      key={item.letter}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      onClick={() => setActiveAbcde(item.letter)}
+                      className={cn(
+                        'min-h-[56px] rounded-xl border p-1.5 sm:p-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
+                        selected
+                          ? 'border-[#0B7A70] bg-accent text-accent-foreground dark:border-teal-400/60 dark:bg-teal-500/15 dark:text-teal-200'
+                          : 'border-border bg-surface-elevated text-foreground hover:bg-muted'
+                      )}
+                    >
+                      <div className="font-mono text-base font-bold text-[#0B7A70] dark:text-teal-300">
+                        {item.letter}
+                      </div>
+                      <div className="mt-0.5 truncate text-[9px] sm:text-[10px] font-medium text-muted-foreground">
+                        {item.label}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="clinical-subcard rounded-xl px-3.5 py-2.5 text-xs text-muted-foreground">
+                <strong className="font-semibold text-foreground">
+                  {activeCriterion.letter} — {activeCriterion.label}:
+                </strong>{' '}
+                {activeCriterion.detail}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </div>

@@ -1,8 +1,26 @@
 import React from 'react';
-import { Activity, LogOut, Sparkles, UserCheck, LogIn, Sun, Moon, Microscope, LayoutGrid } from 'lucide-react';
+import {
+  Menu,
+  LogOut,
+  Sparkles,
+  UserCheck,
+  LogIn,
+  Sun,
+  Moon,
+  Microscope,
+  LayoutGrid,
+} from 'lucide-react';
 import { UserProfile } from '../../services/api';
+import { Button } from '@/components/ui/button';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
-interface NavbarProps {
+export interface NavbarProps {
   onNavigate: (view: string, sectionId?: string) => void;
   currentView?: string;
   currentUser?: UserProfile | null;
@@ -11,145 +29,242 @@ interface NavbarProps {
   onToggleTheme?: () => void;
   activeSuite?: 'oncology' | 'skincare';
   onSwitchSuite?: (suite: 'oncology' | 'skincare') => void;
+  onOpenMobileMenu?: () => void;
+  showMobileMenuButton?: boolean;
 }
 
-export default function Navbar({ 
-  onNavigate, 
-  currentView, 
-  currentUser, 
+export default function Navbar({
+  onNavigate,
+  currentView,
+  currentUser,
   onLogout,
   theme = 'dark',
   onToggleTheme,
   activeSuite = 'oncology',
-  onSwitchSuite
+  onSwitchSuite,
+  onOpenMobileMenu,
+  showMobileMenuButton = false,
 }: NavbarProps) {
-  const isWorkspaceView = currentView && currentView !== 'landing' && currentView !== 'auth' && currentView !== 'portal-select';
+  const isWorkspaceView = Boolean(
+    currentView && !['landing', 'auth', 'portal-select'].includes(currentView)
+  );
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-cyan-500/15 bg-[#040711]/85 backdrop-blur-xl px-6 py-3.5 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto flex justify-between items-center">
-        {/* الشعار العام: SKINAI */}
-        <div 
-          className="flex items-center gap-3 cursor-pointer group" 
-          onClick={() => onNavigate('landing')}
-        >
-          <div className="relative">
-            <div className="absolute -inset-1 bg-gradient-to-r from-teal-500 to-cyan-400 rounded-xl blur opacity-40 group-hover:opacity-75 transition duration-300"></div>
-            <div className="relative bg-[#080f20] border border-cyan-400/40 p-2 rounded-xl flex items-center justify-center">
-              <Activity className="w-5 h-5 text-cyan-400" />
-            </div>
-          </div>
-          <div>
-            <span className="text-xl font-black tracking-tight text-white">
-              SKIN<span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-400">AI</span>
-            </span>
-            <span className="hidden sm:inline-block ml-2 text-[10px] font-mono uppercase tracking-widest px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-              Dual AI Suite
-            </span>
-          </div>
-        </div>
-
-        {/* في حالة الدخول للنظام: يظهر سويتش التبديل السريع بين الموديلين بأنيميشن */}
-        {isWorkspaceView && onSwitchSuite ? (
-          <div className="hidden md:flex items-center gap-2 bg-slate-950/90 p-1 rounded-2xl border border-slate-800">
-            <button
-              onClick={() => onSwitchSuite('oncology')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeSuite === 'oncology'
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Microscope className="w-3.5 h-3.5" />
-              <span>Skin Cancer Suite</span>
-            </button>
+    <TooltipProvider delayDuration={150}>
+      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            {showMobileMenuButton && onOpenMobileMenu && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={onOpenMobileMenu}
+                aria-label="Open workspace navigation"
+                className="h-11 w-11 shrink-0 lg:hidden"
+              >
+                <Menu className="h-5 w-5" />
+              </Button>
+            )}
 
             <button
-              onClick={() => onSwitchSuite('skincare')}
-              className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                activeSuite === 'skincare'
-                  ? 'bg-gradient-to-r from-teal-400 to-emerald-400 text-slate-950 shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
+              type="button"
+              onClick={() => onNavigate('landing')}
+              className="group flex min-h-[44px] items-center gap-2.5 rounded-xl px-1 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Skin Care Suite</span>
-            </button>
-
-            <button
-              onClick={() => onNavigate('portal-select')}
-              className="px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-slate-400 hover:text-cyan-400 flex items-center gap-1 cursor-pointer"
-              title="Back to Suite Selector"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        ) : (
-          <div className="hidden md:flex items-center gap-8 text-xs uppercase tracking-wider text-slate-300 font-semibold">
-            <button onClick={() => onNavigate('landing', 'home')} className="hover:text-cyan-400 transition-colors cursor-pointer">
-              Choose Track
-            </button>
-            <button onClick={() => onNavigate('landing', 'features')} className="hover:text-cyan-400 transition-colors cursor-pointer">
-              Dual Architecture
-            </button>
-          </div>
-        )}
-
-        {/* الأزرار اليمنى + معلومات المستخدم + زرار الثيم */}
-        <div className="flex items-center gap-2.5">
-          {currentUser && (
-            <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-cyan-500/20 text-xs">
-              <UserCheck className="w-3.5 h-3.5 text-teal-400" />
-              <span className="font-bold text-white">{currentUser.full_name}</span>
-              <span className="font-mono text-[10px] text-cyan-400">({currentUser.user_code})</span>
-            </div>
-          )}
-
-          {onToggleTheme && (
-            <button
-              onClick={onToggleTheme}
-              className="medvolve-card px-3 py-2 rounded-xl flex items-center gap-1.5 text-xs font-bold text-slate-200 hover:text-cyan-400 cursor-pointer"
-              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-cyan-600" />}
-            </button>
-          )}
-
-          {currentUser ? (
-            <>
-              {!isWorkspaceView && (
-                <button
-                  onClick={() => onNavigate('portal-select')}
-                  className="glow-btn text-slate-950 text-xs font-black uppercase tracking-wider px-4 py-2 rounded-full cursor-pointer"
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-[#0B7A70] shadow-sm transition-colors group-hover:border-teal-500/40 dark:text-teal-400">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="h-5 w-5"
                 >
-                  Switch Suite
-                </button>
-              )}
-              <button 
-                onClick={onLogout}
-                className="flex items-center gap-1.5 text-slate-300 hover:text-rose-400 text-xs font-semibold px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-rose-500/40 transition-all cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" /> Logout
-              </button>
-            </>
+                  <path
+                    d="M12 4.5v15M4.5 12h15"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M6.5 12h2.4l1.4-2.8 2.4 5.6 1.6-2.8h3.2"
+                    stroke="currentColor"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    opacity="0.72"
+                  />
+                </svg>
+              </span>
+              <span className="flex items-baseline gap-2">
+                <span className="text-lg font-extrabold tracking-tight text-foreground">
+                  Skin<span className="text-[#0B7A70] dark:text-teal-400">AI</span>
+                </span>
+                <span className="hidden rounded-md border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:inline-block">
+                  Clinical Suite
+                </span>
+              </span>
+            </button>
+          </div>
+
+          {isWorkspaceView && onSwitchSuite ? (
+            <div className="hidden items-center gap-2 md:flex">
+              <SegmentedControl<'oncology' | 'skincare'>
+                layoutId="navbar-suite-pill"
+                ariaLabel="Active clinical suite"
+                value={activeSuite}
+                onChange={onSwitchSuite}
+                options={[
+                  {
+                    value: 'oncology',
+                    label: 'Oncology',
+                    icon: <Microscope className="h-3.5 w-3.5" />,
+                  },
+                  {
+                    value: 'skincare',
+                    label: 'SkinCare',
+                    icon: <Sparkles className="h-3.5 w-3.5" />,
+                  },
+                ]}
+              />
+
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => onNavigate('portal-select')}
+                    aria-label="Open suite selector"
+                    className="h-9 w-9 rounded-xl"
+                  >
+                    <LayoutGrid className="h-4 w-4 text-muted-foreground" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">Switch suite overview</TooltipContent>
+              </Tooltip>
+            </div>
           ) : (
-            <>
-              <button 
-                onClick={() => onNavigate('auth')}
-                className="text-slate-300 hover:text-cyan-400 text-xs font-bold px-3 py-2 flex items-center gap-1.5 cursor-pointer"
+            <nav
+              aria-label="Primary navigation"
+              className="hidden items-center gap-6 text-xs font-semibold text-muted-foreground md:flex"
+            >
+              <button
+                type="button"
+                onClick={() => onNavigate('landing', 'home')}
+                className="min-h-[36px] px-1 transition-colors hover:text-foreground cursor-pointer"
               >
-                <LogIn className="w-4 h-4" /> Login
+                Overview
               </button>
-              <button 
-                onClick={() => onNavigate('auth')}
-                className="glow-btn text-slate-950 text-xs font-black uppercase tracking-wider px-5 py-2.5 rounded-full flex items-center gap-2 cursor-pointer"
+              <button
+                type="button"
+                onClick={() => onNavigate('landing', 'choose-portal-section')}
+                className="min-h-[36px] px-1 transition-colors hover:text-foreground cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" /> Sign Up
+                Clinical Tracks
               </button>
-            </>
+              <button
+                type="button"
+                onClick={() => onNavigate('landing', 'features')}
+                className="min-h-[36px] px-1 transition-colors hover:text-foreground cursor-pointer"
+              >
+                Architecture
+              </button>
+            </nav>
           )}
+
+          <div className="flex shrink-0 items-center gap-2">
+            {currentUser && (
+              <div className="hidden items-center gap-2 rounded-xl border border-border bg-card px-3 py-1.5 text-xs lg:flex">
+                <UserCheck className="h-3.5 w-3.5 text-[#0B7A70] dark:text-teal-400" />
+                <span className="max-w-[140px] truncate font-semibold text-foreground">
+                  {currentUser.full_name}
+                </span>
+                <span
+                  dir="ltr"
+                  className="font-mono text-[10px] tabular-nums text-muted-foreground"
+                >
+                  {currentUser.user_code}
+                </span>
+              </div>
+            )}
+
+            {onToggleTheme && (
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={onToggleTheme}
+                    aria-label={
+                      theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'
+                    }
+                    className="h-11 w-11 rounded-xl sm:h-10 sm:w-10"
+                  >
+                    {theme === 'dark' ? (
+                      <Sun className="h-4 w-4 text-amber-400" />
+                    ) : (
+                      <Moon className="h-4 w-4 text-[#0B7A70]" />
+                    )}
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent side="bottom">
+                  {theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                </TooltipContent>
+              </Tooltip>
+            )}
+
+            {currentUser ? (
+              <>
+                {!isWorkspaceView && (
+                  <Button
+                    type="button"
+                    variant="default"
+                    size="sm"
+                    onClick={() => onNavigate('portal-select')}
+                    className="min-h-[44px] px-4 sm:min-h-[38px]"
+                  >
+                    Workspace
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={onLogout}
+                  aria-label="Logout"
+                  className="min-h-[44px] px-3 hover:border-rose-300 hover:text-[#BE123C] dark:hover:border-rose-500/40 dark:hover:text-rose-300 sm:min-h-[38px]"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Logout</span>
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onNavigate('auth')}
+                  className="min-h-[44px] px-3 sm:min-h-[38px]"
+                >
+                  <LogIn className="h-3.5 w-3.5" />
+                  <span>Login</span>
+                </Button>
+                <Button
+                  type="button"
+                  variant="default"
+                  size="sm"
+                  onClick={() => onNavigate('auth')}
+                  className="min-h-[44px] px-4 sm:min-h-[38px]"
+                >
+                  <span>Sign Up</span>
+                </Button>
+              </>
+            )}
+          </div>
         </div>
-      </div>
-    </nav>
+      </header>
+    </TooltipProvider>
   );
 }

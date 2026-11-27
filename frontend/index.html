@@ -3,9 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SkinAI - Dual-Track Dermatology &amp; SkinCare AI</title>
+    <meta
+      name="description"
+      content="SkinAI — Dual-Track Clinical Dermatology & SkinCare v4 Platform with OpenCV Quality Gate, Grad-CAM Explainability, and Pharmacy Regimen Advisor."
+    />
+    <title>SkinAI — Clinical Dermatology &amp; DermCare AI</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D9488'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='%23ffffff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('skinai_theme');
+          var root = document.documentElement;
+          if (t === 'light') {
+            root.classList.remove('dark');
+            root.classList.add('light');
+          } else {
+            root.classList.add('dark');
+            root.classList.remove('light');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
-  <body class="bg-[#0B0F19] text-gray-100 antialiased selection:bg-teal-500 selection:text-white">
+  <body class="bg-background text-foreground font-sans antialiased selection:bg-teal-500/25 selection:text-teal-700 dark:selection:text-teal-200">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

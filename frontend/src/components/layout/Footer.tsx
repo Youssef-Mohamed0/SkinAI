@@ -3,55 +3,89 @@ import { ShieldCheck, AlertTriangle } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="bg-[#070B13] border-t border-gray-800/80 pt-16 pb-8 px-6 text-gray-400">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          <div className="space-y-4">
-            <div className="flex items-center gap-2">
-              <span className="text-xl font-extrabold tracking-wide text-white">
-                Skin<span className="text-teal-400">AI</span>
+    <footer className="border-t border-border bg-card/60 px-4 py-12 text-muted-foreground sm:px-6">
+      <div className="mx-auto max-w-7xl space-y-10">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
+          <div className="space-y-3 md:col-span-4">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-elevated text-[#0B7A70] dark:text-teal-400">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4">
+                  <path
+                    d="M12 4.5v15M4.5 12h15"
+                    stroke="currentColor"
+                    strokeWidth="2.1"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+              <span className="text-lg font-extrabold tracking-tight text-foreground">
+                Skin<span className="text-[#0B7A70] dark:text-teal-400">AI</span>
               </span>
             </div>
-            <p className="text-xs text-gray-400 leading-relaxed">
-              Research-driven deep learning pipeline for dermal inspection, authentic visual verification, and patient analysis recording.
+            <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
+              Dual-track clinical dermatology and skincare intelligence combining OpenCV optical quality screening, calibrated neural triage, and explainable visual maps.
             </p>
           </div>
 
-          <div>
-            <h4 className="text-white text-sm font-semibold mb-4">Quick Links</h4>
+          <div className="space-y-3 md:col-span-2">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              Quick Links
+            </h2>
             <ul className="space-y-2 text-xs">
-              <li><a href="#home" className="hover:text-teal-400">Home</a></li>
-              <li><a href="#features" className="hover:text-teal-400">Features</a></li>
-              <li><a href="#how-it-works" className="hover:text-teal-400">How It Works</a></li>
+              <li>
+                <a href="#home" className="transition-colors hover:text-foreground">
+                  Overview
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#choose-portal-section"
+                  className="transition-colors hover:text-foreground"
+                >
+                  Clinical Tracks
+                </a>
+              </li>
+              <li>
+                <a href="#features" className="transition-colors hover:text-foreground">
+                  Architecture
+                </a>
+              </li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-white text-sm font-semibold mb-4">Security</h4>
+          <div className="space-y-3 md:col-span-3">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-foreground">
+              Security &amp; Isolation
+            </h2>
             <ul className="space-y-2 text-xs">
-              <li>Privacy Policy</li>
-              <li>Terms of Service</li>
-              <li>User-Isolated SQLite Archive</li>
+              <li>JWT Auth + bcrypt Credential Hashing</li>
+              <li>User-Isolated SQLite Record Archive</li>
+              <li>OpenCV Optical Quality Gate</li>
             </ul>
           </div>
 
-          {/* صندوق التحذير الطبي */}
-          <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20">
-            <div className="flex items-center gap-2 text-amber-400 mb-2 font-medium text-xs">
-              <AlertTriangle className="w-4 h-4 shrink-0" />
-              <span>Medical Disclaimer</span>
+          <div className="md:col-span-3">
+            <div
+              role="note"
+              aria-label="Medical Disclaimer"
+              className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-[#92400E] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+            >
+              <div className="mb-1.5 flex items-center gap-2 text-xs font-bold">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>Medical Disclaimer</span>
+              </div>
+              <p className="text-[11px] leading-relaxed">
+                For informational, research, and educational triage only. SkinAI is not a certified medical device and does not replace professional dermatological care.
+              </p>
             </div>
-            <p className="text-[11px] leading-relaxed text-amber-500/80">
-              For informational, research & educational purposes only. SkinAI is NOT a clinical diagnostic tool. Never delay professional medical advice based on any output.
-            </p>
           </div>
         </div>
 
-        <div className="border-t border-gray-900 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-xs">
-          <p>© 2026 SkinAI. Graduation Project Prototype.</p>
-          <div className="flex items-center gap-1.5 text-gray-500">
-            <span>Protected with JWT Auth & Optical Quality Gate</span>
-            <ShieldCheck className="w-4 h-4 text-teal-400" />
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-border pt-6 text-xs sm:flex-row sm:items-center">
+          <p>© 2026 SkinAI Clinical Dermatology Platform.</p>
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#0B7A70] dark:text-teal-400" />
+            <span>JWT Auth + User-Isolated SQLite + OpenCV Quality Gate</span>
           </div>
         </div>
       </div>

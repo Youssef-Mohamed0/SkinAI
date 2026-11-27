@@ -1,9 +1,27 @@
 import React, { useState } from 'react';
-import { 
-  Cpu, Sparkles, ChevronRight, Scan, Database, Layers, 
-  Microscope, Droplets, ShieldCheck, Sun, CheckCircle2, 
-  ArrowLeft, Pill, Flame, ArrowDown, Lock, FileDown
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Cpu,
+  Database,
+  Droplets,
+  FileDown,
+  Flame,
+  Layers,
+  Lock,
+  Microscope,
+  Pill,
+  Scan,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { BentoCard, BentoGrid } from '@/components/ui/bento-grid';
+import { BorderBeam } from '@/components/ui/border-beam';
+import { Button } from '@/components/ui/button';
+import { NumberTicker } from '@/components/ui/number-ticker';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 
 export type LandingSubMode = 'gateway' | 'oncology' | 'skincare';
 
@@ -13,213 +31,519 @@ interface LandingPageProps {
   onEnterWorkspace: (suite: 'oncology' | 'skincare') => void;
 }
 
-const ONCOLOGY_DEMO_IMG = "/oncology-hero.jpg";
-const SKINCARE_DEMO_IMG = "/skincare-hero.webp";
+function TelemetryPreview({
+  mode,
+  onEnterWorkspace,
+}: {
+  mode: 'oncology' | 'skincare';
+  onEnterWorkspace: (suite: 'oncology' | 'skincare') => void;
+}) {
+  const isOncology = mode === 'oncology';
 
-export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace }: LandingPageProps) {
-  const [hoveredCard, setHoveredCard] = useState<'oncology' | 'skincare' | null>(null);
+  return (
+    <div className="clinical-card relative overflow-hidden rounded-2xl p-5 sm:p-6">
+      <BorderBeam
+        size={96}
+        duration={9}
+        colorFrom={isOncology ? '#0E7490' : '#0B7A70'}
+        colorTo="#14B8A6"
+      />
 
-  const scrollToPortals = () => {
-    const el = document.getElementById('choose-portal-section');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
-  };
+      <div className="flex items-center justify-between gap-2 border-b border-border pb-3.5">
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full bg-[#0B7A70] dark:bg-teal-400"
+          />
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground">
+            {isOncology ? 'Oncology Telemetry' : 'SkinCare v4 Biomarkers'}
+          </span>
+        </div>
+        <Badge variant={isOncology ? 'cyan' : 'teal'} className="font-mono text-[10px]">
+          {isOncology ? 'T = CALIBRATED' : 'ABSTAIN >= 63.0%'}
+        </Badge>
+      </div>
 
-  // ============================================================================
-  // 1. موقع سرطان الجلد الكامل (ONCOLOGY FULL LANDING PAGE WITH LIVE HUD)
-  // ============================================================================
+      {/* Clean inline SVG clinical inspection diagram */}
+      <div className="clinical-subcard relative mt-4 overflow-hidden rounded-xl p-4">
+        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+          <span className="font-mono">
+            {isOncology ? 'ROI_DERMOSCOPY_01' : 'CIELAB_DERMCARE_V4'}
+          </span>
+          <span className="font-mono text-[#047857] dark:text-emerald-400">
+            QUALITY GATE: PASS
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 320 156"
+          role="img"
+          aria-label={
+            isOncology
+              ? 'Simulated dermoscopy lesion region and Grad-CAM activation contour'
+              : 'Simulated CIELAB erythema, pigmentation, and sebum distribution chart'
+          }
+          className="mt-3 h-36 w-full"
+        >
+          <defs>
+            <linearGradient id="clinicalGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#14B8A6" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#0E7490" stopOpacity="0.06" />
+            </linearGradient>
+            <radialGradient id="roiHeat" cx="50%" cy="50%" r="50%">
+              <stop
+                offset="0%"
+                stopColor={isOncology ? '#E11D48' : '#0D9488'}
+                stopOpacity="0.45"
+              />
+              <stop
+                offset="60%"
+                stopColor={isOncology ? '#F59E0B' : '#14B8A6'}
+                stopOpacity="0.2"
+              />
+              <stop offset="100%" stopColor="#14B8A6" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+
+          {[32, 64, 96, 128].map((y) => (
+            <line
+              key={y}
+              x1="12"
+              y1={y}
+              x2="308"
+              y2={y}
+              stroke="currentColor"
+              strokeOpacity="0.09"
+              strokeDasharray="3 4"
+            />
+          ))}
+
+          {isOncology ? (
+            <>
+              <rect
+                x="14"
+                y="14"
+                width="132"
+                height="128"
+                rx="12"
+                fill="url(#clinicalGrad)"
+                stroke="currentColor"
+                strokeOpacity="0.16"
+              />
+              <circle cx="80" cy="78" r="42" fill="url(#roiHeat)" />
+              <path
+                d="M58 76c4-18 22-26 36-18 14 7 18 26 8 38-11 13-33 13-42-1-4-6-4-12-2-19Z"
+                fill="none"
+                stroke="#0D9488"
+                strokeWidth="2"
+              />
+              <path
+                d="M26 26h14M26 26v14M134 26h-14M134 26v14M26 130h14M26 130v-14M134 130h-14M134 130v-14"
+                stroke="#0D9488"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+              />
+              <rect
+                x="162"
+                y="18"
+                width="144"
+                height="54"
+                rx="10"
+                fill="currentColor"
+                fillOpacity="0.04"
+                stroke="currentColor"
+                strokeOpacity="0.12"
+              />
+              <text
+                x="174"
+                y="39"
+                fontSize="10"
+                fill="currentColor"
+                fillOpacity="0.65"
+                fontFamily="monospace"
+              >
+                TEST AUC / SENS
+              </text>
+              <text
+                x="174"
+                y="58"
+                fontSize="16"
+                fontWeight="700"
+                fill="#0D9488"
+                fontFamily="monospace"
+              >
+                88.9% / 88.6%
+              </text>
+              <rect
+                x="162"
+                y="84"
+                width="144"
+                height="54"
+                rx="10"
+                fill="currentColor"
+                fillOpacity="0.04"
+                stroke="currentColor"
+                strokeOpacity="0.12"
+              />
+              <text
+                x="174"
+                y="105"
+                fontSize="10"
+                fill="currentColor"
+                fillOpacity="0.65"
+                fontFamily="monospace"
+              >
+                THRESHOLD GATE
+              </text>
+              <text
+                x="174"
+                y="124"
+                fontSize="16"
+                fontWeight="700"
+                fill="#0E7490"
+                fontFamily="monospace"
+              >
+                45.4% Calibrated
+              </text>
+            </>
+          ) : (
+            <>
+              <rect
+                x="14"
+                y="14"
+                width="292"
+                height="128"
+                rx="12"
+                fill="url(#clinicalGrad)"
+                stroke="currentColor"
+                strokeOpacity="0.16"
+              />
+              <text
+                x="28"
+                y="42"
+                fontSize="10"
+                fill="currentColor"
+                fillOpacity="0.72"
+                fontFamily="monospace"
+              >
+                ERYTHEMA (a*)
+              </text>
+              <rect x="130" y="32" width="156" height="10" rx="5" fill="currentColor" fillOpacity="0.1" />
+              <rect x="130" y="32" width="108" height="10" rx="5" fill="#E11D48" fillOpacity="0.82" />
+
+              <text
+                x="28"
+                y="72"
+                fontSize="10"
+                fill="currentColor"
+                fillOpacity="0.72"
+                fontFamily="monospace"
+              >
+                PIH SPOTS (b*)
+              </text>
+              <rect x="130" y="62" width="156" height="10" rx="5" fill="currentColor" fillOpacity="0.1" />
+              <rect x="130" y="62" width="84" height="10" rx="5" fill="#D97706" fillOpacity="0.85" />
+
+              <text
+                x="28"
+                y="102"
+                fontSize="10"
+                fill="currentColor"
+                fillOpacity="0.72"
+                fontFamily="monospace"
+              >
+                ACCEPTED ACC
+              </text>
+              <rect x="130" y="92" width="156" height="10" rx="5" fill="currentColor" fillOpacity="0.1" />
+              <rect x="130" y="92" width="138" height="10" rx="5" fill="#0D9488" />
+
+              <text
+                x="28"
+                y="128"
+                fontSize="10"
+                fill="#0D9488"
+                fontFamily="monospace"
+                fontWeight="700"
+              >
+                PREGNANCY-SAFE RETINOID FILTER: ACTIVE
+              </text>
+            </>
+          )}
+        </svg>
+      </div>
+
+      <div className="mt-4 grid grid-cols-3 gap-2.5">
+        {isOncology ? (
+          <>
+            <div className="clinical-subcard rounded-xl p-3">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Test AUC
+              </p>
+              <p className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
+                88.9%
+              </p>
+            </div>
+            <div className="clinical-subcard rounded-xl p-3">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Sensitivity
+              </p>
+              <p className="mt-1 font-mono text-base font-bold tabular-nums text-[#0B7A70] dark:text-teal-400">
+                88.6%
+              </p>
+            </div>
+            <div className="clinical-subcard rounded-xl p-3">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Dataset
+              </p>
+              <p className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
+                12,313
+              </p>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="clinical-subcard rounded-xl p-3">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Accepted Acc
+              </p>
+              <p className="mt-1 font-mono text-base font-bold tabular-nums text-[#0B7A70] dark:text-teal-400">
+                88.2%
+              </p>
+            </div>
+            <div className="clinical-subcard rounded-xl p-3">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Coverage
+              </p>
+              <p className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
+                84.2%
+              </p>
+            </div>
+            <div className="clinical-subcard rounded-xl p-3">
+              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                Dataset
+              </p>
+              <p className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
+                7,807
+              </p>
+            </div>
+          </>
+        )}
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-3 pt-1">
+        <span className="text-xs text-muted-foreground">
+          {isOncology
+            ? 'Grad-CAM overlay + SQLite patient log'
+            : 'Pharmacy trade matrix + AM/PM PDF'}
+        </span>
+        <Button
+          type="button"
+          variant="default"
+          size="sm"
+          onClick={() => onEnterWorkspace(mode)}
+          className="shrink-0"
+        >
+          <span>Open Console</span>
+          <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export default function LandingPage({
+  subMode,
+  onSelectSubMode,
+  onEnterWorkspace,
+}: LandingPageProps) {
+  const [gatewayPreviewMode, setGatewayPreviewMode] = useState<'oncology' | 'skincare'>(
+    'oncology'
+  );
+
+  const subModeSelector = (
+    <SegmentedControl<LandingSubMode>
+      layoutId="landing-submode-pill"
+      ariaLabel="Select clinical track view"
+      size="md"
+      className="grid w-full grid-cols-3 sm:inline-flex sm:w-auto"
+      value={subMode}
+      onChange={onSelectSubMode}
+      options={[
+        { value: 'gateway', label: 'All Tracks' },
+        {
+          value: 'oncology',
+          label: 'Oncology',
+          icon: <Microscope className="hidden h-3.5 w-3.5 sm:inline" />,
+        },
+        {
+          value: 'skincare',
+          label: 'SkinCare',
+          icon: <Sparkles className="hidden h-3.5 w-3.5 sm:inline" />,
+        },
+      ]}
+    />
+  );
+
   if (subMode === 'oncology') {
     return (
-      <div className="medvolve-bg min-h-screen animate-portal-view">
-        <div className="max-w-7xl mx-auto px-6 pt-6 flex justify-between items-center">
-          <button
+      <div className="min-h-dvh bg-background text-foreground">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={() => onSelectSubMode('gateway')}
-            className="medvolve-card px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-cyan-400 flex items-center gap-2 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to SkinAI Main Ecosystem
-          </button>
-          <button
-            onClick={() => onSelectSubMode('skincare')}
-            className="text-xs font-bold text-teal-400 hover:underline flex items-center gap-1 cursor-pointer"
-          >
-            Switch to AI Skin Care Website <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+            <span>Back to Dual Ecosystem</span>
+          </Button>
+          {subModeSelector}
         </div>
 
-        <section id="home" className="max-w-7xl mx-auto px-6 pt-10 pb-24 lg:pt-16 lg:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-7 text-left">
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold shadow-lg shadow-cyan-500/5">
-              <Microscope className="w-3.5 h-3.5 text-cyan-400" />
-              <span>Engine 01 • Next-Gen Assistive Dermoscopy & Longitudinal Telemetry</span>
-            </div>
+        <section
+          id="home"
+          className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:py-16"
+        >
+          <div className="space-y-6 lg:col-span-7">
+            <Badge variant="cyan">
+              <Microscope className="h-3.5 w-3.5" />
+              <span>Track 01 • Calibrated Dermoscopy &amp; Grad-CAM</span>
+            </Badge>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-white">
-              Precision Neural <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-cyan-400 to-blue-500">
-                Skin Cancer Detection
-              </span> <br />
-              & Explainable AI.
+            <h1 className="text-balance text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+              Precision Oncology Triage with{' '}
+              <span className="text-[#0B7A70] dark:text-teal-400">
+                Explainable Grad-CAM
+              </span>
             </h1>
 
-            <p className="text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-              Powered by a dual-stage pipeline trained on hybrid clinical & dermoscopic datasets (HAM10000 + PAD-UFES-20). Verify optical image quality, quantify calibrated malignancy probability, inspect real-time Grad-CAM activation maps, and track lesion evolution over time.
+            <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Trained across 12,313 dermoscopic and clinical images from HAM10000 and PAD-UFES-20. Every upload passes an OpenCV optical quality gate before calibrated malignancy probability scoring and longitudinal SQLite tracking.
             </p>
 
-            <div className="flex flex-wrap gap-4 pt-2">
-              <button 
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                size="lg"
                 onClick={() => onEnterWorkspace('oncology')}
-                className="glow-btn text-slate-950 font-black px-8 py-4 rounded-full text-sm flex items-center gap-2 cursor-pointer"
               >
-                Open Oncology Console <ChevronRight className="w-4 h-4" />
-              </button>
-              <a 
+                <span>Open Oncology Console</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </Button>
+              <a
                 href="#how-it-works"
-                className="medvolve-card text-white font-semibold px-7 py-4 rounded-full text-sm flex items-center gap-2 hover:text-cyan-300"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
               >
-                <Layers className="w-4 h-4 text-cyan-400" /> Explore Grad-CAM Pipeline
+                <Layers className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" />
+                <span>Inspect Pipeline</span>
               </a>
             </div>
-
-            <div className="grid grid-cols-3 gap-4 pt-6 max-w-xl">
-              <div className="medvolve-card p-4 rounded-2xl">
-                <div className="text-2xl font-black text-white">Dual-Stage</div>
-                <p className="text-[11px] text-cyan-400 font-semibold mt-0.5">Quality Gate + Risk</p>
-              </div>
-              <div className="medvolve-card p-4 rounded-2xl">
-                <div className="text-2xl font-black text-teal-400">Grad-CAM</div>
-                <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Pixel-Level Heatmap</p>
-              </div>
-              <div className="medvolve-card p-4 rounded-2xl">
-                <div className="text-2xl font-black text-blue-400">SQLite</div>
-                <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Longitudinal Tracking</p>
-              </div>
-            </div>
           </div>
 
-          <div className="lg:col-span-5 relative w-full flex justify-center">
-            <div className="relative w-full max-w-md rounded-3xl medvolve-card p-6">
-              <div className="flex justify-between items-center mb-4 pb-3 border-b border-slate-800/80">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse" />
-                  <span className="text-xs font-mono uppercase tracking-wider text-slate-300">LIVE TELEMETRY HUD</span>
-                </div>
-                <span className="text-[10px] font-mono text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-md border border-cyan-500/20">
-                  CONV_LAYER: ACTIVE
-                </span>
-              </div>
-
-              <div className="relative aspect-square rounded-2xl bg-slate-950 border border-cyan-500/30 overflow-hidden flex items-center justify-center">
-                <img 
-                  src={ONCOLOGY_DEMO_IMG} 
-                  alt="Real Dermoscopic Lesion" 
-                  className="w-full h-full object-cover"
-                />
-
-                <div className="absolute inset-0 border border-cyan-400/30 m-5 rounded-xl pointer-events-none flex items-center justify-center">
-                  <span className="text-[10px] bg-cyan-400 text-slate-950 px-2.5 py-0.5 font-black uppercase rounded-md absolute top-2.5 left-2.5 shadow">
-                    ROI LOCKED
-                  </span>
-                  <div className="w-28 h-28 border-2 border-cyan-400/70 border-dashed rounded-full animate-spin" style={{ animationDuration: '12s' }} />
-                </div>
-
-                <div className="absolute bottom-3 right-3 w-28 h-28 rounded-xl border-2 border-rose-500/70 overflow-hidden bg-slate-950/90 shadow-2xl">
-                  <img 
-                    src={ONCOLOGY_DEMO_IMG} 
-                    alt="Heatmap Preview" 
-                    className="w-full h-full object-cover opacity-35"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-tr from-blue-600 via-amber-400 to-rose-600 mix-blend-color-dodge opacity-80" />
-                  <span className="absolute bottom-1.5 right-1.5 text-[9px] bg-rose-600 text-white px-1.5 py-0.5 font-bold uppercase rounded">
-                    Grad-CAM
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-5 space-y-3 bg-[#060a17]/90 p-4 rounded-2xl border border-slate-800">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                    <Scan className="w-4 h-4 text-teal-400" /> Optical Quality Gate
-                  </span>
-                  <span className="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-                    99.0% QUALITY VERIFIED
-                  </span>
-                </div>
-
-                <div className="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-gradient-to-r from-teal-400 via-amber-400 to-rose-500 h-full w-[88%]" />
-                </div>
-
-                <div className="flex justify-between items-end pt-1">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500">Classification Output</p>
-                    <p className="text-sm font-black text-rose-400">Malignant • High Priority</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500">Confidence</p>
-                    <p className="text-lg font-black text-white">94.8%</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="lg:col-span-5">
+            <TelemetryPreview mode="oncology" onEnterWorkspace={onEnterWorkspace} />
           </div>
         </section>
 
-        <section id="features" className="py-20 border-t border-cyan-500/10 bg-[#050915]/70">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">Oncology Neural Architecture</span>
-              <h2 className="text-3xl md:text-4xl font-black text-white">Engineered for Clinical Trust</h2>
-              <p className="text-slate-400 text-sm">Built with dual-model screening, heat-map explainability, and historical patient tracking.</p>
+        <section id="features" className="border-t border-border bg-surface-elevated/40 py-16">
+          <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
+            <div className="max-w-2xl space-y-2">
+              <h2 className="text-balance text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                Validated Oncology Metrics &amp; Safeguards
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Held-out patient-grouped evaluation metrics paired with optical input checks.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="p-7 rounded-3xl medvolve-card space-y-4">
-                <div className="p-3.5 bg-teal-500/10 text-teal-400 w-fit rounded-2xl border border-teal-500/20">
-                  <Scan className="w-6 h-6" />
+            <BentoGrid>
+              <BentoCard
+                className="md:col-span-2"
+                Icon={Microscope}
+                name="Calibrated Detection AUC"
+                description="Evaluated on grouped patient splits across dermoscopic and clinical captures with a 45.4% calibrated triage threshold."
+                badge={<Badge variant="cyan">HAM10000 + PAD-UFES-20</Badge>}
+              >
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <div className="clinical-subcard rounded-xl p-3">
+                    <div className="text-2xl font-extrabold text-foreground">
+                      <NumberTicker value={88.9} decimalPlaces={1} />%
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">Test AUC</p>
+                  </div>
+                  <div className="clinical-subcard rounded-xl p-3">
+                    <div className="text-2xl font-extrabold text-[#0B7A70] dark:text-teal-400">
+                      <NumberTicker value={88.6} decimalPlaces={1} />%
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">Sensitivity</p>
+                  </div>
                 </div>
-                <h3 className="text-white font-bold text-lg">OpenCV Optical Quality Gate</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Screens uploaded images for sharpness, exposure, contrast, minimum resolution, and static noise before clinical classification.
-                </p>
-              </div>
+              </BentoCard>
 
-              <div className="p-7 rounded-3xl medvolve-card space-y-4">
-                <div className="p-3.5 bg-cyan-500/10 text-cyan-400 w-fit rounded-2xl border border-cyan-500/20">
-                  <Layers className="w-6 h-6" />
+              <BentoCard
+                className="md:col-span-2"
+                Icon={Scan}
+                name="OpenCV Optical Quality Gate"
+                description="Rejects blurry, underexposed, low-contrast, or synthetic noise inputs before neural inference runs."
+                badge={<Badge variant="teal">Pre-Inference Check</Badge>}
+              >
+                <div className="clinical-subcard flex items-baseline justify-between rounded-xl p-3">
+                  <span className="text-xs text-muted-foreground">Threshold Gate</span>
+                  <span className="font-mono text-xl font-bold tabular-nums text-foreground">
+                    <NumberTicker value={45.4} decimalPlaces={1} />%
+                  </span>
                 </div>
-                <h3 className="text-white font-bold text-lg">Interactive Grad-CAM HUD</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Extracts gradients from the final convolutional layer, smoothed with Gaussian filtering so clinicians can inspect morphological triggers.
-                </p>
-              </div>
+              </BentoCard>
 
-              <div className="p-7 rounded-3xl medvolve-card space-y-4">
-                <div className="p-3.5 bg-blue-500/10 text-blue-400 w-fit rounded-2xl border border-blue-500/20">
-                  <Database className="w-6 h-6" />
+              <BentoCard
+                className="md:col-span-2"
+                Icon={Layers}
+                name="Grad-CAM Explainability"
+                description="Overlays convolutional pixel activations directly over the lesion ROI with 12,313 curated training and test images."
+                cta="Launch Oncology Console"
+                onAction={() => onEnterWorkspace('oncology')}
+                badge={<Badge variant="emerald">12,313 Images</Badge>}
+              >
+                <div className="clinical-subcard flex items-baseline justify-between rounded-xl p-3">
+                  <span className="text-xs text-muted-foreground">Corpus Volume</span>
+                  <span className="font-mono text-xl font-bold tabular-nums text-foreground">
+                    <NumberTicker value={12313} />
+                  </span>
                 </div>
-                <h3 className="text-white font-bold text-lg">Longitudinal Lesion Tracking</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Every scan is automatically indexed in the local SQLite database with patient tags, body sites, and malignancy trend telemetry over time.
-                </p>
-              </div>
-            </div>
+              </BentoCard>
+            </BentoGrid>
           </div>
         </section>
 
-        <section id="how-it-works" className="py-20 border-t border-cyan-500/10">
-          <div className="max-w-7xl mx-auto px-6 text-center">
-            <h2 className="text-3xl font-black text-white mb-3">3-Stage Oncology Workflow</h2>
-            <p className="text-slate-400 text-sm mb-12">From image capture to longitudinal database archiving in seconds.</p>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <section id="how-it-works" className="border-t border-border py-16">
+          <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              Three-Stage Oncology Workflow
+            </h2>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               {[
-                { step: '01', title: 'Tag & Upload Scan', desc: 'Assign a Patient ID & anatomical body site, then upload a dermoscopic or clinical smartphone photo.' },
-                { step: '02', title: 'Quality Gate & Neural Triage', desc: 'OpenCV checks image clarity & exposure while MobileNetV2 computes calibrated malignancy probability.' },
-                { step: '03', title: 'Grad-CAM & PDF Export', desc: 'Compare original vs heatmap overlays, track risk progression, and export a clinical A4 PDF report.' }
-              ].map((item, i) => (
-                <div key={i} className="medvolve-card p-7 rounded-3xl text-left space-y-3">
-                  <span className="text-4xl font-black text-cyan-500/20 font-mono">{item.step}</span>
-                  <h3 className="text-white font-bold text-base">{item.title}</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                {
+                  step: '01',
+                  title: 'Tag & Upload Capture',
+                  desc: 'Assign a Patient ID and anatomical body site, then upload a dermoscopic or smartphone lesion photo.',
+                },
+                {
+                  step: '02',
+                  title: 'Optical Gate & Risk Score',
+                  desc: 'OpenCV verifies resolution, sharpness, and brightness before calibrated malignancy probability is computed.',
+                },
+                {
+                  step: '03',
+                  title: 'Grad-CAM & Clinical Archive',
+                  desc: 'Inspect pixel activation overlays, store longitudinal trends in SQLite, and export an A4 clinical report.',
+                },
+              ].map((stage) => (
+                <div key={stage.step} className="clinical-card space-y-2.5 rounded-2xl p-6">
+                  <span className="font-mono text-xs font-bold text-[#0B7A70] dark:text-teal-400">
+                    STAGE {stage.step}
+                  </span>
+                  <h3 className="text-base font-bold text-foreground">{stage.title}</h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{stage.desc}</p>
                 </div>
               ))}
             </div>
@@ -229,202 +553,163 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
     );
   }
 
-  // ============================================================================
-  // 2. موقع العناية بالبشرة الكامل (SKINCARE FULL LANDING PAGE WITH HERO PHOTO HUD)
-  // ============================================================================
   if (subMode === 'skincare') {
     return (
-      <div className="medvolve-bg min-h-screen animate-portal-view">
-        <div className="max-w-7xl mx-auto px-6 pt-6 flex justify-between items-center">
-          <button
+      <div className="min-h-dvh bg-background text-foreground">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
             onClick={() => onSelectSubMode('gateway')}
-            className="medvolve-card px-4 py-2 rounded-xl text-xs font-bold text-slate-300 hover:text-teal-400 flex items-center gap-2 cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to SkinAI Main Ecosystem
-          </button>
-          <button
-            onClick={() => onSelectSubMode('oncology')}
-            className="text-xs font-bold text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
-          >
-            Switch to Skin Cancer Website <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+            <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
+            <span>Back to Dual Ecosystem</span>
+          </Button>
+          {subModeSelector}
         </div>
 
-        <section id="home" className="max-w-7xl mx-auto px-6 pt-10 pb-24 lg:pt-16 lg:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <div className="lg:col-span-7 space-y-7 text-left">
-            <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-teal-500/10 border border-teal-400/30 text-teal-300 text-xs font-semibold shadow-lg shadow-teal-500/5">
-              <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-              <span>Engine 02 • AI Facial Blemish Diagnostics & Pharmacy Prescription</span>
-            </div>
+        <section
+          id="home"
+          className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:py-16"
+        >
+          <div className="space-y-6 lg:col-span-7">
+            <Badge variant="teal">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>Track 02 • SkinCare v4 &amp; CIELAB Biomarker Engine</span>
+            </Badge>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-white">
-              Smart Neural <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-400 to-cyan-400">
-                Skin Care & Acne
-              </span> <br />
-              Clinical Advisor.
+            <h1 className="text-balance text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl">
+              Calibrated Acne Analysis &amp;{' '}
+              <span className="text-[#0B7A70] dark:text-teal-400">
+                Pharmacy Regimen Matrix
+              </span>
             </h1>
 
-            <p className="text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-              Trained on hybrid DermNet & Smartphone Acne datasets. Upload a close-up photo to detect whiteheads, inflammatory red pimples, blackheads, and brown PIH spots, and receive pharmacy trade-name medications (like Differin, Skinoren, Epiduo) & AM/PM routines saved to your account.
+            <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+              Built on 7,807 labeled images across ACNE04, DermNet, MSC6, and SkinIssues. Combines CIELAB redness, pigmentation, and sebum quantification with a 63.0% safety abstain threshold and pregnancy-safe retinoid filtering.
             </p>
 
-            <div className="flex flex-wrap gap-4 pt-2">
-              <button 
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                size="lg"
                 onClick={() => onEnterWorkspace('skincare')}
-                className="glow-btn text-slate-950 font-black px-8 py-4 rounded-full text-sm flex items-center gap-2 cursor-pointer"
               >
-                Open Skin Care Console <ChevronRight className="w-4 h-4" />
-              </button>
-              <a 
+                <span>Open SkinCare Console</span>
+                <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+              </Button>
+              <a
                 href="#skincare-workflow"
-                className="medvolve-card text-white font-semibold px-7 py-4 rounded-full text-sm flex items-center gap-2 hover:text-teal-300"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
               >
-                <Pill className="w-4 h-4 text-teal-400" /> How Prescriptions Work
+                <Pill className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" />
+                <span>How Routines Work</span>
               </a>
             </div>
-
-            <div className="grid grid-cols-3 gap-4 pt-6 max-w-xl">
-              <div className="medvolve-card p-4 rounded-2xl">
-                <div className="text-2xl font-black text-teal-400">4 Types</div>
-                <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Oily • Dry • Combo • Sens</p>
-              </div>
-              <div className="medvolve-card p-4 rounded-2xl">
-                <div className="text-2xl font-black text-cyan-400">CIELAB</div>
-                <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Redness & Sebum Map</p>
-              </div>
-              <div className="medvolve-card p-4 rounded-2xl">
-                <div className="text-2xl font-black text-emerald-400">Pharmacy</div>
-                <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Trade Medications + PDF</p>
-              </div>
-            </div>
           </div>
 
-          <div className="lg:col-span-5 relative w-full flex justify-center">
-            <div className="relative w-full max-w-md rounded-3xl medvolve-card p-6">
-              <div className="flex justify-between items-center mb-4 pb-3 border-b border-slate-800/80">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span className="text-xs font-mono uppercase tracking-wider text-slate-300">DERMCARE BIOMARKER HUD</span>
-                </div>
-                <span className="text-[10px] font-mono text-teal-400 bg-teal-500/10 px-2.5 py-1 rounded-md border border-teal-500/20">
-                  SKIN_TYPE: OILY
-                </span>
-              </div>
-
-              <div className="relative aspect-square rounded-2xl bg-slate-950 border border-teal-500/30 overflow-hidden flex items-center justify-center">
-                <img 
-                  src={SKINCARE_DEMO_IMG} 
-                  alt="Skin Care Regimen Analysis" 
-                  className="w-full h-full object-cover"
-                />
-
-                <div className="absolute inset-0 border border-teal-400/30 m-5 rounded-xl pointer-events-none flex items-center justify-center">
-                  <span className="text-[10px] bg-teal-400 text-slate-950 px-2.5 py-0.5 font-black uppercase rounded-md absolute top-2.5 left-2.5 shadow">
-                    BIOMARKER LOCKED
-                  </span>
-                  <div className="w-32 h-32 border-2 border-teal-400/80 border-dashed rounded-full animate-spin" style={{ animationDuration: '14s' }} />
-                </div>
-
-                <div className="absolute bottom-3 right-3 w-28 h-28 rounded-xl border-2 border-teal-400/80 overflow-hidden bg-slate-950/90 shadow-2xl">
-                  <img 
-                    src={SKINCARE_DEMO_IMG} 
-                    alt="CIELAB Erythema Map" 
-                    className="w-full h-full object-cover opacity-55"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500 via-teal-400 to-cyan-500 mix-blend-color-dodge opacity-75" />
-                  <span className="absolute bottom-1.5 right-1.5 text-[9px] bg-teal-500 text-slate-950 px-1.5 py-0.5 font-black uppercase rounded">
-                    CIELAB Map
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-5 space-y-3 bg-[#060a17]/90 p-4 rounded-2xl border border-slate-800">
-                <div className="flex justify-between items-center">
-                  <span className="text-xs text-slate-400 flex items-center gap-1.5">
-                    <Pill className="w-4 h-4 text-teal-400" /> Matched Pharmacy Prescription
-                  </span>
-                  <span className="text-[11px] font-bold text-teal-400 bg-teal-500/10 px-2.5 py-0.5 rounded-full border border-teal-500/20">
-                    AM + PM READY
-                  </span>
-                </div>
-
-                <div className="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden">
-                  <div className="bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 h-full w-[88%]" />
-                </div>
-
-                <div className="flex justify-between items-end pt-1">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500">Detected & Prescribed</p>
-                    <p className="text-sm font-black text-teal-400">Differin 0.1% + Epiduo Gel</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-[10px] uppercase tracking-wider text-slate-500">Confidence</p>
-                    <p className="text-lg font-black text-white">93.6%</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+          <div className="lg:col-span-5">
+            <TelemetryPreview mode="skincare" onEnterWorkspace={onEnterWorkspace} />
           </div>
         </section>
 
-        <section className="py-20 border-t border-cyan-500/10 bg-[#050915]/70">
-          <div className="max-w-7xl mx-auto px-6">
-            <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-              <span className="text-xs font-mono uppercase tracking-widest text-teal-400">DermCare Intelligence</span>
-              <h2 className="text-3xl md:text-4xl font-black text-white">Complete Facial Blemish Analysis</h2>
-              <p className="text-slate-400 text-sm">Designed for smartphone photos of acne, whiteheads, blackheads, and post-acne dark spots.</p>
+        <section id="features" className="border-t border-border bg-surface-elevated/40 py-16">
+          <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
+            <div className="max-w-2xl space-y-2">
+              <h2 className="text-balance text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                SkinCare v4 Reliability &amp; Safety Matrix
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Abstains automatically on uncertain captures rather than guessing an active treatment.
+              </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="p-7 rounded-3xl medvolve-card space-y-4">
-                <div className="p-3.5 bg-rose-500/10 text-rose-400 w-fit rounded-2xl border border-rose-500/20">
-                  <Flame className="w-6 h-6" />
+            <BentoGrid>
+              <BentoCard
+                className="md:col-span-2"
+                Icon={CheckCircle2}
+                name="Calibrated Selective Accuracy"
+                description="Reaches 88.2% accuracy on accepted predictions (83.0% overall test accuracy) across 84.2% case coverage."
+                badge={<Badge variant="teal">63.0% Abstain Gate</Badge>}
+              >
+                <div className="grid grid-cols-2 gap-3 pt-1">
+                  <div className="clinical-subcard rounded-xl p-3">
+                    <div className="text-2xl font-extrabold text-[#0B7A70] dark:text-teal-400">
+                      <NumberTicker value={88.2} decimalPlaces={1} />%
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">Accepted Acc</p>
+                  </div>
+                  <div className="clinical-subcard rounded-xl p-3">
+                    <div className="text-2xl font-extrabold text-foreground">
+                      <NumberTicker value={83.0} decimalPlaces={1} />%
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">Test Acc</p>
+                  </div>
                 </div>
-                <h3 className="text-white font-bold text-lg">Acne & Pustule Grading</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Distinguishes between closed comedones, blackheads, red inflammatory papules, and whitehead pustules using CIELAB erythema channels.
-                </p>
-              </div>
+              </BentoCard>
 
-              <div className="p-7 rounded-3xl medvolve-card space-y-4">
-                <div className="p-3.5 bg-teal-500/10 text-teal-400 w-fit rounded-2xl border border-teal-500/20">
-                  <Pill className="w-6 h-6" />
+              <BentoCard
+                className="md:col-span-2"
+                Icon={Flame}
+                name="CIELAB Optical Biomarkers"
+                description="Quantifies erythema redness, post-acne PIH pigmentation, sebum oiliness, and texture roughness directly from pixels."
+                badge={<Badge variant="cyan">84.2% Coverage</Badge>}
+              >
+                <div className="clinical-subcard flex items-baseline justify-between rounded-xl p-3">
+                  <span className="text-xs text-muted-foreground">Training Corpus</span>
+                  <span className="font-mono text-xl font-bold tabular-nums text-foreground">
+                    <NumberTicker value={7807} />
+                  </span>
                 </div>
-                <h3 className="text-white font-bold text-lg">Pharmacy Trade Medications</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Recommends exact pharmacy ointments (Differin, Skinoren, Epiduo, Clindasol) matched to Oily, Combination, Dry, or Sensitive skin.
-                </p>
-              </div>
+              </BentoCard>
 
-              <div className="p-7 rounded-3xl medvolve-card space-y-4">
-                <div className="p-3.5 bg-cyan-500/10 text-cyan-400 w-fit rounded-2xl border border-cyan-500/20">
-                  <Database className="w-6 h-6" />
-                </div>
-                <h3 className="text-white font-bold text-lg">Saved Progress & PDF Routine</h3>
-                <p className="text-xs text-slate-400 leading-relaxed">
-                  Every blemish scan is saved to your personal database so you can track redness reduction over time and export A4 PDF prescriptions.
+              <BentoCard
+                className="md:col-span-2"
+                Icon={Pill}
+                name="Pregnancy-Safe Pharmacy Matrix"
+                description="Automatically excludes retinoids when pregnancy or nursing is selected, matching safe actives and AM/PM routines."
+                cta="Launch SkinCare Console"
+                onAction={() => onEnterWorkspace('skincare')}
+                badge={<Badge variant="amber">Safety Filter Active</Badge>}
+              >
+                <p className="text-[11px] text-muted-foreground">
+                  Datasets: ACNE04 • DermNet • MSC6 • SkinIssues
                 </p>
-              </div>
-            </div>
+              </BentoCard>
+            </BentoGrid>
           </div>
         </section>
 
-        <section id="skincare-workflow" className="py-20 border-t border-cyan-500/10">
-          <div className="max-w-7xl mx-auto px-6 text-center">
-            <h2 className="text-3xl font-black text-white mb-3">3-Step Skin Care Workflow</h2>
-            <p className="text-slate-400 text-sm mb-12">From a quick smartphone photo to a complete dermatologist-grade routine.</p>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+        <section id="skincare-workflow" className="border-t border-border py-16">
+          <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              Three-Step SkinCare Workflow
+            </h2>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               {[
-                { step: '01', title: 'Select Your Skin Type', desc: 'Choose Oily, Combination, Dry, or Sensitive so the AI calibrates ingredient strength.' },
-                { step: '02', title: 'Upload Blemish Photo', desc: 'Take a clear close-up photo of the pimple, whitehead, or dark spot in natural lighting.' },
-                { step: '03', title: 'Export Pharmacy PDF', desc: 'Receive your annotated blemish map, trade-name ointments, and printable AM/PM routine.' }
-              ].map((item, i) => (
-                <div key={i} className="medvolve-card p-7 rounded-3xl text-left space-y-3">
-                  <span className="text-4xl font-black text-teal-500/20 font-mono">{item.step}</span>
-                  <h3 className="text-white font-bold text-base">{item.title}</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
+                {
+                  step: '01',
+                  title: 'Configure Skin Profile',
+                  desc: 'Select Oily, Combination, Dry, or Sensitive skin plus pregnancy/nursing safety flags.',
+                },
+                {
+                  step: '02',
+                  title: 'CIELAB & Abstain Gate',
+                  desc: 'SkinCare v4 inspects blemish morphology and triggers an abstain notice if confidence falls below 63.0%.',
+                },
+                {
+                  step: '03',
+                  title: 'Pharmacy Matrix & PDF',
+                  desc: 'Review matched trade formulations, AM/PM routines, and track erythema improvement in SQLite.',
+                },
+              ].map((stage) => (
+                <div key={stage.step} className="clinical-card space-y-2.5 rounded-2xl p-6">
+                  <span className="font-mono text-xs font-bold text-[#0B7A70] dark:text-teal-400">
+                    STEP {stage.step}
+                  </span>
+                  <h3 className="text-base font-bold text-foreground">{stage.title}</h3>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{stage.desc}</p>
                 </div>
               ))}
             </div>
@@ -434,361 +719,305 @@ export default function LandingPage({ subMode, onSelectSubMode, onEnterWorkspace
     );
   }
 
-  // ============================================================================
-  // 3. الصفحة الافتتاحية السينمائية الكاملة (CINEMATIC ECOSYSTEM LANDING + SCROLL TO PORTALS)
-  // ============================================================================
   return (
-    <div className="medvolve-bg min-h-screen animate-portal-view">
-      
-      {/* SECTION 1: CINEMATIC HERO SHOWCASE */}
-      <section id="home" className="max-w-7xl mx-auto px-6 pt-14 pb-20 lg:pt-20 lg:pb-28 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        
-        <div className="lg:col-span-7 space-y-7 text-left">
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold shadow-lg shadow-cyan-500/5">
-            <Sparkles className="w-3.5 h-3.5 text-teal-400" />
-            <span>SkinAI Medvolve v2.6 • Dual-Track Clinical Dermatology Platform</span>
+    <div className="min-h-dvh bg-background text-foreground">
+      {/* Hero */}
+      <section
+        id="home"
+        className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:py-20"
+      >
+        <div className="space-y-6 lg:col-span-7">
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge variant="teal">
+              <ShieldCheck className="h-3.5 w-3.5" />
+              <span>Dual-Track Clinical Dermatology Platform</span>
+            </Badge>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.08] text-white">
-            One Unified AI <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-cyan-400 to-blue-500">
-              Dermatology Ecosystem
-            </span> <br />
-            for Cancer & Skin Care.
+          <h1 className="text-balance text-3xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.25rem] lg:leading-[1.08]">
+            One Clinical Architecture for{' '}
+            <span className="text-[#0B7A70] dark:text-teal-400">
+              Oncology &amp; SkinCare
+            </span>
           </h1>
 
-          <p className="text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-2xl">
-            SkinAI bridges clinical dermoscopic oncology with everyday facial skincare intelligence. Powered by OpenCV Optical Quality Screening, calibrated Grad-CAM Oncology Classification, and SkinCare v4 + CIELAB Pharmacy Regimen Advisor.
+          <p className="max-w-[62ch] text-sm leading-relaxed text-muted-foreground sm:text-base">
+            Separating pigmented lesion triage from inflammatory acne diagnostics prevents cross-domain feature confusion. Every image passes an OpenCV optical quality gate before entering its calibrated neural track.
           </p>
 
-          <div className="flex flex-wrap gap-4 pt-2">
-            <button
-              onClick={scrollToPortals}
-              className="glow-btn text-slate-950 font-black px-8 py-4 rounded-full text-sm flex items-center gap-2.5 cursor-pointer"
+          <div className="pt-1">{subModeSelector}</div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Button
+              type="button"
+              size="lg"
+              onClick={() => onEnterWorkspace(gatewayPreviewMode)}
             >
-              Explore & Choose Your Portal <ArrowDown className="w-4 h-4 animate-bounce" />
-            </button>
+              <span>
+                Enter {gatewayPreviewMode === 'oncology' ? 'Oncology' : 'SkinCare'} Console
+              </span>
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            </Button>
             <a
               href="#features"
-              className="medvolve-card text-white font-semibold px-7 py-4 rounded-full text-sm flex items-center gap-2 hover:text-cyan-300"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
             >
-              <Cpu className="w-4 h-4 text-cyan-400" /> System Architecture
+              <Cpu className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" />
+              <span>View Verified Metrics</span>
             </a>
           </div>
-
-          <div className="grid grid-cols-3 gap-4 pt-6 max-w-xl">
-            <div className="medvolve-card p-4 rounded-2xl">
-              <div className="text-2xl font-black text-white">2 Neural</div>
-              <p className="text-[11px] text-cyan-400 font-semibold mt-0.5">+ OpenCV Quality Gate</p>
-            </div>
-            <div className="medvolve-card p-4 rounded-2xl">
-              <div className="text-2xl font-black text-teal-400">20,120+</div>
-              <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Labeled Derm Images</p>
-            </div>
-            <div className="medvolve-card p-4 rounded-2xl">
-              <div className="text-2xl font-black text-blue-400">SQLite DB</div>
-              <p className="text-[11px] text-slate-400 font-semibold mt-0.5">Saves Both Tracks</p>
-            </div>
-          </div>
         </div>
 
-        {/* Right Column: Dual-Engine Interactive Visualizer Card */}
-        <div className="lg:col-span-5 flex justify-center">
-          <div className="w-full max-w-md medvolve-card rounded-3xl p-6 space-y-5 relative overflow-hidden">
-            <div className="cyber-laser-bar" />
-
-            <div className="flex justify-between items-center pb-3 border-b border-slate-800/80">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping" />
-                <span className="text-xs font-mono uppercase tracking-wider text-slate-200 font-bold">
-                  DUAL-CORE NEURAL TELEMETRY
-                </span>
-              </div>
-              <span className="text-[10px] font-mono px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 font-bold">
-                DUAL ENGINES ONLINE
-              </span>
-            </div>
-
-            {/* Engine 01 Mini Live Preview */}
-            <div
-              onClick={() => onSelectSubMode('oncology')}
-              className="p-4 rounded-2xl bg-slate-950/85 border border-cyan-500/30 hover:border-cyan-400 transition-all cursor-pointer group space-y-3"
-            >
-              <div className="flex justify-between items-center">
-                <span className="text-xs font-black text-cyan-400 flex items-center gap-2">
-                  <Microscope className="w-4 h-4" /> Engine 01: Oncology & Grad-CAM
-                </span>
-                <span className="text-[10px] font-mono text-slate-400 group-hover:text-cyan-300">Open Website →</span>
-              </div>
-              <div className="flex items-center gap-3.5">
-                <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-cyan-500/40 shrink-0">
-                  <img
-                    src={ONCOLOGY_DEMO_IMG}
-                    alt="Lesion Preview"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-tr from-blue-600/40 via-amber-400/40 to-rose-600/60 mix-blend-color-dodge" />
-                </div>
-                <div className="space-y-1 flex-grow">
-                  <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-400">HAM10000 + PAD-UFES</span>
-                    <span className="text-rose-400 font-bold">Grad-CAM HUD</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full w-[92%] bg-gradient-to-r from-cyan-400 via-amber-400 to-rose-500" />
-                  </div>
-                  <p className="text-[10px] text-slate-400">Image Quality Gate + SQLite Archive + A4 PDF Report</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Engine 02 Mini Live Preview */}
-            <div
-              onClick={() => onSelectSubMode('skincare')}
-              className="p-4 rounded-2xl bg-slate-950/85 border border-teal-500/30 hover:border-teal-400 transition-all cursor-pointer group space-y-3"
-            >
-              <div className="flex justify-between items-center">
-                <span className="text-xs font-black text-teal-400 flex items-center gap-2">
-                  <Sparkles className="w-4 h-4" /> Engine 02: AI Skin Care & Acne Advisor
-                </span>
-                <span className="text-[10px] font-mono text-slate-400 group-hover:text-teal-300">Open Website →</span>
-              </div>
-              <div className="flex items-center gap-3.5">
-                <div className="relative w-16 h-16 rounded-xl overflow-hidden border border-teal-400/40 shrink-0">
-                  <img
-                    src={SKINCARE_DEMO_IMG}
-                    alt="Skin Care Preview"
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-tr from-emerald-500/25 via-teal-400/25 to-cyan-500/30 mix-blend-color-dodge" />
-                </div>
-                <div className="space-y-1 flex-grow">
-                  <div className="flex justify-between text-[11px]">
-                    <span className="text-slate-400">DermNet + Acne04</span>
-                    <span className="text-teal-400 font-bold">Pharmacy Regimen</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full w-[88%] bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500" />
-                  </div>
-                  <p className="text-[10px] text-slate-400">Trade Ointments (Differin/Skinoren) + DB History + PDF</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-2 flex items-center justify-between text-[11px] text-slate-400 px-1">
-              <span className="flex items-center gap-1.5">
-                <Lock className="w-3.5 h-3.5 text-cyan-400" /> bcrypt + JWT Accounts
-              </span>
-              <span className="flex items-center gap-1.5">
-                <FileDown className="w-3.5 h-3.5 text-teal-400" /> Instant PDF Prescriptions
-              </span>
-            </div>
+        <div className="space-y-3 lg:col-span-5">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              Live Track Preview
+            </span>
+            <SegmentedControl<'oncology' | 'skincare'>
+              layoutId="gateway-preview-pill"
+              ariaLabel="Preview track telemetry"
+              size="sm"
+              value={gatewayPreviewMode}
+              onChange={setGatewayPreviewMode}
+              options={[
+                { value: 'oncology', label: 'Oncology' },
+                { value: 'skincare', label: 'SkinCare v4' },
+              ]}
+            />
           </div>
+          <TelemetryPreview mode={gatewayPreviewMode} onEnterWorkspace={onEnterWorkspace} />
         </div>
       </section>
 
-      {/* SECTION 2: CORE CAPABILITIES BAR */}
-      <section className="py-10 border-y border-cyan-500/15 bg-[#050915]/80">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[
-            { icon: Scan, title: 'Optical Quality Gate', desc: 'Filters blurry, low-resolution, blank, and static-noise images prior to inference.', color: 'text-cyan-400' },
-            { icon: Layers, title: 'Grad-CAM Heatmaps', desc: 'Visualizes exact convolutional pixel activations driving cancer predictions.', color: 'text-rose-400' },
-            { icon: Pill, title: 'Pharmacy Medications', desc: 'Matches skin types with exact trade ointments (Differin, Epiduo, Skinoren).', color: 'text-teal-400' },
-            { icon: Database, title: 'Dual SQLite Tracking', desc: 'Saves both oncology scans and acne routines under each user account.', color: 'text-blue-400' },
-          ].map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div key={idx} className="flex items-start gap-3.5">
-                <div className={`p-3 rounded-2xl bg-slate-950 border border-slate-800 ${item.color} shrink-0`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white">{item.title}</h3>
-                  <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{item.desc}</p>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* SECTION 3: SCROLL TARGET — INTERACTIVE DUAL PORTAL GATEWAY */}
-      <section id="choose-portal-section" className="max-w-7xl mx-auto px-6 py-24">
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-mono uppercase tracking-widest">
-            Interactive Workspace Selector
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-black text-white">
-            Select Your Specialized AI Portal
-          </h2>
-          <p className="text-slate-300/90 text-sm sm:text-base">
-            Click on either portal below to trigger the neural environment transition and enter its dedicated website & diagnostic console.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          {/* PORTAL 1: SKIN CANCER & ONCOLOGY */}
-          <div
-            onMouseEnter={() => setHoveredCard('oncology')}
-            onMouseLeave={() => setHoveredCard(null)}
-            onClick={() => onSelectSubMode('oncology')}
-            className={`medvolve-card rounded-3xl p-8 cursor-pointer relative overflow-hidden transition-all duration-500 flex flex-col justify-between ${
-              hoveredCard === 'oncology'
-                ? 'scale-[1.02] border-cyan-400 shadow-2xl shadow-cyan-500/20'
-                : hoveredCard === 'skincare'
-                ? 'opacity-75 scale-[0.99]'
-                : ''
-            }`}
-          >
-            <div className="space-y-6">
-              <div className="flex justify-between items-start">
-                <div className="p-4 rounded-2xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-400">
-                  <Microscope className="w-8 h-8" />
-                </div>
-                <span className="text-[11px] font-mono font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">
-                  Portal 01 • Oncology AI
-                </span>
-              </div>
-
-              <div>
-                <h3 className="text-2xl sm:text-3xl font-black text-white">
-                  Skin Cancer Detection Portal
-                </h3>
-                <p className="text-xs text-cyan-400 font-semibold mt-1">
-                  بوابة فحص الشامات والأورام الجلدية وتفسير القرار بـ Grad-CAM
-                </p>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Enter the dedicated Oncology website featuring the Live Telemetry HUD, Benign vs. Malignant neural classification, Grad-CAM heatmaps, and longitudinal patient database.
-              </p>
-
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
-                  <Layers className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200">Grad-CAM Heatmap</span>
-                </div>
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
-                  <Scan className="w-4 h-4 text-teal-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200">Image Quality Gate</span>
-                </div>
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
-                  <Database className="w-4 h-4 text-blue-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200">Longitudinal DB</span>
-                </div>
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200">Clinical PDF Report</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-8 mt-6 border-t border-slate-800/80 flex items-center justify-between">
-              <span className="text-xs font-mono text-slate-400">HAM10000 + PAD-UFES</span>
-              <span className="glow-btn text-slate-950 font-black px-6 py-3 rounded-full text-xs uppercase tracking-wider inline-flex items-center gap-2">
-                Launch Cancer Portal <ChevronRight className="w-4 h-4" />
+      {/* Bento Grid: Real Verified Metrics */}
+      <section id="features" className="border-t border-border bg-surface-elevated/40 py-16">
+        <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+            <div className="max-w-2xl space-y-2">
+              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#0B7A70] dark:text-teal-400">
+                Verified Calibration &amp; Benchmarks
               </span>
+              <h2 className="text-balance text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                Two Purpose-Built Neural Pipelines
+              </h2>
             </div>
-          </div>
-
-          {/* PORTAL 2: AI SKIN CARE & ACNE ADVISOR */}
-          <div
-            onMouseEnter={() => setHoveredCard('skincare')}
-            onMouseLeave={() => setHoveredCard(null)}
-            onClick={() => onSelectSubMode('skincare')}
-            className={`medvolve-card rounded-3xl p-8 cursor-pointer relative overflow-hidden transition-all duration-500 flex flex-col justify-between ${
-              hoveredCard === 'skincare'
-                ? 'scale-[1.02] border-teal-400 shadow-2xl shadow-teal-500/20'
-                : hoveredCard === 'oncology'
-                ? 'opacity-75 scale-[0.99]'
-                : ''
-            }`}
-          >
-            <div className="space-y-6">
-              <div className="flex justify-between items-start">
-                <div className="p-4 rounded-2xl bg-teal-500/15 border border-teal-400/30 text-teal-400">
-                  <Sparkles className="w-8 h-8" />
-                </div>
-                <span className="text-[11px] font-mono font-bold uppercase tracking-widest px-3 py-1 rounded-full bg-teal-500/10 text-teal-300 border border-teal-500/25">
-                  Portal 02 • DermCare AI
-                </span>
-              </div>
-
-              <div>
-                <h3 className="text-2xl sm:text-3xl font-black text-white">
-                  AI Skin Care & Acne Portal
-                </h3>
-                <p className="text-xs text-teal-400 font-semibold mt-1">
-                  بوابة تشخيص الحبوب والآثار والأدوية الصيدلانية والروتين اليومي
-                </p>
-              </div>
-
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Enter the dedicated Skin Care website featuring the DermCare Biomarker HUD, whitehead & pimple detection, pharmacy trade-name medications, and saved progress tracking.
-              </p>
-
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
-                  <Droplets className="w-4 h-4 text-teal-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200">Oily/Dry/Combo Match</span>
-                </div>
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
-                  <Pill className="w-4 h-4 text-cyan-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200">Pharmacy Trade Names</span>
-                </div>
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
-                  <Database className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200">Acne History DB</span>
-                </div>
-                <div className="bg-slate-950/70 border border-slate-800 p-3 rounded-2xl flex items-center gap-2.5">
-                  <FileDown className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="text-xs font-semibold text-slate-200">Routine PDF Export</span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-8 mt-6 border-t border-slate-800/80 flex items-center justify-between">
-              <span className="text-xs font-mono text-slate-400">DermNet + Acne04</span>
-              <span className="bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-500 text-slate-950 font-black px-6 py-3 rounded-full text-xs uppercase tracking-wider inline-flex items-center gap-2 shadow-lg shadow-teal-500/25">
-                Launch Skin Care Portal <ChevronRight className="w-4 h-4" />
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: SYSTEM ARCHITECTURE */}
-      <section id="features" className="py-20 border-t border-cyan-500/10 bg-[#050915]/60">
-        <div className="max-w-7xl mx-auto px-6 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-mono uppercase tracking-widest text-cyan-400">Technical Specification</span>
-            <h2 className="text-3xl font-black text-white">Why Two Separate AI Engines?</h2>
-            <p className="text-xs sm:text-sm text-slate-400">
-              Separating pigmented oncology lesions from inflammatory facial acne prevents feature confusion and maximizes diagnostic precision in both domains.
+            <p className="max-w-md text-xs leading-relaxed text-muted-foreground">
+              20,120+ total labeled dermatology images across oncology and facial skincare datasets with optical pre-screening and user-isolated SQLite persistence.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="medvolve-card p-7 rounded-3xl space-y-3">
-              <div className="text-xs font-mono font-bold text-cyan-400">STAGE 01 • INPUT INTEGRITY</div>
-              <h3 className="text-lg font-bold text-white">OpenCV Optical Quality Gate</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                Before running clinical predictions, our OpenCV Image Quality Gate verifies resolution, sharpness, exposure, contrast, and natural texture.
-              </p>
+          <BentoGrid>
+            <BentoCard
+              className="md:col-span-3"
+              Icon={Microscope}
+              name="Oncology Lesion Track"
+              description="Trained on 12,313 dermoscopic and clinical images (HAM10000 + PAD-UFES-20) with OpenCV Quality Gate and Grad-CAM heatmaps."
+              cta="Open Oncology Track"
+              onAction={() => onSelectSubMode('oncology')}
+              badge={<Badge variant="cyan">Threshold 45.4%</Badge>}
+            >
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="clinical-subcard rounded-xl p-3">
+                  <div className="text-lg font-extrabold text-foreground sm:text-xl">
+                    <NumberTicker value={88.9} decimalPlaces={1} />%
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">Test AUC</p>
+                </div>
+                <div className="clinical-subcard rounded-xl p-3">
+                  <div className="text-lg font-extrabold text-[#0B7A70] dark:text-teal-400 sm:text-xl">
+                    <NumberTicker value={88.6} decimalPlaces={1} />%
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">Sensitivity</p>
+                </div>
+                <div className="clinical-subcard rounded-xl p-3">
+                  <div className="text-lg font-extrabold text-foreground sm:text-xl">
+                    <NumberTicker value={12313} />
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">Images</p>
+                </div>
+              </div>
+            </BentoCard>
+
+            <BentoCard
+              className="md:col-span-3"
+              Icon={Sparkles}
+              name="SkinCare v4 & Pharmacy Advisor"
+              description="Trained on 7,807 images (ACNE04, DermNet, MSC6, SkinIssues) with CIELAB biomarkers, pregnancy-safe retinoid filter, and pharmacy matrix."
+              cta="Open SkinCare Track"
+              onAction={() => onSelectSubMode('skincare')}
+              badge={<Badge variant="teal">Abstain 63.0%</Badge>}
+            >
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="clinical-subcard rounded-xl p-3">
+                  <div className="text-lg font-extrabold text-[#0B7A70] dark:text-teal-400 sm:text-xl">
+                    <NumberTicker value={88.2} decimalPlaces={1} />%
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">Accepted Acc</p>
+                </div>
+                <div className="clinical-subcard rounded-xl p-3">
+                  <div className="text-lg font-extrabold text-foreground sm:text-xl">
+                    <NumberTicker value={83.0} decimalPlaces={1} />%
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">Test Acc</p>
+                </div>
+                <div className="clinical-subcard rounded-xl p-3">
+                  <div className="text-lg font-extrabold text-foreground sm:text-xl">
+                    <NumberTicker value={84.2} decimalPlaces={1} />%
+                  </div>
+                  <p className="text-[11px] text-muted-foreground">Coverage</p>
+                </div>
+              </div>
+            </BentoCard>
+
+            <BentoCard
+              className="md:col-span-2"
+              Icon={Scan}
+              name="OpenCV Optical Quality Gate"
+              description="Validates minimum resolution, Laplacian sharpness, exposure, contrast, and noise before neural scoring."
+              badge={<Badge variant="outline">Pre-Screen</Badge>}
+            />
+
+            <BentoCard
+              className="md:col-span-2"
+              Icon={Droplets}
+              name="CIELAB & Pregnancy Filter"
+              description="Extracts objective erythema and pigmentation indices while automatically withholding retinoids when pregnancy/nursing is flagged."
+              badge={<Badge variant="amber">Safety Logic</Badge>}
+            />
+
+            <BentoCard
+              className="md:col-span-2"
+              Icon={Database}
+              name="Isolated SQLite & PDF Export"
+              description="Persists longitudinal scans and routines per authenticated JWT account with clinical A4 report export."
+              badge={<Badge variant="emerald">JWT + bcrypt</Badge>}
+            />
+          </BentoGrid>
+        </div>
+      </section>
+
+      {/* Portal Selection Section */}
+      <section id="choose-portal-section" className="border-t border-border py-16">
+        <div className="mx-auto max-w-7xl space-y-10 px-4 sm:px-6">
+          <div className="max-w-2xl space-y-2">
+            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#0B7A70] dark:text-teal-400">
+              Direct Workspace Access
+            </span>
+            <h2 className="text-balance text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+              Choose Your Diagnostic Console
+            </h2>
+            <p className="text-sm text-muted-foreground">
+              Explore the dedicated track overview or enter the authenticated workspace directly.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div className="clinical-card flex flex-col justify-between space-y-6 rounded-2xl p-6 sm:p-8">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface-elevated text-[#0E7490] dark:text-cyan-400">
+                    <Microscope className="h-5 w-5" />
+                  </div>
+                  <Badge variant="cyan">Track 01 • Oncology</Badge>
+                </div>
+
+                <div>
+                  <h3 className="text-xl font-bold text-foreground">
+                    Skin Cancer &amp; Lesion Triage
+                  </h3>
+                  <p dir="rtl" className="mt-1 font-arabic text-xs font-semibold text-[#0E7490] dark:text-cyan-400">
+                    فحص الشامات والأورام الجلدية وتفسير القرار عبر Grad-CAM
+                  </p>
+                </div>
+
+                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  Upload dermoscopic or clinical lesion images, verify optical quality, inspect Grad-CAM heatmaps, and monitor patient-level malignancy trends.
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline">
+                    <Layers className="h-3 w-3" /> Grad-CAM
+                  </Badge>
+                  <Badge variant="outline">
+                    <Scan className="h-3 w-3" /> Quality Gate
+                  </Badge>
+                  <Badge variant="outline">
+                    <FileDown className="h-3 w-3" /> A4 PDF Report
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <button
+                  type="button"
+                  onClick={() => onSelectSubMode('oncology')}
+                  className="text-xs font-semibold text-[#0E7490] hover:underline dark:text-cyan-400 cursor-pointer"
+                >
+                  View Oncology Details
+                </button>
+                <Button
+                  type="button"
+                  onClick={() => onEnterWorkspace('oncology')}
+                  className="min-h-[44px]"
+                >
+                  <span>Launch Oncology Console</span>
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                </Button>
+              </div>
             </div>
-            <div className="medvolve-card p-7 rounded-3xl space-y-3">
-              <div className="text-xs font-mono font-bold text-rose-400">STAGE 02 • ONCOLOGY CORE</div>
-              <h3 className="text-lg font-bold text-white">Hybrid Dermoscopy + Grad-CAM</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                <code className="font-mono text-cyan-300">skin_classifier.h5</code> combines HAM10000 microscopic patterns with PAD-UFES-20 clinical images, generating Gaussian-smoothed Grad-CAM heatmaps over atypical zones.
-              </p>
-            </div>
-            <div className="medvolve-card p-7 rounded-3xl space-y-3">
-              <div className="text-xs font-mono font-bold text-teal-400">STAGE 03 • DERMCARE CORE</div>
-              <h3 className="text-lg font-bold text-white">Acne Classifier v4 + Pharmacy Matrix</h3>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                <code className="font-mono text-teal-300">skincare_classifier_v4.keras</code> works alongside OpenCV CIELAB color-space channels and a 0.63 abstain gate to map findings to pharmacy ointments and AM/PM routines.
-              </p>
+
+            <div className="clinical-card flex flex-col justify-between space-y-6 rounded-2xl p-6 sm:p-8">
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-surface-elevated text-[#0B7A70] dark:text-teal-400">
+                    <Sparkles className="h-5 w-5" />
+                  </div>
+                  <Badge variant="teal">Track 02 • SkinCare v4</Badge>
+                </div>
+
+                <div>
+                  <h3 className="text-xl font-bold text-foreground">
+                    AI SkinCare &amp; Acne Advisor
+                  </h3>
+                  <p dir="rtl" className="mt-1 font-arabic text-xs font-semibold text-[#0B7A70] dark:text-teal-400">
+                    تشخيص الحبوب والتصبغات وبناء الروتين الصيدلاني الآمن
+                  </p>
+                </div>
+
+                <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                  Measure erythema, pigmentation, and sebum indices with calibrated 6-class inference, 63.0% abstain protection, and pregnancy-safe pharmacy prescriptions.
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline">
+                    <Pill className="h-3 w-3" /> Pharmacy Matrix
+                  </Badge>
+                  <Badge variant="outline">
+                    <Lock className="h-3 w-3" /> Retinoid Safety
+                  </Badge>
+                  <Badge variant="outline">
+                    <Database className="h-3 w-3" /> Routine History
+                  </Badge>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <button
+                  type="button"
+                  onClick={() => onSelectSubMode('skincare')}
+                  className="text-xs font-semibold text-[#0B7A70] hover:underline dark:text-teal-400 cursor-pointer"
+                >
+                  View SkinCare Details
+                </button>
+                <Button
+                  type="button"
+                  onClick={() => onEnterWorkspace('skincare')}
+                  className="min-h-[44px]"
+                >
+                  <span>Launch SkinCare Console</span>
+                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>

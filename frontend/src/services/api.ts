@@ -1,16 +1,18 @@
+import { safeStorageGet, safeStorageRemove, safeStorageSet } from "../lib/utils";
+
 const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
 const TOKEN_KEY = "skinai_token";
 
 export function getAuthToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
+  return safeStorageGet(TOKEN_KEY);
 }
 
 export function setAuthToken(token: string) {
-  localStorage.setItem(TOKEN_KEY, token);
+  safeStorageSet(TOKEN_KEY, token);
 }
 
 export function clearAuthToken() {
-  localStorage.removeItem(TOKEN_KEY);
+  safeStorageRemove(TOKEN_KEY);
 }
 
 export function hasValidSessionToken(): boolean {

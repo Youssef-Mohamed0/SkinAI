@@ -1,13 +1,48 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  Camera, AlertTriangle, CheckCircle, ShieldAlert, Plus, 
-  ChevronRight, Activity, RefreshCw, Eye, MapPin, BadgeCheck, CheckCircle2 
+import {
+  Camera,
+  AlertTriangle,
+  CheckCircle,
+  ShieldAlert,
+  Plus,
+  ChevronRight,
+  Activity,
+  RefreshCw,
+  Eye,
+  MapPin,
+  BadgeCheck,
+  CheckCircle2,
 } from 'lucide-react';
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
-import { 
-  fetchDashboardStats, fetchAnalysisHistory, DashboardStats, 
-  HistoryRecord, AnalysisResultData, convertRecordToResultData, UserProfile 
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts';
+import {
+  fetchDashboardStats,
+  fetchAnalysisHistory,
+  DashboardStats,
+  HistoryRecord,
+  AnalysisResultData,
+  convertRecordToResultData,
+  UserProfile,
 } from '../services/api';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { NumberTicker } from '@/components/ui/number-ticker';
+import { AnimatedList } from '@/components/ui/animated-list';
+import { cn } from '@/lib/utils';
 
 interface DashboardPageProps {
   onNavigate: (view: string) => void;
@@ -15,7 +50,82 @@ interface DashboardPageProps {
   currentUser: UserProfile;
 }
 
-export default function DashboardPage({ onNavigate, onSelectRecord, currentUser }: DashboardPageProps) {
+interface ChartPoint {
+  name: string;
+  MalignantRisk: number;
+  Confidence: number;
+  prediction?: string;
+  bodySite?: string;
+}
+
+interface CustomTooltipPayloadItem {
+  dataKey?: string;
+  name?: string;
+  value?: number | string;
+  payload?: ChartPoint;
+}
+
+interface ClinicalChartTooltipProps {
+  active?: boolean;
+  payload?: CustomTooltipPayloadItem[];
+  label?: string | number;
+}
+
+function ClinicalChartTooltip({ active, payload, label }: ClinicalChartTooltipProps) {
+  if (!active || !payload || payload.length === 0) return null;
+
+  const point = payload[0]?.payload;
+  const riskEntry = payload.find((p) => p.dataKey === 'MalignantRisk');
+  const confEntry = payload.find((p) => p.dataKey === 'Confidence');
+
+  return (
+    <div className="min-w-[180px] rounded-xl border border-border bg-card p-3 text-xs text-foreground shadow-lg">
+      <div className="mb-2 flex items-center justify-between gap-3 border-b border-border pb-1.5">
+        <span className="font-mono font-semibold text-foreground">{label}</span>
+        {point?.prediction && (
+          <Badge variant={point.prediction === 'Malignant' ? 'rose' : 'emerald'}>
+            {point.prediction}
+          </Badge>
+        )}
+      </div>
+      <div className="space-y-1.5">
+        {riskEntry && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-1.5 text-muted-foreground">
+              <span className="h-2 w-2 rounded-full bg-[#E11D48] dark:bg-rose-400" />
+              Malignancy Risk
+            </span>
+            <span className="font-mono font-bold tabular-nums text-[#BE123C] dark:text-rose-300">
+              {riskEntry.value}%
+            </span>
+          </div>
+        )}
+        {confEntry && (
+          <div className="flex items-center justify-between gap-4">
+            <span className="flex items-center gap-1.5 text-muted-foreground">
+              <span className="h-2 w-2 rounded-full bg-[#0B7A70] dark:bg-teal-400" />
+              Confidence
+            </span>
+            <span className="font-mono font-bold tabular-nums text-[#0B7A70] dark:text-teal-300">
+              {confEntry.value}%
+            </span>
+          </div>
+        )}
+        {point?.bodySite && (
+          <p className="pt-1 text-[11px] text-muted-foreground">
+            Site: <span className="font-medium text-foreground">{point.bodySite}</span>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function DashboardPage({
+  onNavigate,
+  onSelectRecord,
+  currentUser,
+}: DashboardPageProps) {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentRecords, setRecentRecords] = useState<HistoryRecord[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -29,7 +139,6 @@ export default function DashboardPage({ onNavigate, onSelectRecord, currentUser 
         fetchDashboardStats(currentUser.id),
         fetchAnalysisHistory(currentUser.id),
       ]);
-      // تأخير بصري بسيط (500ms) عند الضغط اليدوي عشان المستخدم يشوف حركة الـ Sync بوضوح
       if (isManualRefresh) {
         await new Promise((resolve) => setTimeout(resolve, 500));
       }
@@ -41,7 +150,7 @@ export default function DashboardPage({ onNavigate, onSelectRecord, currentUser 
         setTimeout(() => setSyncNotice(false), 3000);
       }
     } catch (err) {
-      console.warn("Could not load user dashboard data:", err);
+      console.warn('Could not load user dashboard data:', err);
     } finally {
       setLoading(false);
     }
@@ -51,20 +160,24 @@ export default function DashboardPage({ onNavigate, onSelectRecord, currentUser 
     loadDashboardData(false);
   }, [currentUser.id]);
 
-  const chartData = stats && stats.timeline_trend.length > 0
-    ? stats.timeline_trend.map((item) => ({
-        name: `#${item.id} (${item.timestamp.split(' ')[0].slice(5)})`,
-        MalignantRisk: item.malignant_probability,
-        Confidence: item.confidence_percent,
-      }))
-    : [
-        { name: 'Baseline', MalignantRisk: 0, Confidence: 100 },
-      ];
+  const chartData: ChartPoint[] =
+    stats && stats.timeline_trend.length > 0
+      ? stats.timeline_trend.map((item) => ({
+          name: `#${item.id} (${item.timestamp.split(' ')[0].slice(5)})`,
+          MalignantRisk: item.malignant_probability,
+          Confidence: item.confidence_percent,
+          prediction: item.prediction,
+          bodySite: item.body_site,
+        }))
+      : [{ name: 'Baseline', MalignantRisk: 0, Confidence: 100 }];
 
   const totalScans = stats ? stats.total_scans : 0;
   const malignantCount = stats ? stats.malignant_detected : 0;
   const benignCount = stats ? stats.benign_detected : 0;
   const syntheticCount = stats ? stats.synthetic_filtered : 0;
+
+  const malignantPct = totalScans > 0 ? ((malignantCount / totalScans) * 100).toFixed(1) : '0.0';
+  const benignPct = totalScans > 0 ? ((benignCount / totalScans) * 100).toFixed(1) : '0.0';
 
   const handleOpenRecord = (rec: HistoryRecord) => {
     if (onSelectRecord) {
@@ -76,235 +189,364 @@ export default function DashboardPage({ onNavigate, onSelectRecord, currentUser 
   };
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-widest text-cyan-400">
-              <Activity className="w-3.5 h-3.5" /> Personal Telemetry Workspace
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+      <header className="flex flex-col justify-between gap-4 border-b border-border pb-5 md:flex-row md:items-end">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0B7A70] dark:text-teal-300">
+              <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+              Personal Telemetry Workspace
             </span>
-            <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/30 flex items-center gap-1">
-              <BadgeCheck className="w-3.5 h-3.5" /> {currentUser.user_code}
-            </span>
+            <Badge variant="teal" className="font-mono">
+              <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              {currentUser.user_code}
+            </Badge>
           </div>
-          <h1 className="text-2xl md:text-3xl font-black text-white">
-            Hi, <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-cyan-400">{currentUser.full_name}</span> 👋
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Clinical Overview, {currentUser.full_name}
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Role: <strong className="text-slate-200">{currentUser.role}</strong> • Account: <strong className="text-cyan-400">{currentUser.email}</strong>
-            {lastSynced && <span className="ml-2 text-[11px] text-slate-400 font-mono">• Last Synced: {lastSynced}</span>}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+            <span>
+              Role: <strong className="font-semibold text-foreground">{currentUser.role}</strong>
+            </span>
+            <span aria-hidden="true" className="text-border">
+              |
+            </span>
+            <span>
+              Account: <strong className="font-semibold text-foreground">{currentUser.email}</strong>
+            </span>
+            {lastSynced && (
+              <>
+                <span aria-hidden="true" className="text-border">
+                  |
+                </span>
+                <span className="font-mono tabular-nums text-[11px]">
+                  Last synced: {lastSynced}
+                </span>
+              </>
+            )}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           {syncNotice && (
-            <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 rounded-xl flex items-center gap-1.5 animate-fade-in">
-              <CheckCircle2 className="w-4 h-4" /> Data Synced!
-            </span>
+            <Badge variant="emerald" className="h-9 px-3">
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Data Synced
+            </Badge>
           )}
 
-          <button
+          <Button
+            variant="outline"
             onClick={() => loadDashboardData(true)}
             disabled={loading}
-            className="medvolve-card px-4 py-2.5 rounded-xl text-xs font-bold text-slate-200 hover:text-cyan-400 flex items-center gap-2 cursor-pointer disabled:opacity-60"
             title="Refresh Database Telemetry"
+            className="min-h-[44px]"
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-cyan-400' : ''}`} />
+            <RefreshCw
+              className={cn(
+                'h-4 w-4',
+                loading && 'animate-spin text-[#0B7A70] dark:text-teal-400'
+              )}
+              aria-hidden="true"
+            />
             <span>{loading ? 'Syncing...' : 'Sync DB'}</span>
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={() => onNavigate('new-analysis')}
-            className="glow-btn text-slate-950 font-black px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider flex items-center gap-2 cursor-pointer"
+            className="min-h-[44px] px-5 font-bold"
           >
-            <Plus className="w-4 h-4" /> New Lesion Scan
-          </button>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>New Lesion Scan</span>
+          </Button>
         </div>
-      </div>
+      </header>
 
-      {/* 4 Medvolve Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <div className="p-5 rounded-2xl medvolve-card space-y-3">
-          <div className="flex justify-between items-center text-slate-400">
-            <span className="text-xs font-semibold">My Total Scans</span>
-            <div className="p-2.5 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              <Camera className="w-4 h-4" />
+      <section aria-label="Clinical Telemetry Bento Grid" className="grid grid-cols-1 gap-4 md:grid-cols-12">
+        <Card className="md:col-span-6 xl:col-span-3">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-xs font-semibold text-muted-foreground">
+              Total Scans
+            </CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface-elevated text-[#0B7A70] dark:text-teal-400">
+              <Camera className="h-4 w-4" aria-hidden="true" />
             </div>
-          </div>
-          <div className="text-3xl font-black text-white">{totalScans}</div>
-          <p className="text-[11px] text-cyan-400 font-medium">Account ID: {currentUser.user_code}</p>
-        </div>
-
-        <div className="p-5 rounded-2xl medvolve-card space-y-3">
-          <div className="flex justify-between items-center text-slate-400">
-            <span className="text-xs font-semibold">High-Risk (Malignant)</span>
-            <div className="p-2.5 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20">
-              <AlertTriangle className="w-4 h-4" />
+          </CardHeader>
+          <CardContent className="space-y-1.5">
+            <div className="text-3xl font-bold tracking-tight text-foreground">
+              <NumberTicker value={totalScans} />
             </div>
-          </div>
-          <div className="text-3xl font-black text-rose-400">{malignantCount}</div>
-          <p className="text-[11px] text-slate-400">
-            {totalScans > 0 ? `${((malignantCount / totalScans) * 100).toFixed(1)}% of your scans` : 'No scans yet'}
-          </p>
-        </div>
-
-        <div className="p-5 rounded-2xl medvolve-card space-y-3">
-          <div className="flex justify-between items-center text-slate-400">
-            <span className="text-xs font-semibold">Low-Risk (Benign)</span>
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <CheckCircle className="w-4 h-4" />
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <span className="text-[11px] font-medium text-[#0B7A70] dark:text-teal-300">
+                Archive ID: <span className="font-mono">{currentUser.user_code}</span>
+              </span>
+              <Badge variant="teal">Active</Badge>
             </div>
-          </div>
-          <div className="text-3xl font-black text-emerald-400">{benignCount}</div>
-          <p className="text-[11px] text-slate-400">
-            {totalScans > 0 ? `${((benignCount / totalScans) * 100).toFixed(1)}% of your scans` : 'No scans yet'}
-          </p>
-        </div>
+          </CardContent>
+        </Card>
 
-        <div className="p-5 rounded-2xl medvolve-card space-y-3">
-          <div className="flex justify-between items-center text-slate-400">
-            <span className="text-xs font-semibold">Low Quality Screened</span>
-            <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
-              <ShieldAlert className="w-4 h-4" />
+        <Card className="md:col-span-6 xl:col-span-3">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-xs font-semibold text-muted-foreground">
+              High-Risk (Malignant)
+            </CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-[#BE123C] dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300">
+              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
             </div>
-          </div>
-          <div className="text-3xl font-black text-amber-400">{syntheticCount}</div>
-          <p className="text-[11px] text-amber-300/80">OpenCV quality gate active</p>
-        </div>
-      </div>
+          </CardHeader>
+          <CardContent className="space-y-1.5">
+            <div className="text-3xl font-bold tracking-tight text-[#BE123C] dark:text-rose-400">
+              <NumberTicker value={malignantCount} />
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                {totalScans > 0 ? `${malignantPct}% of total scans` : 'No scans yet'}
+              </span>
+              <Badge variant="rose">Priority</Badge>
+            </div>
+          </CardContent>
+        </Card>
 
-      {/* Longitudinal Risk Progression Chart + Recent Database Records */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 p-6 rounded-3xl medvolve-card space-y-5">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+        <Card className="md:col-span-6 xl:col-span-3">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-xs font-semibold text-muted-foreground">
+              Low-Risk (Benign)
+            </CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-[#047857] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300">
+              <CheckCircle className="h-4 w-4" aria-hidden="true" />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-1.5">
+            <div className="text-3xl font-bold tracking-tight text-[#047857] dark:text-emerald-400">
+              <NumberTicker value={benignCount} />
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                {totalScans > 0 ? `${benignPct}% of total scans` : 'No scans yet'}
+              </span>
+              <Badge variant="emerald">Nominal</Badge>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="md:col-span-6 xl:col-span-3">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-xs font-semibold text-muted-foreground">
+              Quality Screened
+            </CardTitle>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-amber-300 bg-[#FFFBEB] text-[#92400E] dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300">
+              <ShieldAlert className="h-4 w-4" aria-hidden="true" />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-1.5">
+            <div className="text-3xl font-bold tracking-tight text-[#92400E] dark:text-amber-300">
+              <NumberTicker value={syntheticCount} />
+            </div>
+            <div className="flex items-center justify-between gap-2 pt-0.5">
+              <span className="text-[11px] font-medium text-[#92400E] dark:text-amber-300">
+                OpenCV quality gate active
+              </span>
+              <Badge variant="amber">Optical Gate</Badge>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="md:col-span-12 lg:col-span-7 flex flex-col justify-between">
+          <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h3 className="text-base font-bold text-white">My Longitudinal Risk Progression</h3>
-              <p className="text-[11px] text-slate-400">Tracks Malignancy Probability (%) across your personal scans</p>
+              <CardTitle>Longitudinal Risk Progression</CardTitle>
+              <CardDescription className="mt-1">
+                Tracks calibrated malignancy probability (%) and decision confidence across scans
+              </CardDescription>
             </div>
-            <div className="flex items-center gap-4 text-xs font-semibold">
-              <span className="flex items-center gap-1.5 text-rose-400">
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Malignancy Risk %
+            <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5 text-[#BE123C] dark:text-rose-300">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#E11D48] dark:bg-rose-400" />
+                Malignancy Risk %
               </span>
-              <span className="flex items-center gap-1.5 text-cyan-400">
-                <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" /> Confidence %
+              <span className="inline-flex items-center gap-1.5 text-[#0B7A70] dark:text-teal-300">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#0B7A70] dark:bg-teal-400" />
+                Confidence %
               </span>
             </div>
-          </div>
+          </CardHeader>
 
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={chartData}>
-                <defs>
-                  <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#F43F5E" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#F43F5E" stopOpacity={0.0} />
-                  </linearGradient>
-                  <linearGradient id="confGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="#06B6D4" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" />
-                <XAxis dataKey="name" stroke="#64748B" fontSize={11} />
-                <YAxis stroke="#64748B" fontSize={11} domain={[0, 100]} />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: '#070C1A', 
-                    borderColor: 'rgba(6, 182, 212, 0.3)', 
-                    borderRadius: '12px',
-                    fontSize: '12px'
-                  }} 
-                />
-                <Area type="monotone" dataKey="Confidence" stroke="#06B6D4" strokeWidth={2} fill="url(#confGrad)" />
-                <Area type="monotone" dataKey="MalignantRisk" stroke="#F43F5E" strokeWidth={2.5} fill="url(#riskGrad)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+          <CardContent>
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#E11D48" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#E11D48" stopOpacity={0.0} />
+                    </linearGradient>
+                    <linearGradient id="confGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0D9488" stopOpacity={0.24} />
+                      <stop offset="95%" stopColor="#0D9488" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="hsl(var(--border))"
+                  />
+                  <XAxis
+                    dataKey="name"
+                    stroke="hsl(var(--border))"
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={{ stroke: 'hsl(var(--border))' }}
+                  />
+                  <YAxis
+                    domain={[0, 100]}
+                    stroke="hsl(var(--border))"
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <Tooltip content={<ClinicalChartTooltip />} />
+                  <Area
+                    type="monotone"
+                    dataKey="Confidence"
+                    stroke="#0D9488"
+                    strokeWidth={2}
+                    fill="url(#confGrad)"
+                    activeDot={{ r: 4, strokeWidth: 0, fill: '#0D9488' }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="MalignantRisk"
+                    stroke="#E11D48"
+                    strokeWidth={2.25}
+                    fill="url(#riskGrad)"
+                    activeDot={{ r: 5, strokeWidth: 0, fill: '#E11D48' }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </CardContent>
+        </Card>
 
-        {/* Recent Database Scans */}
-        <div className="lg:col-span-5 p-6 rounded-3xl medvolve-card flex flex-col justify-between space-y-4">
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <div>
-                <h3 className="text-base font-bold text-white">My Recent Scans</h3>
-                <p className="text-[11px] text-slate-400">Click any scan to open its Grad-CAM report</p>
+        <Card className="md:col-span-12 lg:col-span-5 flex flex-col">
+          <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
+            <div>
+              <CardTitle>Recent Scans</CardTitle>
+              <CardDescription className="mt-1">
+                Select any record to inspect its Grad-CAM report
+              </CardDescription>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onNavigate('history')}
+              className="shrink-0 text-[#0B7A70] hover:text-[#09675E] dark:text-teal-300 dark:hover:text-teal-200"
+            >
+              <span>Full Archive</span>
+              <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+            </Button>
+          </CardHeader>
+
+          <CardContent className="flex-1">
+            {loading && recentRecords.length === 0 ? (
+              <div className="space-y-2.5" aria-busy="true" aria-label="Loading recent scans">
+                {[0, 1, 2].map((skeleton) => (
+                  <div
+                    key={skeleton}
+                    className="clinical-subcard flex items-center gap-3 rounded-xl p-3 animate-pulse"
+                  >
+                    <div className="h-12 w-12 shrink-0 rounded-lg bg-muted" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 w-1/2 rounded bg-muted" />
+                      <div className="h-3 w-1/3 rounded bg-muted" />
+                    </div>
+                  </div>
+                ))}
               </div>
-              <button 
-                onClick={() => onNavigate('history')} 
-                className="text-xs text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
-              >
-                Full Archive <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {recentRecords.length === 0 ? (
-              <div className="p-8 rounded-2xl bg-slate-950/60 border border-slate-800/80 text-center space-y-3">
-                <p className="text-xs text-slate-400">No scans recorded in your account yet, {currentUser.full_name}.</p>
-                <button
+            ) : recentRecords.length === 0 ? (
+              <div className="clinical-subcard flex flex-col items-center justify-center rounded-xl p-8 text-center">
+                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-[#0B7A70] dark:text-teal-400">
+                  <Camera className="h-5 w-5" aria-hidden="true" />
+                </div>
+                <p className="text-sm font-semibold text-foreground">No scans recorded yet</p>
+                <p className="mt-1 max-w-xs text-xs text-muted-foreground">
+                  Upload your first dermoscopic or clinical lesion capture to start tracking under{' '}
+                  {currentUser.full_name}.
+                </p>
+                <Button
                   onClick={() => onNavigate('new-analysis')}
-                  className="text-xs font-bold text-cyan-400 hover:underline cursor-pointer"
+                  className="mt-4 min-h-[44px]"
                 >
-                  + Upload your first lesion image
-                </button>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>New Lesion Scan</span>
+                </Button>
               </div>
             ) : (
-              <div className="space-y-3">
+              <AnimatedList delay={90}>
                 {recentRecords.map((item) => {
                   const isMal = item.prediction === 'Malignant';
+                  const previewImg = item.gradcam_overlay_base64 || item.original_image_base64;
+                  const [datePart, timePart] = item.timestamp.split(' ');
+
                   return (
-                    <div 
-                      key={item.id} 
+                    <button
+                      key={item.id}
+                      type="button"
                       onClick={() => handleOpenRecord(item)}
-                      className="flex items-center justify-between p-3 rounded-2xl bg-slate-950/70 hover:bg-slate-900 border border-slate-800/90 hover:border-cyan-500/40 transition-all cursor-pointer group"
+                      className="clinical-subcard group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl p-3 text-start transition-colors hover:border-primary/50 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-12 h-12 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden shrink-0">
-                          {item.gradcam_overlay_base64 || item.original_image_base64 ? (
-                            <img 
-                              src={item.gradcam_overlay_base64 || item.original_image_base64 || ''} 
-                              alt={item.filename} 
-                              className="w-full h-full object-cover"
+                      <div className="flex min-w-0 items-center gap-3">
+                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                          {previewImg ? (
+                            <img
+                              src={previewImg}
+                              alt={item.filename}
+                              className="h-full w-full object-cover"
                             />
                           ) : (
-                            <div className="w-full h-full flex items-center justify-center text-[10px] font-mono text-slate-500">IMG</div>
+                            <div className="flex h-full w-full items-center justify-center font-mono text-[10px] text-muted-foreground">
+                              IMG
+                            </div>
                           )}
                         </div>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <p className="text-xs font-bold text-white group-hover:text-cyan-300 transition-colors">
+
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <p className="truncate text-xs font-semibold text-foreground group-hover:text-[#0B7A70] dark:group-hover:text-teal-300">
                               {item.patient_tag || item.filename}
                             </p>
-                            <span className="text-[10px] text-slate-400 flex items-center gap-0.5">
-                              <MapPin className="w-3 h-3 text-cyan-400" /> {item.body_site}
+                            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+                              <MapPin className="h-3 w-3 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                              <span className="truncate">{item.body_site}</span>
                             </span>
                           </div>
-                          <div className="flex items-center gap-2 mt-1">
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                              isMal ? 'bg-rose-500/15 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
-                            }`}>
+
+                          <div className="flex items-center gap-2">
+                            <Badge variant={isMal ? 'rose' : 'emerald'} className="font-mono tabular-nums">
                               {item.prediction} ({item.malignant_probability}% Risk)
-                            </span>
+                            </Badge>
                           </div>
                         </div>
                       </div>
 
-                      <div className="text-right flex items-center gap-2">
-                        <div className="text-[10px] text-slate-400 font-mono">
-                          <p>{item.timestamp.split(' ')[0]}</p>
-                          <p>{item.timestamp.split(' ')[1]}</p>
+                      <div className="flex shrink-0 items-center gap-2.5 text-end">
+                        <div className="hidden font-mono text-[10px] tabular-nums text-muted-foreground sm:block">
+                          <p>{datePart}</p>
+                          {timePart && <p>{timePart}</p>}
                         </div>
-                        <Eye className="w-4 h-4 text-slate-500 group-hover:text-cyan-400" />
+                        <Eye
+                          className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-[#0B7A70] dark:group-hover:text-teal-300"
+                          aria-hidden="true"
+                        />
                       </div>
-                    </div>
+                    </button>
                   );
                 })}
-              </div>
+              </AnimatedList>
             )}
-          </div>
-        </div>
-      </div>
+          </CardContent>
+        </Card>
+      </section>
     </div>
   );
 }
