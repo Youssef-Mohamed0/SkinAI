@@ -65,8 +65,8 @@ function RouteFallback() {
       aria-live="polite"
       className="flex min-h-[360px] items-center justify-center p-8"
     >
-      <div className="clinical-card flex items-center gap-3 rounded-2xl px-5 py-3.5 text-xs font-semibold text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+      <div className="glass-surface flex items-center gap-3 rounded-2xl px-5 py-3.5 text-xs font-semibold text-muted-foreground">
+        <Loader2 className="h-4 w-4 animate-spin text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
         <span>Loading clinical workspace...</span>
       </div>
     </div>
@@ -445,7 +445,28 @@ export default function App() {
         setCurrentView(currentUser ? 'portal-select' : 'landing');
       }}
     >
-      <div className="flex min-h-screen flex-col bg-background text-foreground selection:bg-teal-500/20 selection:text-foreground">
+      <div className="relative flex min-h-screen flex-col text-foreground selection:bg-violet-500/25 selection:text-foreground">
+        {/* Ambient Velvet Purple / Lavender Glow Orbs for Liquid Glass Refraction */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+        >
+          <div
+            className="absolute -top-36 -start-24 h-[480px] w-[480px] rounded-full opacity-55 blur-[120px] dark:opacity-45"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(139, 92, 246, 0.42) 0%, rgba(109, 40, 217, 0.14) 55%, transparent 75%)',
+            }}
+          />
+          <div
+            className="absolute -bottom-40 -end-24 h-[520px] w-[520px] rounded-full opacity-50 blur-[130px] dark:opacity-40"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(192, 132, 252, 0.34) 0%, rgba(126, 34, 206, 0.16) 55%, transparent 75%)',
+            }}
+          />
+        </div>
+
         <Navbar
           onNavigate={handleNavigate}
           currentView={currentView}

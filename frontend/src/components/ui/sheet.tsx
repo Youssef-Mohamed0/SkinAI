@@ -14,7 +14,7 @@ export const SheetOverlay = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SheetPrimitive.Overlay
     ref={ref}
-    className={cn('fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm', className)}
+    className={cn('fixed inset-0 z-50 bg-[#140B24]/65 backdrop-blur-md', className)}
     {...props}
   />
 ));
@@ -34,8 +34,8 @@ export const SheetContent = React.forwardRef<
     <SheetPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-y-0 z-50 flex w-72 max-w-[85vw] flex-col border-border bg-card p-5 text-card-foreground shadow-2xl transition-transform duration-200',
-        side === 'left' ? 'left-0 border-r' : 'right-0 border-l',
+        'glass-surface fixed inset-y-3 z-50 flex w-72 max-w-[calc(100vw-1.5rem)] flex-col rounded-2xl p-5 text-card-foreground shadow-2xl transition-transform duration-200',
+        side === 'left' ? 'left-3' : 'right-3',
         className
       )}
       {...props}

@@ -8,19 +8,21 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          'border-border bg-muted text-foreground',
+          'glass-pill text-foreground',
+        violet:
+          'border-violet-300/70 bg-violet-50/85 text-[#5B21B6] backdrop-blur-md dark:border-violet-400/35 dark:bg-violet-500/20 dark:text-[#DDD6FE]',
         teal:
-          'border-teal-200 bg-teal-50 text-[#0F766E] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300',
+          'border-violet-300/70 bg-violet-50/85 text-[#5B21B6] backdrop-blur-md dark:border-violet-400/35 dark:bg-violet-500/20 dark:text-[#DDD6FE]',
         cyan:
-          'border-cyan-200 bg-cyan-50 text-[#0E7490] dark:border-cyan-500/30 dark:bg-cyan-500/15 dark:text-cyan-300',
+          'border-sky-300/70 bg-sky-50/85 text-[#0369A1] backdrop-blur-md dark:border-sky-400/35 dark:bg-sky-400/15 dark:text-[#7DD3FC]',
         emerald:
-          'border-emerald-200 bg-emerald-50 text-[#047857] dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300',
+          'border-emerald-300/70 bg-emerald-50/85 text-[#047857] backdrop-blur-md dark:border-emerald-400/35 dark:bg-emerald-400/15 dark:text-[#6EE7B7]',
         amber:
-          'border-amber-300 bg-amber-50 text-[#92400E] dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-300',
+          'border-amber-300/80 bg-amber-50/90 text-[#92400E] backdrop-blur-md dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-[#FDE68A]',
         rose:
-          'border-rose-200 bg-rose-50 text-[#BE123C] dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300',
+          'border-rose-300/70 bg-rose-50/85 text-[#BE123C] backdrop-blur-md dark:border-rose-400/40 dark:bg-rose-500/20 dark:text-[#FDA4AF]',
         outline:
-          'border-border bg-transparent text-muted-foreground',
+          'glass-pill bg-transparent text-muted-foreground',
       },
     },
     defaultVariants: {

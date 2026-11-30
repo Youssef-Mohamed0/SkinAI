@@ -229,10 +229,10 @@ export default function NewAnalysisPage({
     cn(
       'transition-colors duration-150 cursor-pointer focus:outline-none',
       isRegionActive(site)
-        ? 'fill-[#0B7A70]/25 stroke-[#0B7A70] dark:fill-teal-400/25 dark:stroke-teal-400'
+        ? 'fill-[#6D28D9]/25 stroke-[#6D28D9] dark:fill-[#8B5CF6]/30 dark:stroke-[#A78BFA]'
         : isRegionHighlighted(site)
-        ? 'fill-[#0B7A70]/15 stroke-[#0B7A70]/70 dark:fill-teal-400/15 dark:stroke-teal-400/70'
-        : 'fill-surface-elevated stroke-border hover:fill-[#0B7A70]/10 hover:stroke-[#0B7A70]/60 dark:hover:fill-teal-400/10'
+        ? 'fill-[#6D28D9]/15 stroke-[#6D28D9]/70 dark:fill-[#8B5CF6]/20 dark:stroke-[#A78BFA]/70'
+        : 'fill-violet-500/[0.06] stroke-violet-400/35 hover:fill-[#6D28D9]/10 hover:stroke-[#6D28D9]/60 dark:fill-white/[0.05] dark:stroke-white/25 dark:hover:fill-[#8B5CF6]/20 dark:hover:stroke-[#A78BFA]/70'
     );
 
   const selectedOption = BODY_SITE_OPTIONS.find((opt) => opt.value === bodySite);
@@ -278,7 +278,7 @@ export default function NewAnalysisPage({
           <Card>
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2 text-sm">
-                <UserCheck className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                <UserCheck className="h-4 w-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                 <span>Scan Label &amp; Case Identifier</span>
               </CardTitle>
               <CardDescription>
@@ -295,7 +295,7 @@ export default function NewAnalysisPage({
                 value={patientTag}
                 onChange={(e) => setPatientTag(e.target.value)}
                 placeholder="e.g., Follow-up Mole #1"
-                className="h-11 w-full rounded-xl border border-input bg-background px-3.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="glass-subtle h-11 w-full rounded-xl px-3.5 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </CardContent>
           </Card>
@@ -305,14 +305,14 @@ export default function NewAnalysisPage({
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <CardTitle className="flex items-center gap-2 text-sm">
-                    <MapPin className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                    <MapPin className="h-4 w-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                     <span>Anatomical Body Location</span>
                   </CardTitle>
                   <CardDescription className="mt-1">
                     Click an anatomical zone on the clinical map or select a site pill below.
                   </CardDescription>
                 </div>
-                <Badge variant="teal" className="font-medium">
+                <Badge variant="violet" className="font-medium">
                   Selected: {bodySite}
                 </Badge>
               </div>
@@ -584,7 +584,7 @@ export default function NewAnalysisPage({
                           cy={spot.cy}
                           r={6}
                           fill="none"
-                          stroke="#0D9488"
+                          stroke="#A78BFA"
                           strokeWidth={1.75}
                           initial={{ r: 5, opacity: 0.85 }}
                           animate={{ r: 14, opacity: 0 }}
@@ -599,7 +599,7 @@ export default function NewAnalysisPage({
                         cx={spot.cx}
                         cy={spot.cy}
                         r={4.5}
-                        className="fill-[#0B7A70] stroke-white dark:fill-teal-400 dark:stroke-[#070B12]"
+                        className="fill-[#6D28D9] stroke-white dark:fill-[#A78BFA] dark:stroke-[#140B24]"
                         strokeWidth={1.5}
                       />
                     </g>
@@ -626,14 +626,14 @@ export default function NewAnalysisPage({
                       className={cn(
                         'flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-start text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                         active
-                          ? 'border-[#0B7A70] bg-accent text-accent-foreground font-semibold dark:border-teal-400/60 dark:bg-teal-500/15 dark:text-teal-200'
-                          : 'border-border bg-card text-foreground hover:bg-muted'
+                          ? 'border-[#6D28D9] bg-violet-500/15 text-foreground font-semibold shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] dark:border-[#A78BFA]/60 dark:bg-violet-500/25 dark:text-white'
+                          : 'glass-subtle text-foreground hover:border-violet-400/50'
                       )}
                     >
                       <span className="truncate">{option.value}</span>
                       {active && (
                         <CheckCircle2
-                          className="h-4 w-4 shrink-0 text-[#0B7A70] dark:text-teal-300"
+                          className="h-4 w-4 shrink-0 text-[#6D28D9] dark:text-[#A78BFA]"
                           aria-hidden="true"
                         />
                       )}
@@ -650,7 +650,7 @@ export default function NewAnalysisPage({
           <Card className="h-full flex flex-col justify-between">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-sm">
-                <FileImage className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                <FileImage className="h-4 w-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                 <span>Lesion Image Capture</span>
               </CardTitle>
               <CardDescription>
@@ -668,11 +668,11 @@ export default function NewAnalysisPage({
                   className={cn(
                     'flex min-h-[260px] flex-1 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-6 text-center transition-colors focus-within:ring-2 focus-within:ring-ring',
                     isDragging
-                      ? 'border-[#0B7A70] bg-accent/60 dark:border-teal-400 dark:bg-teal-500/10'
-                      : 'border-border bg-surface-elevated/60 hover:border-[#0B7A70]/60 hover:bg-surface-elevated dark:hover:border-teal-400/50'
+                      ? 'border-[#6D28D9] bg-violet-500/15 dark:border-[#A78BFA] dark:bg-violet-500/20'
+                      : 'glass-subtle border-violet-400/30 hover:border-[#6D28D9]/60 dark:border-white/20 dark:hover:border-[#A78BFA]/60'
                   )}
                 >
-                  <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card text-[#0B7A70] shadow-sm dark:text-teal-300">
+                  <div className="glass-pill mb-4 flex h-14 w-14 items-center justify-center rounded-2xl text-[#6D28D9] dark:text-[#A78BFA]">
                     <Upload className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <p className="text-sm font-semibold text-foreground">
@@ -746,14 +746,14 @@ export default function NewAnalysisPage({
               {/* Clinical Capture Quality Guidelines */}
               <div className="clinical-subcard rounded-xl p-4 space-y-2.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                  <Info className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                  <Info className="h-4 w-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                   <span>Optical Capture Guidelines</span>
                 </div>
                 <ul className="space-y-1.5 text-xs text-muted-foreground">
                   {PHOTO_GUIDELINES.map((guideline) => (
                     <li key={guideline} className="flex items-start gap-2">
                       <span
-                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#0B7A70] dark:bg-teal-400"
+                        className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#6D28D9] dark:bg-[#A78BFA]"
                         aria-hidden="true"
                       />
                       <span>{guideline}</span>

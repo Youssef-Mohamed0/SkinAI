@@ -110,7 +110,7 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
           <Card className="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-4">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="teal">
+                <Badge variant="violet">
                   <Database className="w-3.5 h-3.5" />
                   <span>Private Archive</span>
                 </Badge>
@@ -222,7 +222,7 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
               placeholder="Search by tag, body site, or file..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full min-h-[44px] rounded-xl border border-input bg-card ps-10 pe-4 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="glass-subtle w-full min-h-[44px] rounded-xl ps-10 pe-4 py-2 text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
 

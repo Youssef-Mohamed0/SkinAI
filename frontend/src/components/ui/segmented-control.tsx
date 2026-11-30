@@ -34,7 +34,7 @@ export function SegmentedControl<T extends string>({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        'relative inline-flex items-center rounded-xl border border-border bg-muted/80 p-1',
+        'glass-pill relative inline-flex items-center rounded-xl p-1',
         className
       )}
     >
@@ -51,7 +51,7 @@ export function SegmentedControl<T extends string>({
               'relative z-10 inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
               size === 'sm' ? 'px-3 py-1.5 text-xs min-h-[34px]' : 'px-4 py-2 text-xs min-h-[40px]',
               isActive
-                ? 'text-foreground'
+                ? 'text-white dark:text-white'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -63,7 +63,7 @@ export function SegmentedControl<T extends string>({
                     ? { duration: 0 }
                     : { type: 'spring', stiffness: 460, damping: 36, mass: 0.8 }
                 }
-                className="absolute inset-0 -z-10 rounded-lg border border-border bg-card shadow-sm"
+                className="absolute inset-0 -z-10 rounded-lg border border-violet-400/40 bg-[#6D28D9] shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_6px_18px_rgba(109,40,217,0.35)] dark:border-violet-300/35 dark:bg-violet-500/35 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_6px_20px_rgba(139,92,246,0.35)]"
               />
             )}
             {opt.icon}

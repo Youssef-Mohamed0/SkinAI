@@ -53,7 +53,7 @@ export function BentoCard({
       onMouseMove={handleMouseMove}
       onClick={onAction}
       className={cn(
-        'group clinical-card relative flex flex-col justify-between overflow-hidden rounded-2xl p-6 transition-all duration-200 hover:border-teal-500/40',
+        'group glass-surface glass-interactive relative flex flex-col justify-between overflow-hidden rounded-2xl p-6',
         onAction && 'cursor-pointer',
         className
       )}
@@ -64,13 +64,13 @@ export function BentoCard({
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{
           background:
-            'radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(20, 184, 166, 0.08), transparent 65%)',
+            'radial-gradient(360px circle at var(--mx, 50%) var(--my, 0%), rgba(139, 92, 246, 0.14), transparent 65%)',
         }}
       />
 
       <div className="relative z-10 flex items-start justify-between gap-3">
         {Icon && (
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface-elevated text-[#0F766E] dark:text-teal-400">
+          <div className="glass-subtle flex h-10 w-10 items-center justify-center rounded-xl text-[#6D28D9] dark:text-[#A78BFA]">
             <Icon className="h-5 w-5" />
           </div>
         )}
@@ -84,7 +84,7 @@ export function BentoCard({
         <h3 className="text-base font-bold tracking-tight text-foreground">{name}</h3>
         <p className="text-xs leading-relaxed text-muted-foreground">{description}</p>
         {cta && onAction && (
-          <div className="pt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#0F766E] dark:text-teal-400">
+          <div className="pt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#6D28D9] dark:text-[#A78BFA]">
             <span>{cta}</span>
             <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180" />
           </div>

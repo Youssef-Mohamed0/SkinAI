@@ -113,7 +113,7 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
         <Card className="flex flex-col">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <User className="w-4 h-4 text-primary" />
+              <User className="w-4 h-4 text-[#6D28D9] dark:text-[#A78BFA]" />
               <span>Personal Identity</span>
             </CardTitle>
             <CardDescription>
@@ -132,7 +132,7 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
                 disabled
                 readOnly
                 value={currentUser.user_code}
-                className="w-full min-h-[44px] rounded-xl border border-border bg-muted px-3.5 py-2.5 font-mono tabular-nums font-semibold text-foreground/80 cursor-not-allowed"
+                className="glass-subtle w-full min-h-[44px] rounded-xl px-3.5 py-2.5 font-mono tabular-nums font-semibold text-foreground/80 cursor-not-allowed opacity-80"
               />
             </div>
 
@@ -146,7 +146,7 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-input bg-surface px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="glass-subtle w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
 
@@ -161,7 +161,7 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
                 dir="ltr"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full min-h-[44px] rounded-xl border border-input bg-surface px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="glass-subtle w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               />
             </div>
           </CardContent>
@@ -172,7 +172,7 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
           <div>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Lock className="w-4 h-4 text-primary" />
+                <Lock className="w-4 h-4 text-[#6D28D9] dark:text-[#A78BFA]" />
                 <span>Security Verification</span>
               </CardTitle>
               <CardDescription>
@@ -181,10 +181,10 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
             </CardHeader>
 
             <CardContent className="space-y-4 text-xs">
-              <div className="clinical-subcard rounded-2xl p-3.5 space-y-2 border-primary/30">
+              <div className="glass-subtle rounded-2xl p-3.5 space-y-2 border-violet-400/35">
                 <label
                   htmlFor="settings-current-password"
-                  className="font-semibold text-primary flex items-center gap-1.5"
+                  className="font-semibold text-[#6D28D9] dark:text-[#A78BFA] flex items-center gap-1.5"
                 >
                   <ShieldAlert className="w-3.5 h-3.5 shrink-0" />
                   <span>Current Password (Required)</span>
@@ -196,7 +196,7 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Enter your current password to confirm..."
-                  className="w-full min-h-[44px] rounded-xl border border-input bg-card px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="glass-subtle w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
 
@@ -214,7 +214,7 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Min 4 characters (leave blank to keep current)"
-                  className="w-full min-h-[44px] rounded-xl border border-input bg-surface px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="glass-subtle w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
             </CardContent>

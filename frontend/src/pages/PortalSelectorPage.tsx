@@ -4,6 +4,7 @@ import { UserProfile } from '@/services/api';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { ShineBorder } from '@/components/ui/shine-border';
 import type { LandingSubMode } from './LandingPage';
 
 interface PortalSelectorPageProps {
@@ -18,30 +19,31 @@ export default function PortalSelectorPage({
   onSelectLandingSubMode,
 }: PortalSelectorPageProps) {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 md:py-14 space-y-8">
-      <div className="mx-auto max-w-2xl text-center space-y-2.5">
+    <div className="mx-auto max-w-5xl space-y-8 px-4 py-10 sm:px-6 md:py-14">
+      <div className="mx-auto max-w-2xl space-y-2.5 text-center">
         <div className="inline-flex items-center gap-2">
-          <Badge variant="teal">
+          <Badge variant="violet">
             <ShieldCheck className="h-3 w-3" /> Active Session • {currentUser.user_code}
           </Badge>
         </div>
-        <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground">
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-4xl">
           Choose Your Clinical Workspace
         </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+        <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
           Signed in as <span className="font-semibold text-foreground">{currentUser.full_name}</span>.
           Open either specialized diagnostic suite or preview its clinical overview.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Card
           onClick={() => onSelectWorkspace('oncology')}
-          className="group p-6 sm:p-7 flex flex-col justify-between space-y-6 cursor-pointer transition-all hover:border-teal-500/45"
+          className="group relative flex cursor-pointer flex-col justify-between space-y-6 p-6 sm:p-7"
         >
+          <ShineBorder shineColor={['#38BDF8', '#A78BFA', '#8B5CF6']} />
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-cyan-200 bg-cyan-50 text-[#0E7490] dark:border-cyan-500/30 dark:bg-cyan-500/15 dark:text-cyan-300">
+              <div className="glass-subtle flex h-12 w-12 items-center justify-center rounded-xl text-[#0369A1] dark:text-[#38BDF8]">
                 <Microscope className="h-6 w-6" />
               </div>
               <Badge variant="cyan">AUC 88.9% • Grad-CAM</Badge>
@@ -57,34 +59,35 @@ export default function PortalSelectorPage({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onSelectLandingSubMode('oncology');
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0E7490] dark:text-cyan-400 hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0369A1] hover:underline dark:text-[#38BDF8] cursor-pointer"
             >
               <Layers className="h-3.5 w-3.5" /> Oncology Overview
             </button>
             <Button size="sm">
               <span>Open Oncology Console</span>
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4 rtl:rotate-180" />
             </Button>
           </div>
         </Card>
 
         <Card
           onClick={() => onSelectWorkspace('skincare')}
-          className="group p-6 sm:p-7 flex flex-col justify-between space-y-6 cursor-pointer transition-all hover:border-teal-500/45"
+          className="group relative flex cursor-pointer flex-col justify-between space-y-6 p-6 sm:p-7"
         >
+          <ShineBorder shineColor={['#A78BFA', '#8B5CF6', '#34D399']} />
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 text-[#0F766E] dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300">
+              <div className="glass-subtle flex h-12 w-12 items-center justify-center rounded-xl text-[#6D28D9] dark:text-[#A78BFA]">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <Badge variant="teal">Accepted Acc 88.2% • v4</Badge>
+              <Badge variant="violet">Accepted Acc 88.2% • v4</Badge>
             </div>
             <div className="space-y-1.5">
               <h2 className="text-xl font-extrabold tracking-tight text-foreground">
@@ -97,20 +100,20 @@ export default function PortalSelectorPage({
             </div>
           </div>
 
-          <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 onSelectLandingSubMode('skincare');
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F766E] dark:text-teal-400 hover:underline cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D28D9] hover:underline dark:text-[#A78BFA] cursor-pointer"
             >
               <Layers className="h-3.5 w-3.5" /> SkinCare Overview
             </button>
             <Button size="sm">
               <span>Open SkinCare Console</span>
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-4 w-4 rtl:rotate-180" />
             </Button>
           </div>
         </Card>

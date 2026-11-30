@@ -211,13 +211,13 @@ export default function ModelCardPage() {
               <MetricTile
                 label="Test AUC"
                 value={oncAuc}
-                accentClass="text-[#0E7490] dark:text-cyan-400"
+                accentClass="text-[#0369A1] dark:text-[#38BDF8]"
                 subtitle={oncAucCi ? `CI ${oncAucCi}` : null}
               />
               <MetricTile
                 label="Sensitivity"
                 value={oncSens}
-                accentClass="text-[#047857] dark:text-emerald-400"
+                accentClass="text-[#047857] dark:text-[#34D399]"
               />
               <MetricTile
                 label="Specificity"
@@ -260,13 +260,13 @@ export default function ModelCardPage() {
                     Cross-Dataset Source Comparison (AUC)
                   </span>
                   <div className="grid grid-cols-2 gap-2.5">
-                    <div className="rounded-xl border border-border bg-card px-3 py-2 flex items-center justify-between gap-2">
+                    <div className="glass-subtle rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                       <span className="font-medium text-muted-foreground">HAM10000</span>
                       <span className="font-mono tabular-nums font-bold text-foreground">
                         {hamAuc !== null ? `${hamAuc}%` : 'N/A'}
                       </span>
                     </div>
-                    <div className="rounded-xl border border-border bg-card px-3 py-2 flex items-center justify-between gap-2">
+                    <div className="glass-subtle rounded-xl px-3 py-2 flex items-center justify-between gap-2">
                       <span className="font-medium text-muted-foreground">PAD-UFES-20</span>
                       <span className="font-mono tabular-nums font-bold text-foreground">
                         {padAuc !== null ? `${padAuc}%` : 'N/A'}
@@ -305,12 +305,12 @@ export default function ModelCardPage() {
               <MetricTile
                 label="Test Acc"
                 value={scAcc}
-                accentClass="text-[#0F766E] dark:text-teal-400"
+                accentClass="text-[#6D28D9] dark:text-[#A78BFA]"
               />
               <MetricTile
                 label="Accepted Acc"
                 value={scAccAccepted}
-                accentClass="text-[#047857] dark:text-emerald-400"
+                accentClass="text-[#047857] dark:text-[#34D399]"
               />
               <MetricTile
                 label="Macro F1"
@@ -364,9 +364,9 @@ export default function ModelCardPage() {
         </Card>
       </div>
 
-      <Card
+      <div
         dir="rtl"
-        className="font-arabic p-5 border-amber-300 bg-[#FFFBEB] text-[#92400E] dark:border-amber-500/35 dark:bg-amber-500/10 dark:text-amber-200"
+        className="font-arabic rounded-2xl border border-amber-300/80 bg-amber-50/85 p-5 text-[#92400E] backdrop-blur-xl dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200"
       >
         <div className="flex items-start gap-3">
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-[#92400E] dark:text-amber-300" />
@@ -379,7 +379,7 @@ export default function ModelCardPage() {
             </p>
           </div>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }

@@ -3,12 +3,12 @@ import { ShieldCheck, AlertTriangle } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-border bg-card/60 px-4 py-12 text-muted-foreground sm:px-6">
+    <footer className="glass-surface mx-2.5 mb-3 mt-8 rounded-2xl px-4 py-10 text-muted-foreground sm:mx-3 sm:px-6">
       <div className="mx-auto max-w-7xl space-y-10">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           <div className="space-y-3 md:col-span-4">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-elevated text-[#0B7A70] dark:text-teal-400">
+              <span className="glass-subtle flex h-8 w-8 items-center justify-center rounded-lg text-[#6D28D9] dark:text-[#A78BFA]">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className="h-4 w-4">
                   <path
                     d="M12 4.5v15M4.5 12h15"
@@ -19,7 +19,7 @@ export default function Footer() {
                 </svg>
               </span>
               <span className="text-lg font-extrabold tracking-tight text-foreground">
-                Skin<span className="text-[#0B7A70] dark:text-teal-400">AI</span>
+                Skin<span className="text-[#6D28D9] dark:text-[#A78BFA]">AI</span>
               </span>
             </div>
             <p className="max-w-xs text-xs leading-relaxed text-muted-foreground">
@@ -68,7 +68,7 @@ export default function Footer() {
             <div
               role="note"
               aria-label="Medical Disclaimer"
-              className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-[#92400E] dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300"
+              className="rounded-2xl border border-amber-300/80 bg-amber-50/85 p-4 text-[#92400E] backdrop-blur-md dark:border-amber-400/35 dark:bg-amber-500/15 dark:text-amber-200"
             >
               <div className="mb-1.5 flex items-center gap-2 text-xs font-bold">
                 <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -81,10 +81,10 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-border pt-6 text-xs sm:flex-row sm:items-center">
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-border/70 pt-6 text-xs sm:flex-row sm:items-center">
           <p>© 2026 SkinAI Clinical Dermatology Platform.</p>
           <div className="flex items-center gap-2 text-muted-foreground">
-            <ShieldCheck className="h-4 w-4 shrink-0 text-[#0B7A70] dark:text-teal-400" />
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[#6D28D9] dark:text-[#A78BFA]" />
             <span>JWT Auth + User-Isolated SQLite + OpenCV Quality Gate</span>
           </div>
         </div>

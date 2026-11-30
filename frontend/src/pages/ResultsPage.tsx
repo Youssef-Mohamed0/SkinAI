@@ -147,10 +147,10 @@ export default function ResultsPage({
   const tickLabelY = Math.max(12, 125 - (gaugeRadius + 22) * Math.sin(thresholdTheta));
 
   const gaugeStrokeColor = isMalignant
-    ? '#E11D48'
+    ? 'url(#gaugeGradRose)'
     : isUncertain
-    ? '#D97706'
-    : '#0D9488';
+    ? 'url(#gaugeGradAmber)'
+    : 'url(#gaugeGradViolet)';
 
   const updateWipeFromClientX = (clientX: number) => {
     const el = wipeContainerRef.current;
@@ -205,15 +205,15 @@ export default function ResultsPage({
           @page { size: A4; margin: 14mm; }
           * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
           body { margin: 0; padding: 0; color: #0F172A; background: #FFFFFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0891B2; padding-bottom: 14px; margin-bottom: 20px; }
+          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #6D28D9; padding-bottom: 14px; margin-bottom: 20px; }
           .brand { display: flex; align-items: center; gap: 10px; }
-          .brand-badge { background: #0891B2; color: white; font-weight: 900; padding: 8px 12px; border-radius: 8px; font-size: 18px; letter-spacing: 1px; }
+          .brand-badge { background: #6D28D9; color: white; font-weight: 900; padding: 8px 12px; border-radius: 8px; font-size: 18px; letter-spacing: 1px; }
           .brand-title h1 { margin: 0; font-size: 20px; color: #0F172A; font-weight: 800; }
           .brand-title p { margin: 2px 0 0; font-size: 11px; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; }
           .report-meta { text-align: right; font-size: 12px; color: #334155; }
           .report-meta strong { color: #0F172A; }
 
-          .section-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #0891B2; margin: 18px 0 8px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; }
+          .section-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; color: #6D28D9; margin: 18px 0 8px; border-bottom: 1px solid #E2E8F0; padding-bottom: 4px; }
           
           .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 10px; padding: 12px; }
           .meta-item span { display: block; font-size: 10px; color: #64748B; text-transform: uppercase; font-weight: 700; }
@@ -404,12 +404,12 @@ export default function ResultsPage({
           </Badge>
           {resultData.patient_tag && (
             <Badge variant="default" className="h-9 rounded-xl px-3">
-              <User className="h-3.5 w-3.5 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+              <User className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
               <span>{resultData.patient_tag}</span>
             </Badge>
           )}
           {resultData.body_site && (
-            <Badge variant="teal" className="h-9 rounded-xl px-3">
+            <Badge variant="violet" className="h-9 rounded-xl px-3">
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{resultData.body_site}</span>
             </Badge>
@@ -434,7 +434,7 @@ export default function ResultsPage({
             <CardHeader className="pb-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <Layers className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                  <Layers className="h-4 w-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                   <span>Grad-CAM Visual Explainability</span>
                 </CardTitle>
                 <Badge variant="outline" className="font-mono text-[10px]">
@@ -512,9 +512,9 @@ export default function ResultsPage({
                       className="pointer-events-none absolute inset-y-0 -translate-x-1/2"
                     >
                       <div className="h-full w-0.5 bg-white shadow-[0_0_8px_rgba(15,23,42,0.5)]" />
-                      <div className="absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-lg">
+                      <div className="glass-surface absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-foreground shadow-lg">
                         <ChevronLeft className="h-3 w-3" />
-                        <GripVertical className="h-3.5 w-3.5 text-[#0B7A70] dark:text-teal-400" />
+                        <GripVertical className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#A78BFA]" />
                         <ChevronRight className="h-3 w-3" />
                       </div>
                     </div>
@@ -526,7 +526,7 @@ export default function ResultsPage({
                       <label htmlFor="gradcam-wipe-slider" className="font-medium text-foreground">
                         Wipe Split Position
                       </label>
-                      <span className="font-mono font-semibold tabular-nums text-[#0B7A70] dark:text-teal-300">
+                      <span className="font-mono font-semibold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
                         {wipePercent}% Grad-CAM / {100 - wipePercent}% Original
                       </span>
                     </div>
@@ -538,7 +538,7 @@ export default function ResultsPage({
                       value={wipePercent}
                       onChange={(e) => setWipePercent(Number(e.target.value))}
                       aria-label="Grad-CAM wipe comparison slider"
-                      className="h-2 w-full cursor-pointer accent-[#0B7A70] dark:accent-teal-400"
+                      className="h-2 w-full cursor-pointer accent-[#6D28D9] dark:accent-[#A78BFA]"
                     />
                   </div>
                 </TabsContent>
@@ -565,10 +565,10 @@ export default function ResultsPage({
                         htmlFor="gradcam-opacity-slider"
                         className="flex items-center gap-1.5 font-medium text-foreground"
                       >
-                        <Sliders className="h-3.5 w-3.5 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                        <Sliders className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                         <span>Heatmap Layer Opacity</span>
                       </label>
-                      <span className="font-mono font-semibold tabular-nums text-[#0B7A70] dark:text-teal-300">
+                      <span className="font-mono font-semibold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
                         {heatmapOpacity}%
                       </span>
                     </div>
@@ -580,7 +580,7 @@ export default function ResultsPage({
                       value={heatmapOpacity}
                       onChange={(e) => setHeatmapOpacity(Number(e.target.value))}
                       aria-label="Heatmap layer opacity slider"
-                      className="h-2 w-full cursor-pointer accent-[#0B7A70] dark:accent-teal-400"
+                      className="h-2 w-full cursor-pointer accent-[#6D28D9] dark:accent-[#A78BFA]"
                     />
                   </div>
                 </TabsContent>
@@ -602,7 +602,7 @@ export default function ResultsPage({
                       </div>
                     </div>
                     <div className="space-y-1.5">
-                      <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-[#0B7A70] dark:text-teal-300">
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase text-[#6D28D9] dark:text-[#A78BFA]">
                         <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                         Grad-CAM Activation
                       </span>
@@ -632,7 +632,7 @@ export default function ResultsPage({
             <CardHeader className="pb-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <Activity className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                  <Activity className="h-4 w-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                   <span>Neural Risk Classification</span>
                 </CardTitle>
                 <Badge variant={isMalignant ? 'rose' : isUncertain ? 'amber' : 'emerald'}>
@@ -666,11 +666,26 @@ export default function ResultsPage({
                   aria-label={`Malignant probability gauge: ${malignantProb}% against ${thresholdPercent}% calibrated threshold`}
                   className="h-auto w-full max-w-[270px]"
                 >
-                  {/* Track */}
+                  <defs>
+                    <linearGradient id="gaugeGradViolet" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#8B5CF6" />
+                      <stop offset="100%" stopColor="#34D399" />
+                    </linearGradient>
+                    <linearGradient id="gaugeGradAmber" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#A78BFA" />
+                      <stop offset="100%" stopColor="#FBBF24" />
+                    </linearGradient>
+                    <linearGradient id="gaugeGradRose" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor="#8B5CF6" />
+                      <stop offset="100%" stopColor="#FB7185" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Translucent Lavender Glass Track */}
                   <path
                     d="M 34 125 A 96 96 0 0 1 226 125"
                     fill="none"
-                    stroke="hsl(var(--border))"
+                    stroke="rgba(167, 139, 250, 0.22)"
                     strokeWidth="14"
                     strokeLinecap="round"
                   />
@@ -817,7 +832,7 @@ export default function ResultsPage({
             <CardHeader className="pb-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <Scan className="h-4 w-4 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                  <Scan className="h-4 w-4 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                   <span>OpenCV Image Quality Gate</span>
                 </CardTitle>
                 <Badge variant={authenticity.is_authentic ? 'emerald' : 'amber'}>
@@ -892,7 +907,7 @@ export default function ResultsPage({
             <CardHeader className="pb-3">
               <CardTitle className="flex items-center gap-2 text-sm">
                 <CheckCircle2
-                  className="h-4 w-4 text-[#0B7A70] dark:text-teal-400"
+                  className="h-4 w-4 text-[#6D28D9] dark:text-[#A78BFA]"
                   aria-hidden="true"
                 />
                 <span>ABCDE Clinical Inspection Reference</span>
@@ -913,11 +928,11 @@ export default function ResultsPage({
                       className={cn(
                         'min-h-[56px] rounded-xl border p-1.5 sm:p-2 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer',
                         selected
-                          ? 'border-[#0B7A70] bg-accent text-accent-foreground dark:border-teal-400/60 dark:bg-teal-500/15 dark:text-teal-200'
-                          : 'border-border bg-surface-elevated text-foreground hover:bg-muted'
+                          ? 'border-[#6D28D9] bg-violet-500/15 text-foreground dark:border-[#A78BFA]/60 dark:bg-violet-500/25 dark:text-white'
+                          : 'glass-subtle text-foreground hover:border-violet-400/50'
                       )}
                     >
-                      <div className="font-mono text-base font-bold text-[#0B7A70] dark:text-teal-300">
+                      <div className="font-mono text-base font-bold text-[#6D28D9] dark:text-[#A78BFA]">
                         {item.letter}
                       </div>
                       <div className="mt-0.5 truncate text-[9px] sm:text-[10px] font-medium text-muted-foreground">

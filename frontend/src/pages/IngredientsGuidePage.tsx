@@ -58,7 +58,7 @@ export default function IngredientsGuidePage({ onStartScan }: IngredientsGuidePa
     <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 md:py-8 space-y-6 font-arabic" dir="rtl">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1.5">
-          <Badge variant="teal">
+          <Badge variant="violet">
             <FlaskConical className="h-3.5 w-3.5" /> مرجع المواد الفعالة الصيدلانية
           </Badge>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
@@ -92,7 +92,7 @@ export default function IngredientsGuidePage({ onStartScan }: IngredientsGuidePa
                 )}
               </div>
 
-              <p className="text-xs font-bold text-[#0F766E] dark:text-teal-300">
+              <p className="text-xs font-bold text-[#6D28D9] dark:text-[#A78BFA]">
                 الاستخدام الأساسي: {item.target}
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">{item.how}</p>

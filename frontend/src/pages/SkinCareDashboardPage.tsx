@@ -46,7 +46,7 @@ interface ChartTooltipProps {
 function SkinCareChartTooltip({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs shadow-lg">
+    <div className="glass-surface rounded-xl px-3.5 py-2.5 text-xs shadow-xl">
       <p className="font-mono text-[11px] font-semibold text-foreground mb-1.5">{label}</p>
       <div className="space-y-1">
         {payload.map((entry, idx) => (
@@ -157,14 +157,14 @@ export default function SkinCareDashboardPage({
         <Card className="p-5 space-y-2">
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>Saved Skin Care Scans</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-[#0F766E] dark:bg-teal-500/15 dark:text-teal-300">
+            <span className="glass-subtle flex h-8 w-8 items-center justify-center rounded-lg text-[#6D28D9] dark:text-[#A78BFA]">
               <Sparkles className="h-4 w-4" />
             </span>
           </div>
           <div className="text-3xl font-extrabold tracking-tight text-foreground">
             <NumberTicker value={totalCareScans} />
           </div>
-          <p className="text-[11px] font-medium text-[#0F766E] dark:text-teal-400">
+          <p className="text-[11px] font-medium text-[#6D28D9] dark:text-[#A78BFA]">
             Stored in user-isolated archive
           </p>
         </Card>
@@ -172,11 +172,11 @@ export default function SkinCareDashboardPage({
         <Card className="p-5 space-y-2">
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>Avg. Erythema (Redness)</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-[#BE123C] dark:bg-rose-500/15 dark:text-rose-300">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 text-[#BE123C] dark:bg-rose-500/20 dark:text-[#FB7185]">
               <Flame className="h-4 w-4" />
             </span>
           </div>
-          <div className="text-3xl font-extrabold tracking-tight text-[#BE123C] dark:text-rose-400">
+          <div className="text-3xl font-extrabold tracking-tight text-[#BE123C] dark:text-[#FB7185]">
             <NumberTicker value={avgRedness} decimalPlaces={1} />%
           </div>
           <p className="text-[11px] text-muted-foreground">CIELAB a* inflammatory index</p>
@@ -185,7 +185,7 @@ export default function SkinCareDashboardPage({
         <Card className="p-5 space-y-2">
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>Avg. PIH (Dark Spots)</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-[#92400E] dark:bg-amber-500/15 dark:text-amber-300">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-[#92400E] dark:bg-amber-500/20 dark:text-amber-300">
               <Sun className="h-4 w-4" />
             </span>
           </div>
@@ -198,7 +198,7 @@ export default function SkinCareDashboardPage({
         <Card className="p-5 space-y-2">
           <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
             <span>Latest Skin Profile</span>
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-cyan-50 text-[#0E7490] dark:bg-cyan-500/15 dark:text-cyan-300">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-[#0369A1] dark:bg-sky-400/20 dark:text-[#38BDF8]">
               <Droplets className="h-4 w-4" />
             </span>
           </div>
@@ -220,11 +220,11 @@ export default function SkinCareDashboardPage({
               </CardDescription>
             </div>
             <div className="flex items-center gap-4 text-xs font-semibold">
-              <span className="flex items-center gap-1.5 text-[#BE123C] dark:text-rose-400">
-                <span className="h-2.5 w-2.5 rounded-full bg-rose-500" /> Redness %
+              <span className="flex items-center gap-1.5 text-[#BE123C] dark:text-[#FB7185]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#FB7185]" /> Redness %
               </span>
-              <span className="flex items-center gap-1.5 text-[#0F766E] dark:text-teal-400">
-                <span className="h-2.5 w-2.5 rounded-full bg-teal-500" /> Dark Spots %
+              <span className="flex items-center gap-1.5 text-[#6D28D9] dark:text-[#A78BFA]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#8B5CF6]" /> Dark Spots %
               </span>
             </div>
           </CardHeader>
@@ -234,24 +234,24 @@ export default function SkinCareDashboardPage({
                 <AreaChart data={careChartData}>
                   <defs>
                     <linearGradient id="scRedGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#E11D48" stopOpacity={0.32} />
-                      <stop offset="95%" stopColor="#E11D48" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#FB7185" stopOpacity={0.35} />
+                      <stop offset="95%" stopColor="#FB7185" stopOpacity={0} />
                     </linearGradient>
                     <linearGradient id="scPihGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0D9488" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#0D9488" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.34} />
+                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(167, 139, 250, 0.16)" />
                   <XAxis
                     dataKey="name"
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={11}
+                    stroke="rgba(167, 139, 250, 0.25)"
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                     tickLine={false}
                   />
                   <YAxis
-                    stroke="hsl(var(--muted-foreground))"
-                    fontSize={11}
+                    stroke="rgba(167, 139, 250, 0.25)"
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                     domain={[0, 100]}
                     tickLine={false}
                   />
@@ -259,14 +259,14 @@ export default function SkinCareDashboardPage({
                   <Area
                     type="monotone"
                     dataKey="DarkSpots"
-                    stroke="#0D9488"
-                    strokeWidth={2}
+                    stroke="#8B5CF6"
+                    strokeWidth={2.25}
                     fill="url(#scPihGrad)"
                   />
                   <Area
                     type="monotone"
                     dataKey="Redness"
-                    stroke="#E11D48"
+                    stroke="#FB7185"
                     strokeWidth={2.25}
                     fill="url(#scRedGrad)"
                   />
@@ -307,10 +307,10 @@ export default function SkinCareDashboardPage({
                         onOpenRecord(item);
                       }
                     }}
-                    className="clinical-subcard group flex items-center justify-between gap-3 rounded-xl p-3 transition-colors hover:border-teal-500/40 cursor-pointer"
+                    className="clinical-subcard group flex items-center justify-between gap-3 rounded-xl p-3 transition-colors hover:border-violet-400/50 cursor-pointer"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-muted">
                         <img
                           src={item.annotated_map_base64 || item.original_image_base64}
                           alt={item.filename}
@@ -318,12 +318,12 @@ export default function SkinCareDashboardPage({
                         />
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-foreground group-hover:text-[#0F766E] dark:group-hover:text-teal-300">
+                        <p className="truncate text-xs font-bold text-foreground group-hover:text-[#6D28D9] dark:group-hover:text-[#A78BFA]">
                           {item.detected_condition}
                         </p>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                          <Badge variant="teal">{item.skin_type}</Badge>
-                          <span className="font-mono text-[10px] tabular-nums text-[#BE123C] dark:text-rose-400">
+                          <Badge variant="violet">{item.skin_type}</Badge>
+                          <span className="font-mono text-[10px] tabular-nums text-[#BE123C] dark:text-[#FB7185]">
                             Redness {item.redness_index}%
                           </span>
                         </div>
@@ -334,7 +334,7 @@ export default function SkinCareDashboardPage({
                       <span className="hidden sm:inline font-mono text-[10px] text-muted-foreground tabular-nums">
                         {item.timestamp.split(' ')[0]}
                       </span>
-                      <Eye className="h-4 w-4 text-muted-foreground group-hover:text-[#0F766E] dark:group-hover:text-teal-300" />
+                      <Eye className="h-4 w-4 text-muted-foreground group-hover:text-[#6D28D9] dark:group-hover:text-[#A78BFA]" />
                       <button
                         type="button"
                         onClick={(e) => onDeleteRecord(item.id, e)}

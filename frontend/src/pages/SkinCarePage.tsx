@@ -196,19 +196,19 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
           @page { size: A4; margin: 12mm; }
           * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
           body { margin: 0; padding: 0; color: #0F172A; background: #FFFFFF; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0D9488; padding-bottom: 12px; margin-bottom: 16px; }
+          .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #6D28D9; padding-bottom: 12px; margin-bottom: 16px; }
           .brand { display: flex; align-items: center; gap: 10px; }
-          .badge { background: #0D9488; color: white; font-weight: 900; padding: 8px 12px; border-radius: 8px; font-size: 16px; }
+          .badge { background: #6D28D9; color: white; font-weight: 900; padding: 8px 12px; border-radius: 8px; font-size: 16px; }
           .brand h1 { margin: 0; font-size: 19px; color: #0F172A; }
           .brand p { margin: 2px 0 0; font-size: 11px; color: #64748B; }
           .meta { text-align: right; font-size: 11px; color: #334155; }
-          .sec-title { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0D9488; margin: 14px 0 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; }
+          .sec-title { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #6D28D9; margin: 14px 0 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; }
           .info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px; font-size: 11px; }
           .info-grid span { display: block; font-size: 9px; color: #64748B; text-transform: uppercase; font-weight: 700; }
           .info-grid strong { display: block; font-size: 12px; color: #0F172A; margin-top: 2px; }
           .preg-banner { background: #FEF3C7; border: 1.5px solid #D97706; color: #92400E; padding: 8px 12px; border-radius: 8px; font-size: 11px; font-weight: 700; margin-top: 10px; direction: rtl; }
-          .diag-box { background: #F0FDFA; border: 2px solid #0D9488; border-radius: 10px; padding: 12px 16px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
-          .diag-box h2 { margin: 0; font-size: 18px; color: #0F766E; }
+          .diag-box { background: #F5F3FF; border: 2px solid #6D28D9; border-radius: 10px; padding: 12px 16px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+          .diag-box h2 { margin: 0; font-size: 18px; color: #5B21B6; }
           .diag-box p { margin: 4px 0 0; font-size: 13px; font-weight: 700; color: #1E293B; }
           .imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
           .img-card { border: 1px solid #CBD5E1; border-radius: 8px; padding: 8px; text-align: center; background: #F8FAFC; }
@@ -219,7 +219,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
           th { background: #F1F5F9; color: #0F172A; font-weight: 800; }
           .routines { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; direction: rtl; }
           .r-card { border: 1px solid #CBD5E1; border-radius: 8px; padding: 10px; background: #F8FAFC; }
-          .r-card h4 { margin: 0 0 6px; font-size: 12px; color: #0F766E; }
+          .r-card h4 { margin: 0 0 6px; font-size: 12px; color: #5B21B6; }
           .r-card ul { margin: 0; padding-right: 16px; font-size: 11px; line-height: 1.5; }
           .footer { margin-top: 14px; padding-top: 8px; border-top: 1px solid #E2E8F0; font-size: 10px; color: #64748B; display: flex; justify-content: space-between; }
         </style>
@@ -259,7 +259,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
             <p>${escapeHtml(report.arabic_title)}</p>
           </div>
           <div style="text-align:right">
-            <span style="font-size:10px;color:#0F766E;font-weight:800;">AI CONFIDENCE</span>
+            <span style="font-size:10px;color:#5B21B6;font-weight:800;">AI CONFIDENCE</span>
             <div style="font-size:20px;font-weight:900;color:#0F172A;">${escapeHtml(report.confidence_percent)}%</div>
           </div>
         </div>
@@ -293,7 +293,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
           <tbody>
             ${safeMedications.map(m => `
               <tr>
-                <td><strong style="color:#0F766E;">${escapeHtml(m.trade_name)}</strong></td>
+                <td><strong style="color:#5B21B6;">${escapeHtml(m.trade_name)}</strong></td>
                 <td>${escapeHtml(m.active)}</td>
                 <td>${escapeHtml(m.usage)}</td>
               </tr>
@@ -341,31 +341,31 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
           label: 'Erythema',
           arLabel: 'الالتهاب والاحمرار',
           val: report.biomarkers.erythema_redness_index,
-          barClass: 'bg-rose-600 dark:bg-rose-400',
-          valueClass: 'text-[#BE123C] dark:text-rose-400',
+          barClass: 'bg-[#E11D48] dark:bg-[#FB7185]',
+          valueClass: 'text-[#BE123C] dark:text-[#FB7185]',
         },
         {
           id: 'pih',
           label: 'PIH Pigment',
           arLabel: 'التصبغات والآثار البنية',
           val: report.biomarkers.pigmentation_pih_index,
-          barClass: 'bg-[#0E7490] dark:bg-cyan-400',
-          valueClass: 'text-[#0E7490] dark:text-cyan-400',
+          barClass: 'bg-[#0369A1] dark:bg-[#38BDF8]',
+          valueClass: 'text-[#0369A1] dark:text-[#38BDF8]',
         },
         {
           id: 'sebum',
           label: 'Sebum Level',
           arLabel: 'الإفرازات الدهنية',
           val: report.biomarkers.sebum_oiliness_index,
-          barClass: 'bg-[#0B7A70] dark:bg-teal-400',
-          valueClass: 'text-[#0F766E] dark:text-teal-400',
+          barClass: 'bg-[#6D28D9] dark:bg-[#A78BFA]',
+          valueClass: 'text-[#6D28D9] dark:text-[#A78BFA]',
         },
         {
           id: 'texture',
           label: 'Skin Texture',
           arLabel: 'ملمس المسام والقشور',
           val: report.biomarkers.texture_roughness_index,
-          barClass: 'bg-slate-600 dark:bg-slate-400',
+          barClass: 'bg-slate-600 dark:bg-[#D8D0E8]',
           valueClass: 'text-foreground',
         },
       ]
@@ -483,7 +483,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   id="skincare-primary-concern"
                   value={mainConcern}
                   onChange={(e) => setMainConcern(e.target.value)}
-                  className="w-full min-h-[44px] rounded-xl border border-input bg-surface px-3.5 py-2.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="glass-subtle w-full min-h-[44px] rounded-xl px-3.5 py-2.5 text-xs font-medium text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-[#1E1136]"
                 >
                   {concerns.map((c) => (
                     <option key={c} value={c}>
@@ -523,8 +523,8 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                     onChange={(e) => setIsPregnantOrNursing(e.target.checked)}
                     className="peer sr-only"
                   />
-                  <span className="h-7 w-12 rounded-full border border-amber-400/70 bg-amber-200/70 transition-colors peer-checked:bg-[#92400E] peer-focus-visible:ring-2 peer-focus-visible:ring-ring dark:border-amber-400/50 dark:bg-slate-900 dark:peer-checked:bg-amber-400" />
-                  <span className="pointer-events-none absolute start-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5 rtl:peer-checked:-translate-x-5 dark:bg-slate-100 dark:peer-checked:bg-slate-950" />
+                  <span className="h-7 w-12 rounded-full border border-amber-400/70 bg-amber-200/70 transition-colors peer-checked:bg-[#92400E] peer-focus-visible:ring-2 peer-focus-visible:ring-ring dark:border-amber-400/50 dark:bg-white/15 dark:peer-checked:bg-amber-400" />
+                  <span className="pointer-events-none absolute start-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5 rtl:peer-checked:-translate-x-5 dark:bg-white dark:peer-checked:bg-[#140B24]" />
                 </div>
               </div>
             </label>
@@ -738,8 +738,8 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                               <motion.div
                                 className={`h-full rounded-full ${
                                   meetsThreshold
-                                    ? 'bg-[#0B7A70] dark:bg-[#14B8A6]'
-                                    : 'bg-slate-400 dark:bg-slate-600'
+                                    ? 'bg-[#6D28D9] dark:bg-[#8B5CF6]'
+                                    : 'bg-slate-400/70 dark:bg-white/25'
                                 }`}
                                 initial={reduceMotion ? { width: `${clamped}%` } : { width: 0 }}
                                 animate={{ width: `${clamped}%` }}

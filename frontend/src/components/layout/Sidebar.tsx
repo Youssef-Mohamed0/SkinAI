@@ -62,9 +62,9 @@ export default function Sidebar({
   const targetSuite = activeSuite === 'skincare' ? 'oncology' : 'skincare';
 
   const renderStatusCard = (closeOnSwitch: boolean) => (
-    <div className="clinical-subcard space-y-3 rounded-2xl p-4">
+    <div className="glass-subtle space-y-3 rounded-2xl p-4">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-card text-[#0B7A70] dark:text-teal-400">
+        <div className="glass-pill flex h-8 w-8 items-center justify-center rounded-lg text-[#6D28D9] dark:text-[#A78BFA]">
           {activeSuite === 'skincare' ? (
             <Sparkles className="h-4 w-4" />
           ) : (
@@ -93,7 +93,7 @@ export default function Sidebar({
           onSwitchSuite(targetSuite);
           if (closeOnSwitch) onMobileOpenChange?.(false);
         }}
-        className="flex min-h-[38px] w-full items-center justify-between border-t border-border pt-2.5 text-xs font-semibold text-[#0B7A70] transition-colors hover:text-[#09675E] dark:text-teal-400 dark:hover:text-teal-300 cursor-pointer"
+        className="flex min-h-[38px] w-full items-center justify-between border-t border-white/15 pt-2.5 text-xs font-semibold text-[#6D28D9] transition-colors hover:text-[#5B21B6] dark:text-[#A78BFA] dark:hover:text-white cursor-pointer"
       >
         <span>Switch to {activeSuite === 'skincare' ? 'Oncology' : 'SkinCare'}</span>
         <ArrowLeftRight className="h-3.5 w-3.5" />
@@ -119,7 +119,7 @@ export default function Sidebar({
               'relative flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-start text-xs font-semibold transition-colors cursor-pointer',
               isActive
                 ? 'text-foreground'
-                : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground'
+                : 'text-muted-foreground hover:bg-violet-500/10 hover:text-foreground dark:hover:bg-white/10'
             )}
           >
             {isActive && (
@@ -130,13 +130,13 @@ export default function Sidebar({
                     ? { duration: 0 }
                     : { type: 'spring', stiffness: 440, damping: 36, mass: 0.85 }
                 }
-                className="absolute inset-0 -z-10 rounded-xl border border-teal-500/30 bg-teal-500/10 dark:border-teal-400/25 dark:bg-teal-500/15"
+                className="absolute inset-0 -z-10 rounded-xl border border-violet-500/35 bg-violet-500/15 shadow-[inset_0_1px_1px_rgba(255,255,255,0.55),0_4px_16px_rgba(109,40,217,0.16)] dark:border-violet-300/35 dark:bg-violet-500/25 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_6px_22px_rgba(139,92,246,0.3)]"
               />
             )}
             <Icon
               className={cn(
                 'h-4 w-4 shrink-0',
-                isActive ? 'text-[#0B7A70] dark:text-teal-400' : 'text-muted-foreground'
+                isActive ? 'text-[#6D28D9] dark:text-[#A78BFA]' : 'text-muted-foreground'
               )}
             />
             <span className="truncate">{item.label}</span>
@@ -148,7 +148,7 @@ export default function Sidebar({
 
   return (
     <>
-      <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 flex-col justify-between border-e border-border bg-card/70 p-4 backdrop-blur-md lg:flex">
+      <aside className="glass-surface sticky top-[5.5rem] m-3 hidden h-[calc(100dvh-6.5rem)] w-64 shrink-0 flex-col justify-between rounded-2xl p-4 lg:flex">
         <div className="space-y-5 overflow-y-auto">
           <div className="flex items-center justify-between px-2 pt-1">
             <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -156,7 +156,7 @@ export default function Sidebar({
             </span>
             <span
               aria-hidden="true"
-              className="h-2 w-2 rounded-full bg-[#0B7A70] dark:bg-teal-400"
+              className="h-2 w-2 rounded-full bg-[#6D28D9] shadow-[0_0_8px_rgba(109,40,217,0.55)] dark:bg-[#A78BFA] dark:shadow-[0_0_10px_rgba(167,139,250,0.8)]"
             />
           </div>
 

@@ -79,8 +79,8 @@ function ClinicalChartTooltip({ active, payload, label }: ClinicalChartTooltipPr
   const confEntry = payload.find((p) => p.dataKey === 'Confidence');
 
   return (
-    <div className="min-w-[180px] rounded-xl border border-border bg-card p-3 text-xs text-foreground shadow-lg">
-      <div className="mb-2 flex items-center justify-between gap-3 border-b border-border pb-1.5">
+    <div className="glass-surface min-w-[180px] rounded-xl p-3 text-xs text-foreground shadow-xl">
+      <div className="mb-2 flex items-center justify-between gap-3 border-b border-border/60 pb-1.5">
         <span className="font-mono font-semibold text-foreground">{label}</span>
         {point?.prediction && (
           <Badge variant={point.prediction === 'Malignant' ? 'rose' : 'emerald'}>
@@ -92,10 +92,10 @@ function ClinicalChartTooltip({ active, payload, label }: ClinicalChartTooltipPr
         {riskEntry && (
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-[#E11D48] dark:bg-rose-400" />
+              <span className="h-2 w-2 rounded-full bg-[#FB7185]" />
               Malignancy Risk
             </span>
-            <span className="font-mono font-bold tabular-nums text-[#BE123C] dark:text-rose-300">
+            <span className="font-mono font-bold tabular-nums text-[#BE123C] dark:text-[#FB7185]">
               {riskEntry.value}%
             </span>
           </div>
@@ -103,10 +103,10 @@ function ClinicalChartTooltip({ active, payload, label }: ClinicalChartTooltipPr
         {confEntry && (
           <div className="flex items-center justify-between gap-4">
             <span className="flex items-center gap-1.5 text-muted-foreground">
-              <span className="h-2 w-2 rounded-full bg-[#0B7A70] dark:bg-teal-400" />
+              <span className="h-2 w-2 rounded-full bg-[#6D28D9] dark:bg-[#A78BFA]" />
               Confidence
             </span>
-            <span className="font-mono font-bold tabular-nums text-[#0B7A70] dark:text-teal-300">
+            <span className="font-mono font-bold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
               {confEntry.value}%
             </span>
           </div>
@@ -190,14 +190,14 @@ export default function DashboardPage({
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      <header className="flex flex-col justify-between gap-4 border-b border-border pb-5 md:flex-row md:items-end">
+      <header className="flex flex-col justify-between gap-4 border-b border-border/60 pb-5 md:flex-row md:items-end">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0B7A70] dark:text-teal-300">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6D28D9] dark:text-[#A78BFA]">
               <Activity className="h-3.5 w-3.5" aria-hidden="true" />
               Personal Telemetry Workspace
             </span>
-            <Badge variant="teal" className="font-mono">
+            <Badge variant="violet" className="font-mono">
               <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
               {currentUser.user_code}
             </Badge>
@@ -246,7 +246,7 @@ export default function DashboardPage({
             <RefreshCw
               className={cn(
                 'h-4 w-4',
-                loading && 'animate-spin text-[#0B7A70] dark:text-teal-400'
+                loading && 'animate-spin text-[#6D28D9] dark:text-[#A78BFA]'
               )}
               aria-hidden="true"
             />
@@ -269,7 +269,7 @@ export default function DashboardPage({
             <CardTitle className="text-xs font-semibold text-muted-foreground">
               Total Scans
             </CardTitle>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-surface-elevated text-[#0B7A70] dark:text-teal-400">
+            <div className="glass-subtle flex h-9 w-9 items-center justify-center rounded-xl text-[#6D28D9] dark:text-[#A78BFA]">
               <Camera className="h-4 w-4" aria-hidden="true" />
             </div>
           </CardHeader>
@@ -278,10 +278,10 @@ export default function DashboardPage({
               <NumberTicker value={totalScans} />
             </div>
             <div className="flex items-center justify-between gap-2 pt-0.5">
-              <span className="text-[11px] font-medium text-[#0B7A70] dark:text-teal-300">
+              <span className="text-[11px] font-medium text-[#6D28D9] dark:text-[#A78BFA]">
                 Archive ID: <span className="font-mono">{currentUser.user_code}</span>
               </span>
-              <Badge variant="teal">Active</Badge>
+              <Badge variant="violet">Active</Badge>
             </div>
           </CardContent>
         </Card>
@@ -361,12 +361,12 @@ export default function DashboardPage({
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-xs font-medium">
-              <span className="inline-flex items-center gap-1.5 text-[#BE123C] dark:text-rose-300">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E11D48] dark:bg-rose-400" />
+              <span className="inline-flex items-center gap-1.5 text-[#BE123C] dark:text-[#FB7185]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#FB7185]" />
                 Malignancy Risk %
               </span>
-              <span className="inline-flex items-center gap-1.5 text-[#0B7A70] dark:text-teal-300">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#0B7A70] dark:bg-teal-400" />
+              <span className="inline-flex items-center gap-1.5 text-[#6D28D9] dark:text-[#A78BFA]">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#8B5CF6]" />
                 Confidence %
               </span>
             </div>
@@ -378,29 +378,29 @@ export default function DashboardPage({
                 <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
                   <defs>
                     <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#E11D48" stopOpacity={0.28} />
-                      <stop offset="95%" stopColor="#E11D48" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#FB7185" stopOpacity={0.34} />
+                      <stop offset="95%" stopColor="#FB7185" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="confGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#0D9488" stopOpacity={0.24} />
-                      <stop offset="95%" stopColor="#0D9488" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.32} />
+                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid
                     strokeDasharray="3 3"
                     vertical={false}
-                    stroke="hsl(var(--border))"
+                    stroke="rgba(167, 139, 250, 0.16)"
                   />
                   <XAxis
                     dataKey="name"
-                    stroke="hsl(var(--border))"
+                    stroke="rgba(167, 139, 250, 0.2)"
                     tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                     tickLine={false}
-                    axisLine={{ stroke: 'hsl(var(--border))' }}
+                    axisLine={{ stroke: 'rgba(167, 139, 250, 0.2)' }}
                   />
                   <YAxis
                     domain={[0, 100]}
-                    stroke="hsl(var(--border))"
+                    stroke="rgba(167, 139, 250, 0.2)"
                     tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                     tickLine={false}
                     axisLine={false}
@@ -409,18 +409,18 @@ export default function DashboardPage({
                   <Area
                     type="monotone"
                     dataKey="Confidence"
-                    stroke="#0D9488"
-                    strokeWidth={2}
+                    stroke="#8B5CF6"
+                    strokeWidth={2.25}
                     fill="url(#confGrad)"
-                    activeDot={{ r: 4, strokeWidth: 0, fill: '#0D9488' }}
+                    activeDot={{ r: 4.5, strokeWidth: 0, fill: '#A78BFA' }}
                   />
                   <Area
                     type="monotone"
                     dataKey="MalignantRisk"
-                    stroke="#E11D48"
+                    stroke="#FB7185"
                     strokeWidth={2.25}
                     fill="url(#riskGrad)"
-                    activeDot={{ r: 5, strokeWidth: 0, fill: '#E11D48' }}
+                    activeDot={{ r: 5, strokeWidth: 0, fill: '#FB7185' }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -440,7 +440,7 @@ export default function DashboardPage({
               variant="ghost"
               size="sm"
               onClick={() => onNavigate('history')}
-              className="shrink-0 text-[#0B7A70] hover:text-[#09675E] dark:text-teal-300 dark:hover:text-teal-200"
+              className="shrink-0 text-[#6D28D9] hover:text-[#5B21B6] dark:text-[#A78BFA] dark:hover:text-white"
             >
               <span>Full Archive</span>
               <ChevronRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
@@ -465,7 +465,7 @@ export default function DashboardPage({
               </div>
             ) : recentRecords.length === 0 ? (
               <div className="clinical-subcard flex flex-col items-center justify-center rounded-xl p-8 text-center">
-                <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-card text-[#0B7A70] dark:text-teal-400">
+                <div className="glass-pill mb-3 flex h-11 w-11 items-center justify-center rounded-xl text-[#6D28D9] dark:text-[#A78BFA]">
                   <Camera className="h-5 w-5" aria-hidden="true" />
                 </div>
                 <p className="text-sm font-semibold text-foreground">No scans recorded yet</p>
@@ -493,10 +493,10 @@ export default function DashboardPage({
                       key={item.id}
                       type="button"
                       onClick={() => handleOpenRecord(item)}
-                      className="clinical-subcard group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl p-3 text-start transition-colors hover:border-primary/50 hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                      className="clinical-subcard group flex min-h-[60px] w-full items-center justify-between gap-3 rounded-xl p-3 text-start transition-colors hover:border-violet-400/50 hover:bg-violet-500/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
+                        <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-border/60 bg-muted">
                           {previewImg ? (
                             <img
                               src={previewImg}
@@ -512,11 +512,11 @@ export default function DashboardPage({
 
                         <div className="min-w-0 space-y-1">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <p className="truncate text-xs font-semibold text-foreground group-hover:text-[#0B7A70] dark:group-hover:text-teal-300">
+                            <p className="truncate text-xs font-semibold text-foreground group-hover:text-[#6D28D9] dark:group-hover:text-[#A78BFA]">
                               {item.patient_tag || item.filename}
                             </p>
                             <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                              <MapPin className="h-3 w-3 text-[#0B7A70] dark:text-teal-400" aria-hidden="true" />
+                              <MapPin className="h-3 w-3 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
                               <span className="truncate">{item.body_site}</span>
                             </span>
                           </div>
@@ -535,7 +535,7 @@ export default function DashboardPage({
                           {timePart && <p>{timePart}</p>}
                         </div>
                         <Eye
-                          className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-[#0B7A70] dark:group-hover:text-teal-300"
+                          className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-[#6D28D9] dark:group-hover:text-[#A78BFA]"
                           aria-hidden="true"
                         />
                       </div>

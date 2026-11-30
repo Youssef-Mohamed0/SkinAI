@@ -51,9 +51,9 @@ export default function Navbar({
 
   return (
     <TooltipProvider delayDuration={150}>
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+      <header className="glass-surface sticky top-2.5 z-40 mx-2 mt-2.5 rounded-2xl sm:top-3 sm:mx-3 sm:mt-3">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-2.5 sm:h-16 sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
             {showMobileMenuButton && onOpenMobileMenu && (
               <Button
                 type="button"
@@ -61,7 +61,7 @@ export default function Navbar({
                 size="icon"
                 onClick={onOpenMobileMenu}
                 aria-label="Open workspace navigation"
-                className="h-11 w-11 shrink-0 lg:hidden"
+                className="h-10 w-10 shrink-0 rounded-xl sm:h-11 sm:w-11 lg:hidden"
               >
                 <Menu className="h-5 w-5" />
               </Button>
@@ -70,14 +70,14 @@ export default function Navbar({
             <button
               type="button"
               onClick={() => onNavigate('landing')}
-              className="group flex min-h-[44px] items-center gap-2.5 rounded-xl px-1 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+              className="group flex min-h-[40px] shrink-0 items-center gap-2 rounded-xl px-0.5 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[44px] sm:gap-2.5 sm:px-1 cursor-pointer"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-[#0B7A70] shadow-sm transition-colors group-hover:border-teal-500/40 dark:text-teal-400">
+              <span className="glass-subtle flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-[#6D28D9] transition-colors group-hover:border-violet-400/50 dark:text-[#A78BFA] sm:h-9 sm:w-9">
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   aria-hidden="true"
-                  className="h-5 w-5"
+                  className="h-4 w-4 sm:h-5 sm:w-5"
                 >
                   <path
                     d="M12 4.5v15M4.5 12h15"
@@ -96,10 +96,10 @@ export default function Navbar({
                 </svg>
               </span>
               <span className="flex items-baseline gap-2">
-                <span className="text-lg font-extrabold tracking-tight text-foreground">
-                  Skin<span className="text-[#0B7A70] dark:text-teal-400">AI</span>
+                <span className="text-base font-extrabold tracking-tight text-foreground sm:text-lg">
+                  Skin<span className="text-[#6D28D9] dark:text-[#A78BFA]">AI</span>
                 </span>
-                <span className="hidden rounded-md border border-border bg-surface-elevated px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:inline-block">
+                <span className="glass-pill hidden rounded-md px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground sm:inline-block">
                   Clinical Suite
                 </span>
               </span>
@@ -172,10 +172,10 @@ export default function Navbar({
             </nav>
           )}
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {currentUser && (
-              <div className="hidden items-center gap-2 rounded-xl border border-border bg-card px-3 py-1.5 text-xs lg:flex">
-                <UserCheck className="h-3.5 w-3.5 text-[#0B7A70] dark:text-teal-400" />
+              <div className="glass-pill hidden items-center gap-2 rounded-xl px-3 py-1.5 text-xs lg:flex">
+                <UserCheck className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#A78BFA]" />
                 <span className="max-w-[140px] truncate font-semibold text-foreground">
                   {currentUser.full_name}
                 </span>
@@ -199,12 +199,12 @@ export default function Navbar({
                     aria-label={
                       theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'
                     }
-                    className="h-11 w-11 rounded-xl sm:h-10 sm:w-10"
+                    className="h-10 w-10 rounded-xl"
                   >
                     {theme === 'dark' ? (
-                      <Sun className="h-4 w-4 text-amber-400" />
+                      <Sun className="h-4 w-4 text-amber-300" />
                     ) : (
-                      <Moon className="h-4 w-4 text-[#0B7A70]" />
+                      <Moon className="h-4 w-4 text-[#6D28D9]" />
                     )}
                   </Button>
                 </TooltipTrigger>
@@ -222,7 +222,7 @@ export default function Navbar({
                     variant="default"
                     size="sm"
                     onClick={() => onNavigate('portal-select')}
-                    className="min-h-[44px] px-4 sm:min-h-[38px]"
+                    className="h-10 px-3 sm:min-h-[38px] sm:px-4"
                   >
                     Workspace
                   </Button>
@@ -233,7 +233,7 @@ export default function Navbar({
                   size="sm"
                   onClick={onLogout}
                   aria-label="Logout"
-                  className="min-h-[44px] px-3 hover:border-rose-300 hover:text-[#BE123C] dark:hover:border-rose-500/40 dark:hover:text-rose-300 sm:min-h-[38px]"
+                  className="h-10 px-2.5 hover:border-rose-400/50 hover:text-[#BE123C] dark:hover:border-rose-400/50 dark:hover:text-[#FB7185] sm:min-h-[38px] sm:px-3"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Logout</span>
@@ -246,9 +246,9 @@ export default function Navbar({
                   variant="ghost"
                   size="sm"
                   onClick={() => onNavigate('auth')}
-                  className="min-h-[44px] px-3 sm:min-h-[38px]"
+                  className="h-10 px-2 sm:min-h-[38px] sm:px-3"
                 >
-                  <LogIn className="h-3.5 w-3.5" />
+                  <LogIn className="hidden h-3.5 w-3.5 sm:inline" />
                   <span>Login</span>
                 </Button>
                 <Button
@@ -256,7 +256,7 @@ export default function Navbar({
                   variant="default"
                   size="sm"
                   onClick={() => onNavigate('auth')}
-                  className="min-h-[44px] px-4 sm:min-h-[38px]"
+                  className="h-10 px-3 sm:min-h-[38px] sm:px-4"
                 >
                   <span>Sign Up</span>
                 </Button>

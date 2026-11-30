@@ -8,15 +8,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-[#0B7A70] text-white hover:bg-[#09675E] dark:bg-[#14B8A6] dark:text-[#042B27] dark:hover:bg-[#2DD4BF] shadow-sm',
+          'bg-[#6D28D9] text-white hover:bg-[#5B21B6] border border-violet-400/30 shadow-[inset_0_1px_1px_rgba(255,255,255,0.28),0_8px_24px_-6px_rgba(109,40,217,0.45)] dark:bg-[#7C3AED] dark:text-white dark:hover:bg-[#6D28D9] dark:border-violet-300/35 dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.32),0_10px_28px_-6px_rgba(139,92,246,0.55)]',
         secondary:
-          'bg-secondary text-secondary-foreground border border-border hover:bg-muted',
+          'glass-subtle text-foreground hover:bg-violet-500/10 dark:hover:bg-white/10',
         outline:
-          'border border-border bg-card text-foreground hover:bg-muted',
+          'glass-pill text-foreground hover:border-violet-400/50 hover:bg-violet-500/10 dark:hover:bg-white/10',
         ghost:
-          'text-muted-foreground hover:bg-muted hover:text-foreground',
+          'text-muted-foreground hover:bg-violet-500/10 hover:text-foreground dark:hover:bg-white/10',
         destructive:
-          'bg-[#C81941] text-white hover:bg-[#AD1437] dark:bg-rose-600 dark:text-white dark:hover:bg-rose-500',
+          'bg-[#C81941] text-white hover:bg-[#AD1437] border border-rose-300/30 dark:bg-[#E11D48] dark:text-white dark:hover:bg-[#BE123C] shadow-[inset_0_1px_1px_rgba(255,255,255,0.24)]',
       },
       size: {
         default: 'h-10 px-4 py-2',
