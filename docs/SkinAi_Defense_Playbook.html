@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkinAi — Defense Playbook: Speaker Notes, 7-Min Timing, Live Demo &amp; Q&amp;A</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px 16px 60px; color: #FFFFFF;
+      font-family: 'Inter', 'Cairo', system-ui, sans-serif; line-height: 1.6;
+      background: linear-gradient(145deg, #100821 0%, #1B0F35 55%, #28154A 100%);
+      background-attachment: fixed;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+    .hero {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 18px; padding: 24px; backdrop-filter: blur(20px);
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    .nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .nav a {
+      text-decoration: none; color: #DDD6FE; background: rgba(139,92,246,0.22);
+      border: 1px solid rgba(167,139,250,0.35); padding: 6px 12px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700;
+    }
+    h2.sec-h { margin: 12px 0 6px; font-size: 1.35rem; color: #7DD3FC; border-bottom: 1px solid rgba(255,255,255,0.14); padding-bottom: 8px; }
+    .card {
+      background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 14px; overflow: hidden; margin-bottom: 12px;
+    }
+    .sum {
+      list-style: none; cursor: pointer; padding: 14px 18px; font-weight: 800;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .sum::-webkit-details-marker { display: none; }
+    .body { padding: 4px 18px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .box {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.11);
+      border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; color: #DED6F0;
+    }
+    .box p { margin: 4px 0 0; }
+    .subbox {
+      background: rgba(16,8,33,0.45); border: 1px solid rgba(255,255,255,0.10);
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .badge {
+      display: inline-block; background: rgba(139,92,246,0.28); color: #DDD6FE;
+      padding: 2px 9px; border-radius: 999px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; margin-right: 6px;
+    }
+    .time-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: #6EE7B7;
+      background: rgba(52,211,153,0.14); border: 1px solid rgba(52,211,153,0.32);
+      padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    }
+    .ok-pill {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: #6EE7B7;
+      background: rgba(52,211,153,0.16); padding: 2px 8px; border-radius: 999px; font-weight: 700;
+    }
+    .ar { font-family: 'Cairo', sans-serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { border: 1px solid rgba(255,255,255,0.12); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: rgba(139,92,246,0.24); color: #FFFFFF; font-size: 0.78rem; text-transform: uppercase; }
+    @media (max-width: 720px) { .grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <h1>SkinAi — Defense Coach Playbook (Stage 2 Companion)</h1>
+      <p style="margin:0;color:#DED6F0;">
+        Arab Open University (AOU) · Faculty of Computer Science (AI Major) · Youssef Mohamed Morsy (<code>22510337</code>) · Supervisors: Dr. Ramadan Babers &amp; Dr. Asmaa Hassan · <strong>7-Minute Defense Plan</strong>
+      </p>
+      <div class="nav">
+        <a href="#timing">1. 7-Min Timing Plan</a>
+        <a href="#demo">2. Live Demo Script</a>
+        <a href="#notes">3. 14-Slide Speaker Notes</a>
+        <a href="#qa">4. Defense Q&amp;A (A–N)</a>
+        <a href="#rubric">5. Final Rubric Matrix</a>
+      </div>
+    </div>
+
+    <h2 id="timing" class="sec-h">1. 7-Minute Presentation Timing Plan (+ 5-Min Emergency Plan)</h2>
+    <div class="card" style="padding:16px;overflow-x:auto;">
+      <table>
+        <thead><tr><th>Slide</th><th>Window</th><th>Duration</th><th>Focus &amp; Delivery Tip</th></tr></thead>
+        <tbody><tr><td><strong>Slide 1 — Title &amp; Identity</strong></td><td class='mono'>0:00 – 0:20</td><td class='mono'>20s</td><td>Name, AOU CS/AI, Dr. Ramadan Babers &amp; Dr. Asmaa Hassan, 1-sentence hook.</td></tr><tr><td><strong>Slide 2 — Problem &amp; Motivation</strong></td><td class='mono'>0:20 – 0:50</td><td class='mono'>30s</td><td>3 clinical/AI gaps -&gt; 3 concrete SkinAi fixes.</td></tr><tr><td><strong>Slide 3 — Objectives &amp; Scope</strong></td><td class='mono'>0:50 – 1:15</td><td class='mono'>25s</td><td>Dual-track objectives + honest boundaries.</td></tr><tr><td><strong>Slide 4 — Background &amp; Related Work</strong></td><td class='mono'>1:15 – 1:40</td><td class='mono'>25s</td><td>6 verified studies + Research Gap.</td></tr><tr><td><strong>Slide 5 — Proposed Workflow</strong></td><td class='mono'>1:40 – 2:10</td><td class='mono'>30s</td><td>5-stage safety funnel + branching tracks.</td></tr><tr><td><strong>Slide 6 — System Architecture</strong></td><td class='mono'>2:10 – 2:40</td><td class='mono'>30s</td><td>React/TS &lt;-&gt; FastAPI/JWT &lt;-&gt; TF/SQLite WAL.</td></tr><tr><td><strong>Slide 7 — Datasets &amp; Leakage Prevention</strong></td><td class='mono'>2:40 – 3:15</td><td class='mono'>35s</td><td>12,313 (lesion/patient split) + 7,807 (dhash split) + source balancing.</td></tr><tr><td><strong>Slide 8 — AI Models &amp; Calibration</strong></td><td class='mono'>3:15 – 3:50</td><td class='mono'>35s</td><td>MobileNetV2 2-stage FT, frozen BN, Temp Scaling.</td></tr><tr><td><strong>Slide 9 — Evaluation &amp; Results</strong></td><td class='mono'>3:50 – 4:35</td><td class='mono'>45s</td><td>88.9% AUC, 88.6% Sens, HAM vs PAD, SkinCare 88.2% accepted acc.</td></tr><tr><td><strong>Slide 10 — Application UI Showcase</strong></td><td class='mono'>4:35 – 5:00</td><td class='mono'>25s</td><td>Real app screenshots (Body Map, SkinCare Preg-Safe, ModelCard).</td></tr><tr><td><strong>Slide 11 — Explainability &amp; LIVE DEMO</strong></td><td class='mono'>5:00 – 6:10</td><td class='mono'>70s</td><td>Grad-CAM mechanism (15s) + Live App Demo (55s).</td></tr><tr><td><strong>Slide 12 — Testing &amp; Limitations</strong></td><td class='mono'>6:10 – 6:35</td><td class='mono'>25s</td><td>11/11 pytest (&lt;2s latency), Playwright checks, honest limits.</td></tr><tr><td><strong>Slide 13 — Conclusion &amp; Future Work</strong></td><td class='mono'>6:35 – 6:52</td><td class='mono'>17s</td><td>Key takeaways + Multimodal &amp; clinical roadmap.</td></tr><tr><td><strong>Slide 14 — References &amp; Q&amp;A</strong></td><td class='mono'>6:52 – 7:00</td><td class='mono'>8s</td><td>Verified citations + open floor for Q&amp;A.</td></tr></tbody>
+      </table>
+      <h3 style="margin:16px 0 8px;font-size:1rem;color:#FDE68A;">Emergency 5-Minute Condensed Timing (If Committee Shortens Time)</h3>
+      <table>
+        <thead><tr><th>Segment</th><th>Window</th><th>Duration</th><th>Execution Strategy</th></tr></thead>
+        <tbody><tr><td><strong>Slides 1–3 (Intro, Problem, Scope)</strong></td><td class='mono'>0:00 – 0:50</td><td class='mono'>50s</td><td>Combine problem + scope crisply.</td></tr><tr><td><strong>Slides 4–6 (Literature, Flow, Arch)</strong></td><td class='mono'>0:50 – 1:45</td><td class='mono'>55s</td><td>Focus on Research Gap + 3-Tier Stack.</td></tr><tr><td><strong>Slides 7–9 (Data, Model, Results)</strong></td><td class='mono'>1:45 – 3:15</td><td class='mono'>90s</td><td>Keep full depth on leakage prevention, T-scaling, and test metrics.</td></tr><tr><td><strong>Slides 10–11 (UI + Rapid Live Demo)</strong></td><td class='mono'>3:15 – 4:25</td><td class='mono'>70s</td><td>Quick 45s oncology Grad-CAM scan demo (pre-logged in!).</td></tr><tr><td><strong>Slides 12–14 (Tests, Limits, Conclusion)</strong></td><td class='mono'>4:25 – 5:00</td><td class='mono'>35s</td><td>11/11 pytest + honest limits + Q&amp;A close.</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2 id="demo" class="sec-h">2. Live Demonstration Script (~55 Seconds Inside Slide 11 + Backup Plan)</h2>
+    <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+      <div class='box'><strong>Prep (Before Timer Starts)</strong><p style='white-space:pre-line;margin-top:6px;'>Have FastAPI (`127.0.0.1:8000`) &amp; Vite (`localhost:5173`) running, already logged in or on Auth tab, with `oncology-hero.jpg` and `skincare-hero.webp` in an easy Desktop folder—plus backup screenshots open in a browser tab!</p></div><div class='box'><strong>Step 1 — Auth &amp; Dual-Suite Portal (0:00–0:10)</strong><p style='white-space:pre-line;margin-top:6px;'>Action: Show `PortalSelectorPage` -&gt; click **Open Oncology Console** -&gt; **New Lesion Scan**.
+Say: &quot;After JWT login, users access isolated workspaces; let&#x27;s open the Oncology suite.&quot;</p></div><div class='box'><strong>Step 2 — Body Map &amp; Upload (0:10–0:22)</strong><p style='white-space:pre-line;margin-top:6px;'>Action: Click **Upper Back / Torso** on the SVG anatomical body map, drop lesion image, click **Execute Diagnostic Scan**.
+Say: &quot;I tag the anatomical site on the clinical body map and submit the lesion. Behind the scenes, OpenCV checks blur, brightness, and static noise before MobileNetV2 runs.&quot;</p></div><div class='box'><strong>Step 3 — Grad-CAM Wipe HUD &amp; Gauge (0:22–0:40)</strong><p style='white-space:pre-line;margin-top:6px;'>Action: On `ResultsPage`, drag the **Grad-CAM Wipe Slider** left/right, point to the semi-circle gauge (`45.4%` threshold tick) and Quality Gate score.
+Say: &quot;We get a calibrated probability against the 45.4% threshold, and the interactive Wipe Slider lets clinicians verify which pigmented zones drove the MobileNetV2 prediction.&quot;</p></div><div class='box'><strong>Step 4 — SkinCare v4 + Pregnancy Guard (0:40–0:55)</strong><p style='white-space:pre-line;margin-top:6px;'>Action: Switch suite pill in Navbar to **SkinCare**, open **Acne &amp; Blemish Scanner**, toggle **Pregnant / Nursing ON**, upload facial photo and click Analyze (or show pre-loaded latest scan from `SkinCareDashboardPage`).
+Say: &quot;Switching to Track 2, SkinCare v4 extracts CIELAB erythema, PIH, and sebum biomarkers while our pregnancy toggle deterministically strips all retinoids from the AM/PM routine and A4 PDF export.&quot;</p></div><div class='box'><strong>Backup Plan (If Server/Demo Glitches)</strong><p style='white-space:pre-line;margin-top:6px;'>Do NOT panic or debug terminal live! Immediately switch to Slide 10 &amp; Slide 11 screenshots (or pre-saved `app_results_gradcam.png` &amp; `app_skincare_results.png`) and walk through the exact same script smoothly.</p></div>
+    </div>
+
+    <h2 id="notes" class="sec-h">3. Slide-by-Slide Speaker Notes (Slides 01–14)</h2>
+    
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 01</span> Title Slide — SkinAi</span>
+                <span class="time-pill">0:00 – 0:20 (20s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>Good morning/afternoon, respected committee members. My name is Youssef Mohamed Morsy, a graduating AI student at the Faculty of Computer Science, Arab Open University, supervised by Dr. Ramadan Babers and co-supervised by Dr. Asmaa Hassan. Today I am presenting SkinAi: an AI-based, dual-track dermatology platform for early skin cancer triage and evidence-guided skincare diagnostics.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Point briefly to the title visual showing a real dermoscopic/clinical melanoma scan with calibrated Grad-CAM targeting and our three headline verified test metrics (88.9% ROC-AUC, 88.6% sensitivity, 88.2% selective skincare accuracy).</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Keep it confident and under 20 seconds; immediately establish that SkinAi is a dual-track, calibrated, explainable platform—not a raw classifier.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>البداية الهادية والواثقة بتاخد انطباع ممتاز في أول 20 ثانية. اذكر اسمك، الجامعة والكلية، إشراف د. رمضان بابرز ود. أسماء حسن، ووضح من أول لحظة إن المشروع Dual-Track ومتعاير (Calibrated).</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> Is this an educational prototype or a clinical product?<br/><span style='color:#D8D0E8'><strong>A:</strong> Strictly an educational and research triage prototype designed with clinical safety guardrails, not a certified diagnostic device.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 02</span> Problem Statement &amp; Clinical Motivation</span>
+                <span class="time-pill">0:20 – 0:50 (30s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>Skin cancer survival depends heavily on early detection, yet specialist dermatologists and dermoscopes are scarce in many areas. Meanwhile, naive deep learning models face three failures: camera domain shift between dermoscopes and smartphone photos, raw CNNs outputting high confidence on blurry or blank captures, and skincare confusion where users apply teratogenic retinoids during pregnancy. SkinAi directly addresses each gap with multi-source training, an OpenCV quality gate, probability calibration, and deterministic safety rules.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Trace left-to-right arrows from each red/amber/violet challenge directly to its teal/emerald/violet SkinAi solution.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Avoid exaggerated medical claims; emphasize real-world AI safety gaps (domain shift + blind confidence).</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>هنا بتورّي اللجنة إنك فاهم ليه الموديلات العادية بتفشل في الواقع (Domain Shift بين المنظار والموبايل، والثقة الوهمية في الصور المهزوزة).</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> Why did you include skincare alongside skin cancer?<br/><span style='color:#D8D0E8'><strong>A:</strong> Both are high-impact dermatology workflows with opposite safety needs: high sensitivity for lesion triage versus strict abstention and medication safety rules for facial care.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 03</span> Project Objectives &amp; System Boundaries</span>
+                <span class="time-pill">0:50 – 1:15 (25s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>Our main objective is an explainable, user-isolated triage web application across two tracks: Track 1 screens lesions into Benign versus High-Priority malignant and pre-malignant lesions with Grad-CAM heatmaps, while Track 2 classifies 6 facial skincare conditions with CIELAB biomarkers, a 63% abstain threshold, and pregnancy retinoid filtering. Just as importantly, we define strict boundaries: SkinAi is not a medical device, evaluates pixels only without fusing clinical metadata yet, and does not provide live teleconsultation.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Highlight the bottom green vs. rose boundary boxes to show engineering honesty.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Stating explicit Out-of-Scope boundaries upfront preempts committee attacks about biopsy or doctor replacement.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>وضوح الحدود (Boundaries) قدام الدكاترة دليل احتراف؛ لما تقول بنفسك إن مفيش حجز دكاترة وإن الأورام بتاخد الصورة فقط حالياً، بتمنع أي سؤال محرج.</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> Does the SVG body map change the AI prediction?<br/><span style='color:#D8D0E8'><strong>A:</strong> No; body site is stored as clinical metadata in SQLite and printed on the A4 PDF report. Integrating it into the CNN is planned future work.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 04</span> Background &amp; Verified Related Work</span>
+                <span class="time-pill">1:15 – 1:40 (25s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>Our methodology builds directly on six peer-reviewed milestones: Esteva et al. proved deep CNN viability at 0.91–0.96 AUC, Tschandl et al. introduced HAM10000 with lesion-level grouping, Pacheco and Krohling released PAD-UFES-20 smartphone lesions, Wu et al. provided ACNE04 grading, MobileNetV2 gave us compact CPU speed, and Selvaraju and Guo provided Grad-CAM and Temperature Scaling. Our contribution bridges single-camera limitations by unifying modalities without source shortcuts and enforcing pre-inference optical gates.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Scan down the 6-row table and land on the bottom Research Gap callout.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Connect every paper directly to a file or technique actually implemented in SkinAi.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>اربط كل ورقة بحثية بجزء فعلي في مشروعك (HAM10000 + PAD-UFES-20 + MobileNetV2 + Grad-CAM + Temperature Scaling).</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> Why MobileNetV2 instead of Inception-v3 like Esteva et al.?<br/><span style='color:#D8D0E8'><strong>A:</strong> MobileNetV2 has only ~2.43M parameters, giving sub-2-second CPU inference and low overfitting risk on ~12k images.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 05</span> Proposed System &amp; End-to-End Workflow</span>
+                <span class="time-pill">1:40 – 2:10 (30s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>Every image travels through five deterministic stages: first, JWT authentication and 10 MB raster upload validation blocking SVGs; second, a 25-megapixel pixel-bomb guard with EXIF orientation correction; third, our shared OpenCV Optical Quality Gate checking resolution, Laplacian blur, exposure, contrast, and static noise; fourth, non-blocking threadpool inference in either Track 1 or Track 2; and fifth, private disk archival in WAL-mode SQLite with printable A4 PDF reports.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Follow the flowchart left-to-right, pausing briefly at Stage 03 Quality Gate where the pipeline branches into Oncology and SkinCare.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Highlight the difference on Quality Gate failure: Oncology warns &amp; advises retake, while SkinCare abstains completely before generating any medication.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>اشرح الرحلة كأنها مصفاة أمان: فحص الملف -&gt; حماية الرامات (25 MP) -&gt; بوابة جودة الصورة -&gt; المسار المطلوب -&gt; حفظ معزول وتقرير PDF.</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> How do you keep FastAPI responsive during TensorFlow inference?<br/><span style='color:#D8D0E8'><strong>A:</strong> We execute synchronous OpenCV and TensorFlow calls inside FastAPI&#x27;s run_in_threadpool.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 06</span> System Architecture &amp; Technologies</span>
+                <span class="time-pill">2:10 – 2:40 (30s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>Architecturally, SkinAi uses a clean three-tier local stack: a React 18 and TypeScript SPA built with Vite, Tailwind CSS, Framer Motion, and Recharts; a FastAPI v2.6 REST backend enforcing bcrypt password hashing, HS256 JWTs with token_version revocation, and signed 30-minute media URLs; and a TensorFlow/OpenCV engine paired with WAL-mode SQLite and private per-user disk storage.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Point across the three tiers (Client SPA -&gt; FastAPI Inference &amp; Security -&gt; SQLite WAL + Models/Disk).</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Mention zero hardcoded secrets, strict CORS allowlists, and private disk storage instead of exposing uploads publicly.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>هنا بتظهر المعمارية النظيفة: 3 طبقات مفصولين، وأمان عالي بالـ token_version وروابط الصور الموقّعة بـ 30 دقيقة.</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> Why SQLite WAL mode instead of PostgreSQL?<br/><span style='color:#D8D0E8'><strong>A:</strong> Zero external setup for portable local deployment while WAL mode allows concurrent reads alongside writes and indexed per-user lookups.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 07</span> Datasets &amp; Data Preprocessing</span>
+                <span class="time-pill">2:40 – 3:15 (35s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>A major scientific focus of this project was eliminating data leakage. In Track 1, we unified 12,313 images from HAM10000 and PAD-UFES-20 and split via StratifiedGroupKFold strictly by lesion_id and patient_id, with inverse-frequency weighting per source-label cell so PAD&#x27;s 79% malignancy rate cannot act as a camera shortcut. In Track 2, we filtered 31,209 images across four datasets using 64-bit perceptual dhash deduplication and clash removal down to 7,807 clean samples, applying clear_skin oversampling only to the training fold.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Compare the left Oncology split/source breakdown with the right SkinCare 6-class curation funnel.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Stress that Test sets were opened strictly once after validation tuning, and preprocessing (/255.0 at 224x224) is config-locked for serving parity.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>دي أقوى نقطة علمية: منع الـ Data Leakage بالـ lesion_id والـ dhash، ومنع غش نوع الكاميرا بوزن (source, label).</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> Why didn&#x27;t you use 90-degree rotations in SkinCare augmentation?<br/><span style='color:#D8D0E8'><strong>A:</strong> Skin lesions are rotation-invariant, whereas facial geometry (forehead, cheeks, chin) is upright, so SkinCare uses horizontal flips and photometric jitter only.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 08</span> AI Models &amp; Training Methodology</span>
+                <span class="time-pill">3:15 – 3:50 (35s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>Both tracks share an ImageNet-pretrained MobileNetV2 backbone with 154 nested layers, followed by GlobalAveragePooling2D, BatchNormalization, Dense(128, ReLU), and 0.4 Dropout—totaling roughly 2.43 million parameters. Training runs in two stages: 6 frozen-backbone warmup epochs at Adam 1e-3, then low-LR fine-tuning at 1e-5 on the top 40 or 35 layers with BatchNorm frozen for stability. Finally, we fit single-parameter Temperature Scaling on validation logits—T=1.154 for Oncology and T=0.757 for SkinCare—before fixing decision thresholds.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Trace the layer diagram left-to-right from 224x224 input through MobileNetV2 to the dual Sigmoid/Softmax heads.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Explain briefly why T&lt;1 sharpened SkinCare probabilities (compensating for 0.1 label smoothing).</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>اشرح التدريب على مرحلتين وتجميد الـ BatchNorm، ومعنى T=1.154 vs T=0.757 ببساطة.</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> Why freeze BatchNormalization during Stage 2 fine-tuning?<br/><span style='color:#D8D0E8'><strong>A:</strong> To prevent small-batch (32) updates from corrupting pretrained ImageNet running mean and variance statistics.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 09</span> Model Evaluation &amp; Experimental Results</span>
+                <span class="time-pill">3:50 – 4:35 (45s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>On 1,744 held-out Oncology test images, we achieve 88.9% ROC-AUC (95% CI 86.5–90.8%) and 88.6% sensitivity at the 45.4% threshold, intentionally favoring sensitivity over 70.9% specificity. Crucially, per-source evaluation proves zero camera shortcut: 87.0% AUC on HAM10000 and 88.4% AUC on PAD-UFES-20, with nearly identical benign mean scores. On 1,123 SkinCare v4 test images, accuracy is 83.0% (Macro F1: 82.6%, ECE: 0.030), rising to 88.2% selective accuracy at 84.2% coverage under the 0.63 abstain gate.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Walk directly through the embedded oncology_report.png (ROC, Confusion Matrix, Reliability) and skincare_v4_report.png (6x6 CM + Abstain curve).</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Always pair accuracy/AUC with sensitivity, confusion matrix counts, and honest error modes (351 FP in Oncology; irritation vs. OOD overlap in SkinCare).</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>اربط الرسومات الحقيقية بالأرقام: في الأورام 475 TP و61 FN، وإثبات عدم وجود تحيز مصدر (87.0% و88.4%). وفي البشرة الدقة بتطلع لـ 88.2% مع الامتناع.</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> Why is Oncology ECE 0.133 while SkinCare ECE is 0.030?<br/><span style='color:#D8D0E8'><strong>A:</strong> Inverse (source, label) weighting shifted Oncology training prevalence to 50/50 versus HAM&#x27;s 20% natural positive rate, elevating test probabilities slightly.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 10</span> Application Interface &amp; Main Features</span>
+                <span class="time-pill">4:35 – 5:00 (25s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>Here are real captures from our running React 18 + TypeScript application: the Portal Selector gateway, the New Lesion Scan workspace with an interactive anterior/posterior SVG anatomical body map, the SkinCare Advisor displaying CIELAB biomarker bars and our active Pregnancy-Safe filter, and the live Model Card pulling JSON metrics directly from /api/v1/models/info.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Point briefly to the four real application screenshots showing Dark Mode Velvet Purple Liquid Glass UI.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Note that every metric on ModelCardPage is loaded live from backend JSON files—never hardcoded.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>ورّي اللجنة إن ده تطبيق حقيقي شغال فعلاً، مع خريطة الجسم الـ SVG وفلتر الحمل والـ Model Card الحي.</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> How do you protect printable PDF exports from XSS injection?<br/><span style='color:#D8D0E8'><strong>A:</strong> Both ResultsPage and SkinCarePage sanitize patient tags and filenames with escapeHtml and validate image URLs via safeImageSrc.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 11</span> Explainability &amp; Live System Demonstration</span>
+                <span class="time-pill">5:00 – 6:10 (70s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>For visual explainability in Track 1, gradcam.py extracts the 7x7x1280 feature map from the nested MobileNetV2 sub-model inside tf.GradientTape, computes channel-weighted gradients without Graph Disconnected errors, and renders a JET overlay with a zero-NaN morphological fallback. In Track 2, we extract CIELAB a* and L* contour overlays. Now let me demonstrate the live system end-to-end.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Show the real ResultsPage Grad-CAM Wipe HUD + Side-by-Side screenshot alongside the CIELAB SkinCare map, then run the 60–75s live walkthrough.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Keep live demo tightly scripted (or switch cleanly to backup screenshots if needed).</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>اشرح حل مشكلة Graph Disconnected في Grad-CAM وادخل سريعاً في الديمو المباشر في حدود دقيقة واحدة.</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> Does SkinCare v4 use Grad-CAM too?<br/><span style='color:#D8D0E8'><strong>A:</strong> No—be exact: SkinCare v4 visualizes lesions using CIELAB a* erythema and L* pigmentation contour detection + TURBO blending.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 12</span> Testing, Limitations &amp; Discussion</span>
+                <span class="time-pill">6:10 – 6:35 (25s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>We verified backend reliability with an 11-test pytest suite running against a live Uvicorn server—all 11 passed in 33.28 seconds, covering IDOR isolation, token_version revocation, 25 MP pixel-bomb rejection, 6 optical quality traps, 16 pregnancy retinoid safety combinations, and under-2-second latency on 3000x3000 images. We also tested UI responsiveness on 1280x800 and 375x812 viewports. Key limitations remain image-only oncology inference, 70.9% specificity, and dataset skin-tone balance.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Reference the verified pytest + Playwright checks on the left and the transparent Limitations + Disclaimer box on the right.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Finish cleanly on the educational disclaimer.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>استشهد بـ 11/11 pytest والسرعة أقل من ثانيتين، واذكر القيود بأمانة.</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> How did you verify non-blocking inference under load?<br/><span style='color:#D8D0E8'><strong>A:</strong> test_high_res_3000x3000_resize_latency_and_non_blocking_event_loop sends concurrent GET / pings during a 3000x3000 scan and asserts all pings respond in &lt;500 ms.</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 13</span> Conclusion &amp; Future Work</span>
+                <span class="time-pill">6:35 – 6:52 (17s)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>In conclusion, SkinAi delivers a complete, calibrated, and explainable dual-track dermatology prototype with verified metrics across 2,867 combined held-out test images and 11 passing backend tests. Our future roadmap focuses on multimodal metadata fusion—combining age and body site with lesion pixels—automated U-Net lesion segmentation prior to Grad-CAM, Fitzpatrick-stratified calibration, and prospective clinical trials with dermatologists.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Contrast left Achievement Summary pillars with the right 4-step Future Roadmap.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>End directly on the conclusion; keep the Thank You / Q&amp;A slide separate for the floor.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>ختام مختصر وقوي يجمع الإنجاز الفعلي بالأرقام وخطة التطوير المنطقية.</p></div>
+                <div class='box'><strong>Slide Q&amp;A:</strong><ul><li><strong>Q:</strong> What is the highest-impact next step for accuracy?<br/><span style='color:#D8D0E8'><strong>A:</strong> Fusing structured clinical metadata (patient age, body site, lesion duration) with CNN visual features, as demonstrated in Pacheco &amp; Krohling (2021).</span></li></ul></div>
+              </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span><span class="badge">Slide 14</span> References, Thank You &amp; Questions</span>
+                <span class="time-pill">6:52 – 7:00 (8s + Q&amp;A)</span>
+              </summary>
+              <div class="body">
+                <div class="box"><strong>What to Say (Oral Script):</strong><p>Here are our verified academic references. Thank you for your time and attention—I am now happy to answer any questions from the committee.</p></div>
+                <div class="grid2">
+                  <div class="box"><strong>How to Explain Visuals / Charts:</strong><p>Leave this calm, high-contrast reference &amp; contact slide visible throughout the entire Q&amp;A discussion.</p></div>
+                  <div class="box"><strong>Points to Emphasize:</strong><p>Smile, pause, maintain eye contact, and welcome questions calmly.</p></div>
+                </div>
+                <div class="box ar" dir="rtl"><strong>الشرح والمفتاح بالمصري:</strong><p>السلايد دي بتفضل مفتوحة قدام اللجنة طول وقت الأسئلة، فخليك هادي وابتسم واستقبل الأسئلة بثقة.</p></div>
+                
+              </div>
+            </details>
+            
+
+    <h2 id="qa" class="sec-h">4. Technical Defense Questions &amp; Answers (Categories A–N)</h2>
+    
+            <details class="card" open>
+              <summary class="sum">
+                <span>A. General Project Questions</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">أ. أسئلة عامة عن المشروع</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Summarize SkinAi and what makes it different from a typical student AI project.</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: لخصلي مشروع SkinAi وإيه اللي يميزه عن أي مشروع تخرج تقليدي؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>SkinAi is a dual-track dermatology triage web platform combining Oncology lesion screening (88.9% ROC-AUC) and 6-class facial SkinCare analysis (88.2% selective accuracy). Unlike standard notebooks, it enforces zero-leakage group splits, per-source shortcut balancing, Temperature Scaling, an OpenCV Optical Quality Gate, nested Grad-CAM, pregnancy retinoid filtering, and JWT-isolated storage.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>المشروع منصة متكاملة بمسارين (فحص أورام الجلد + مستشار البشرة وحب الشباب). اللي يميزه إنه مش مجرد موديل في Notebook: منعنا تسريب البيانات بالتقسيم بالمجموعة، عايرنا الاحتمالات، بنينا بوابة جودة صور بـ OpenCV ترفض الصور البايظة، عملنا Grad-CAM، وركّبناه في React + FastAPI محمي بـ JWT و11 اختبار أوتوماتيك.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;Which part did you build yourself vs reuse?&#x27; -&gt; Explain: Dataset curation/training notebooks, FastAPI dual pipelines, nested Grad-CAM fix, Quality Gate, SQLite/JWT backend, and custom SVG Body Map/Wipe HUD are custom-built; MobileNetV2 ImageNet weights, Radix/Tailwind/Recharts are standard open libraries.</strong></div>
+                </div>
+                
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Is SkinAi ready to be used directly by patients as a medical diagnostic tool?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: هل النظام جاهز المرضى يستخدموه كأداة تشخيص طبي مباشرة؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>No. SkinAi is strictly an educational and research decision-support triage prototype—not a certified medical device and not a substitute for dermoscopy or biopsy by a licensed dermatologist.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>لأ طبعاً، النظام أداة فرز وتوعية مساعدة للدراسة والبحث فقط، ومستحيل يغني عن كشف طبيب الجلدية أو تحليل الأنسجة.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;Where do you enforce that disclaimer?&#x27; -&gt; Footer of every screen, ModelCardPage, A4 PDF reports, and clinical_note strings.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>B. Problem Statement and Objectives</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">ب. المشكلة والأهداف وحدود النظام</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">What real-world failure motivated adding the OpenCV Optical Quality Gate?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: إيه المشكلة العملية اللي خلتكم تضيفوا بوابة جودة الصورة بـ OpenCV؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>In our notebook OOD probe, feeding a pure white frame into the raw SkinCare CNN produced 0.94 confidence for &#x27;clear_skin&#x27;, and solid/noise frames fool raw classifiers. Quality Gate intercepts &lt;120px, uniform/low-contrast (&lt;12 std), over/under-exposed (&lt;30 or &gt;235), blurry (Laplacian &lt;12), and static-noise (&gt;0.85 ratio) images before trusting CNN output.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>لما اختبرنا موديل البشرة الخام بصورة بيضاء سادة، طلع إنه &#x27;متأكد 94%&#x27; إنها بشرة صافية! ده أثبت إن أي CNN لوحدها بتتخدع في الصور الفاضية أو المهزوزة، فحطينا بوابة OpenCV تمسك الحاجات دي قبل الموديل.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;What happens if Quality Gate fails?&#x27; -&gt; SkinCare immediately abstains (predicted_class=&#x27;quality_rejected&#x27;, zero meds); Oncology flags is_authentic=False and overrides clinical_note to advise retaking.</strong></div>
+                </div>
+                
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Does your system currently replace or integrate clinical consultation?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: هل النظام فيه استشارة طبية حية مع دكاترة؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>No live doctor chat or appointment booking is implemented. Instead, Oncology provides Arabic clinical triage notes, ABCDE checklists, and A4 PDFs to bring to a dermatologist, while SkinCare provides localized guidance with safety abstention.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>مفيش حجز أو شات مع دكاترة جوه الموقع؛ النظام بيطلع ملاحظة طبية بتوجه لدكتور جلدية، وقائمة ABCDE، وتقرير PDF تقدر توريه للدكتور.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;How could a doctor use this?&#x27; -&gt; As a structured pre-screening PDF summary with anatomical body site and Grad-CAM focus map.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>C. Research and Related Work</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">ج. الدراسات السابقة والمرجعية العلمية</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">How does your work compare to Esteva et al. (2017) and Pacheco &amp; Krohling (2020/21)?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: إيه علاقة مشروعكم ببحث Esteva 2017 وبحث Pacheco &amp; Krohling 2020؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>Esteva et al. achieved 0.91–0.96 AUC with Inception-v3 on 129,450 proprietary images without XAI or web deployment. Pacheco &amp; Krohling introduced PAD-UFES-20 smartphone images and proved patient metadata adds ~7% balanced accuracy. SkinAi bridges dermoscopy (HAM10000) and smartphone captures (PAD-UFES-20) on lightweight MobileNetV2 with Grad-CAM, calibration, and Quality Gate.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>بحث Esteva أثبت الفكرة بـ 129 ألف صورة مقفولة وبموديل تقيل من غير Grad-CAM ولا ويب. وبحث Pacheco وفر صور الموبايل PAD-UFES-20 وأثبت إن دمج بيانات المريض بيزود الدقة. إحنا دمجنا النوعين في MobileNetV2 خفيف مع معايرة وتفسير بصري.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;Did you fuse PAD-UFES-20 patient metadata yet?&#x27; -&gt; Not yet—HAM10000 and PAD have different metadata schemas; image-only is implemented now and multimodal fusion is our #1 future step.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>D. Dataset and Data Preprocessing</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">د. البيانات وتجهيزها</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">How did you prevent data leakage in both Oncology and SkinCare datasets?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: إزاي ضمنتوا مفيش أي Data Leakage في الداتاسيتس بتاعة المسارين؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>In Oncology (12,313 images), we used StratifiedGroupKFold grouped by lesion_id (HAM10000) and patient_id (PAD-UFES-20) with set-intersection asserts across train/val/test. In SkinCare (31,209 -&gt; 7,807), we computed 64-bit perceptual difference hashes (dhash), removed cross-class hash clashes, and split by hash group.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>في الأورام قسمنا بـ StratifiedGroupKFold على أساس lesion_id وpatient_id وتأكدنا بـ assert مفيش أي تداخل. وفي البشرة عملنا بصمة dhash لكل صورة وشلنا أي تضارب بين الفئات وقسمنا على أساس مجموعات البصمة.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;Why did SkinCare drop from 31,200 images to 7,807?&#x27; -&gt; Deduplicating identical/near-duplicate hash groups, dropping cross-class clashes, and capping classes at 2,000 (1,200 for OOD) prevented imbalance dominance.</strong></div>
+                </div>
+                
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Why did you apply inverse (source, label) weighting in Cancer_v2.ipynb?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: ليه وزنتوا البيانات على مستوى (المصدر × الفئة) في تدريب الأورام؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>Because PAD-UFES-20 is 79.2% malignant while HAM10000 is 20.0% malignant. Without balancing each of the 4 cells (HAM-benign, HAM-mal, PAD-benign, PAD-mal), the CNN could cheat by recognizing smartphone backgrounds as malignant.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>لأن PAD-UFES-20 أغلبها خبيث (79.2%) وHAM10000 أغلبها حميد (80%)، فالموديل كان ممكن يغش من نوع الكاميرا! الوزن المتساوي لكل خلية بيحرم الموديل من الحيلة دي.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;How did you verify it worked?&#x27; -&gt; Per-source test AUC stayed balanced: 87.0% on HAM and 88.4% on PAD, with similar benign mean scores (0.301 vs 0.332).</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>E. Machine Learning and Deep Learning</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">هـ. مفاهيم التعلم العميق والمعايرة</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">What is Temperature Scaling and how is it mathematically applied in SkinAi?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: يعني إيه Temperature Scaling وبتتحسب إزاي في الكود؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>It is post-hoc calibration (Guo et al., 2017). For binary Oncology, ai_pipeline._apply_temperature_sigmoid converts probability p into logit log(p/(1-p)), divides by T=1.154, and passes through sigmoid. For 6-class SkinCare, _softmax_temperature divides log(probs) by T=0.757 and re-normalizes softmax. T is fitted solely on the validation set by minimizing NLL.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>هي تعديل للاحتمالات بعد التدريب: في الأورام بنحوّل الاحتمال لـ logit ونقسمه على T=1.154 عشان نهدّي المبالغة، وفي البشرة بنقسم على T=0.757 عشان نعادل تأثير الـ Label Smoothing، وقيمة T بتتحسب على الـ Validation بس.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;Does Temperature Scaling change the AUC or top-1 argmax?&#x27; -&gt; No! Dividing by positive T is monotonic, so ROC-AUC and argmax ranking stay identical while probability reliability (ECE) improves.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>F. CNN Architecture and Model Training</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">و. بنية الـ CNN وطريقة التدريب</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Describe the exact layer architecture inside skin_classifier.h5 and skincare_classifier_v4.keras.</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: اوصفلي بالظبط الطبقات اللي جوه ملفات الموديلين؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>Input(224,224,3) -&gt; MobileNetV2 (154 nested layers, 2,257,984 params, outputting 7x7x1280) -&gt; GlobalAveragePooling2D -&gt; BatchNormalization -&gt; Dense(128, ReLU) -&gt; Dropout(0.4) -&gt; Dense(1, sigmoid) for Oncology (2,427,201 params) or Dense(6, softmax) for SkinCare v4 (2,427,846 params).</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>المدخل 224x224x3 بيدخل على MobileNetV2 (154 طبقة)، وبعدها GlobalAveragePooling2D وBatchNormalization وDense(128, ReLU) وDropout(0.4)، وفي الآخر طبقة واحدة sigmoid للأورام (2.427M parameter) أو 6 softmax للبشرة (2.428M parameter).</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;Why use GlobalAveragePooling2D instead of Flatten?&#x27; -&gt; Flatten on 7x7x1280 would create 62,720 features (~8M dense weights), causing severe overfitting; GAP yields 1,280 features cleanly.</strong></div>
+                </div>
+                
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Why did you freeze BatchNormalization layers during Stage 2 fine-tuning?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: ليه سبتوا طبقات الـ BatchNormalization متجمدة في المرحلة التانية من التدريب؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>Updating BatchNormalization statistics with small batch sizes (32) and low learning rate (1e-5) corrupts ImageNet running means/variances, hurting validation stability. We explicitly looped over base_model.layers and kept BatchNormalization non-trainable.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>لأن تغيير متوسطات وتباين BatchNormalization مع Batch صغير 32 بيبوظ الأوزان المدربة على ImageNet وبيعمل تذبذب في الـ Validation.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;What callbacks stopped overfitting?&#x27; -&gt; EarlyStopping (monitoring val_auc or val_loss with restore_best_weights=True) + ReduceLROnPlateau(factor=0.3, patience=2).</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>G. Evaluation Metrics and Results</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">ز. مقاييس التقييم والنتائج</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Walk me through the Oncology confusion matrix: 475 TP, 351 FP, 857 TN, 61 FN.</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: فسرلي أرقام مصفوفة الالتباس بتاعة الأورام (TP=475, FP=351, TN=857, FN=61).</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>Out of 536 high-priority lesions, the model caught 475 (88.6% sensitivity) and missed 61. Out of 1,208 benign lesions, it cleared 857 (70.9% specificity) and flagged 351 for precautionary clinical review. Because missed cancers are far worse than false-positive screening referrals, the threshold 0.454 was chosen for &gt;=90% validation sensitivity.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>من 536 حالة خطيرة الموديل مسك 475 (حساسية 88.6%) وفلتت 61. ومن 1208 حالة حميدة طمّن 857 وحوّل 351 كاحتياط طبي (FP). في الأورام الفرز المبدئي بيفضّل يبعت حالات زيادة للدكتور على إنه يفوّت ورم.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;Why is Accuracy (76.4%) not your main headline metric?&#x27; -&gt; Because HAM10000 is ~80% benign; ROC-AUC (88.9%) and Sensitivity (88.6%) reflect true diagnostic screening power.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>H. Grad-CAM and Explainability</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">ح. الـ Grad-CAM والتفسير البصري</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">How did you solve TensorFlow 2.x Graph Disconnected errors in gradcam.py?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: إزاي حليتوا مشكلة Graph Disconnected في كود Grad-CAM؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>Because MobileNetV2 is a nested Functional Model layer (layers[1]), standard keras.Model(inputs, [conv_out, output]) fails across nested boundaries. Inside tf.GradientTape(), gradcam.py calls nested_base_layer(img_tensor) to get the 7x7x1280 tensor, tape.watch(conv_outputs), and explicitly runs model.layers[idx+1:] to compute gradients cleanly.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>لأن MobileNetV2 متداخلة كطبقة واحدة جوه الموديل الكبير، الطريقة التقليدية بتفصل الجراف. إحنا نادينا الطبقة المتداخلة جوه tf.GradientTape وراقبنا خرجها (7x7x1280) وكملنا تمرير باقي طبقات الرأس يدوياً.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;What happens if convolutional gradients are zero?&#x27; -&gt; It invokes generate_morphological_fallback_heatmap (inverted grayscale Gaussian blur) so the UI never receives NaN.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>I. Frontend and Backend</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">ط. الفرونت إند والباك إند</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">How does frontend/src/services/api.ts communicate securely with FastAPI?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: ملف api.ts في React بيتواصل مع FastAPI إزاي وبيربط التوكن إزاي؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>api.ts defines typed TypeScript interfaces matching FastAPI JSON payloads, stores the JWT under &#x27;skinai_token&#x27;, checks token expiration before restoring sessions (hasValidSessionToken), and injects &#x27;Authorization: Bearer &lt;token&gt;&#x27; via authHeaders() on protected endpoints.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>ملف api.ts فيه كل الـ TypeScript interfaces المتطابقة مع FastAPI، وبيحفظ التوكن ويفحص تاريخ انتهائه في hasValidSessionToken()، ويبعته أوتوماتيك في هيدر Authorization لكل طلب محمي.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;How does the frontend optimize initial bundle load?&#x27; -&gt; App.tsx uses React.lazy() + Suspense across all 12 pages.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>J. Database and System Architecture</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">ي. قاعدة البيانات والمعمارية</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Why did you configure SQLite with PRAGMA journal_mode=WAL and composite indexes?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: ليه فعلتوا WAL Mode وعملتوا Indexes في قاعدة البيانات SQLite؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>WAL (Write-Ahead Logging) prevents read queries (/history, /stats) from blocking during concurrent analysis inserts, while composite indexes (user_id, id DESC) accelerate reverse-chronological per-user queries.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>وضع WAL بيسمح بالقراءة والكتابة في نفس اللحظة من غير قفل للجدول، والـ Indexes على (user_id, id DESC) بتسرّع عرض تاريخ كل مستخدم بترتيب الأحدث.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;What happens when a user deletes a scan record?&#x27; -&gt; delete_history_record verifies user_id ownership, deletes the SQLite row, and removes both original and overlay JPEG files from disk via _remove_disk_file.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>K. Code Structure and Main Functions</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">ك. هيكل الكود وأهم الدوال (مهم جداً للـ 25 درجة)</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Name the exact responsibilities of main.py, quality_gate.py, ai_pipeline.py, and skincare_pipeline.py.</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: كل ملف من main.py وquality_gate.py وai_pipeline.py وskincare_pipeline.py بيعمل إيه؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>main.py defines FastAPI routes, upload byte limits, CORS, and require_active_user(). quality_gate.py runs 25 MP caps, EXIF transpose, 1024px resize, and OpenCV sharpness/brightness/noise checks. ai_pipeline.py runs Oncology prediction, T=1.154 calibration, threshold=0.454 classification, and Grad-CAM. skincare_pipeline.py runs CIELAB/HSV biomarkers, 6-class T=0.757 prediction, 0.63 abstain gate, TURBO contour mapping, and RETINOID_PATTERN pregnancy filtering.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>main.py للروابط والتحقق من التوكن والرفع. quality_gate.py لفحص جودة الصورة وحماية الرامات. ai_pipeline.py لتشغيل موديل الأورام والمعايرة والـ Grad-CAM. skincare_pipeline.py لمؤشرات البشرة وموديل الـ 6 فئات وفلتر الحمل.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;Where is the pregnancy retinoid regex enforced?&#x27; -&gt; Both backend (RETINOID_PATTERN in skincare_pipeline.py) and frontend (RETINOID_REGEX in SkinCarePage.tsx).</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>L. Testing and Performance</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">ل. الاختبارات والأداء</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">What did your automated pytest suite actually test and verify?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: الاختبارات الأوتوماتيكية في test_backend.py اختبرت إيه بالظبط؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>All 11 tests passed in 33.28s against an isolated live Uvicorn server: model loading, WAL/indexes, CORS blocking, JWT scopes &amp; token_version revocation, IDOR isolation, 10 MB/SVG/25 MP pixel-bomb rejection, 6 optical quality traps, 16 pregnancy-safe retinoid checks, Grad-CAM NaN safety, and 3000x3000 inference latency (&lt;2s total, &lt;500ms concurrent ping).</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>11 اختبار نجحوا كلهم في 33.28 ثانية على سيرفر حقيقي: اختبروا الموديلات، WAL، CORS، صلاحية التوكن، منع IDOR، رفض ملفات SVG وقنبلة 25 MP، 6 فخاخ جودة، 16 تجربة حمل ورضاعة، عدم وجود NaN في Grad-CAM، وسرعة صورة 3000x3000 أقل من ثانيتين.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;How did you check the frontend UI?&#x27; -&gt; TypeScript + Vite build (tsc &amp;&amp; vite build) and Playwright checks on 1280x800 and 375x812 viewports in Dark/Light modes.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>M. Security and User Authentication</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">م. الأمان وتسجيل الدخول</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">Explain how SkinAi prevents IDOR attacks and protects stored patient images.</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: إزاي النظام بيمنع ثغرة IDOR وبيحمي صور المستخدمين المحفوظة؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>All protected endpoints derive user_id strictly from the verified JWT via Depends(require_active_user), ignoring client-supplied user IDs. Images live outside public static routes in uploads/{cat}/{uid}/ and are served only via /api/v1/media/... using either a matching user JWT or a 30-min path-scoped media token with Cache-Control: private, no-store and os.path.realpath traversal checks.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>رقم المستخدم بيتأخد من الـ JWT الموقّع فقط، وأي محاولة لحذف أو عرض صورة مستخدم تاني بترجع 403/404. والصور متقفلة وبتتعرض بتوكن خاص للصورة الواحدة لمدة 30 دقيقة مع منع الكاش (private, no-store).</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;How are passwords stored?&#x27; -&gt; 12-round salted bcrypt hashing with automatic migration from legacy SHA-256 on login, plus token_version increment on password change.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+            <details class="card" open>
+              <summary class="sum">
+                <span>N. Limitations and Future Work</span>
+                <span class="ar" dir="rtl" style="color:#7DD3FC;font-size:0.88rem;">ن. القيود الحالية والتطورات المستقبلية</span>
+              </summary>
+              <div class="body">
+                <div class="box">
+                  <div style="font-weight:800;color:#FFFFFF;font-size:0.95rem;">What are the main limitations of SkinAi today and how would you address them next?</div>
+                  <div class="ar" dir="rtl" style="color:#A78BFA;font-size:0.86rem;margin:4px 0 8px;">المعنى بالمصري: إيه أهم القيود الحالية في SkinAi وخطتك لحلها مستقبلاً؟</div>
+                  <div class="grid2">
+                    <div class="subbox"><strong>English Answer:</strong><p>Current limitations include: (1) image-only Oncology inference without patient age/site metadata fusion, (2) 70.9% specificity &amp; 0.133 Oncology ECE due to sensitivity prioritization &amp; prevalence shift, (3) SkinCare irritation vs. OOD confusion and rule-based pharmacy lookup, (4) central 0.42 Gaussian mask in Grad-CAM, and (5) dataset Fitzpatrick skin-tone diversity. Future work addresses multimodal fusion, U-Net lesion segmentation, Fitzpatrick-stratified calibration, PostgreSQL/S3 scaling, and clinical trials.</p></div>
+                    <div class="subbox ar" dir="rtl"><strong>الشرح المفصل بالمصري:</strong><p>القيود بصراحة: موديل الأورام لسه بيبص على الصورة بس من غير دمج العمر ومكان الجسم، حساسية الأورام العالية سببت FP=351 وECE=0.133، مسار البشرة فيه تداخل بسيط بين التهيّج وخارج النطاق، والـ SQLite لنسخة فردية. التطوير الجاي: دمج بيانات المريض، Segmentation قبل Grad-CAM، معايرة لكل درجات البشرة، واختبارات سريرية.</p></div>
+                  </div>
+                  <div style="margin-top:8px;font-size:0.83rem;color:#FDE68A;"><strong>Follow-up: &#x27;If you had 3 more months, what would you build first?&#x27; -&gt; Multimodal fusion combining clinical metadata (age, body site, evolution) with MobileNetV2 image embeddings.</strong></div>
+                </div>
+                </div>
+            </details>
+            
+
+    <h2 id="rubric" class="sec-h">5. Final Rubric Coverage Matrix &amp; Remaining Honest Gaps</h2>
+    <div class="card" style="padding:16px;overflow-x:auto;">
+      <table>
+        <thead><tr><th>Assessment Criterion</th><th>Slide / Demo Reference</th><th>Evidence Available</th><th>Status</th></tr></thead>
+        <tbody><tr><td><strong>Project achievements (3 marks)</strong></td><td>Slides 1, 3, 9, 13</td><td>Dual-track platform, 88.9% AUC, 88.6% sens, 88.2% SkinCare accepted acc, 11/11 pytest</td><td><span class='ok-pill'>Covered</span></td></tr><tr><td><strong>Presentation layout (2 marks)</strong></td><td>Slides 1–14</td><td>Velvet Purple Liquid Glass 16:9 layout, clear typography, zero clutter</td><td><span class='ok-pill'>Covered</span></td></tr><tr><td><strong>Technology &amp; development (5 marks)</strong></td><td>Slides 5, 6, 7, 8</td><td>React 18/TS, FastAPI v2.6, MobileNetV2, OpenCV, SQLite WAL, JWT/bcrypt</td><td><span class='ok-pill'>Covered</span></td></tr><tr><td><strong>Research and results (5 marks)</strong></td><td>Slides 4, 7, 8, 9</td><td>6 verified papers, HAM+PAD, SkinIssues/MSC6/ACNE04/DermNet, ROC/CM/Reliability plots</td><td><span class='ok-pill'>Covered</span></td></tr><tr><td><strong>Communication and Q&amp;A (5 marks)</strong></td><td>Slide 14 + Defense Playbook</td><td>14-slide Speaker Notes + 14-category Defense Q&amp;A (EN + Egyptian AR)</td><td><span class='ok-pill'>Covered</span></td></tr><tr><td><strong>Organization and preparation (2 marks)</strong></td><td>Slides 1–14 + 7-Min Plan</td><td>Exact 7-min timing schedule + 5-min condensed fallback</td><td><span class='ok-pill'>Covered</span></td></tr><tr><td><strong>System functionality (4 marks)</strong></td><td>Slides 5, 10, 11 + Live Demo</td><td>Verified dual-track inference, Quality Gate, Grad-CAM, pregnancy filter, PDFs</td><td><span class='ok-pill'>Covered</span></td></tr><tr><td><strong>Interface and performance (3 marks)</strong></td><td>Slides 10, 11, 12</td><td>Real app screenshots, &lt;2s 3000x3000 latency, 1280x800 &amp; 375x812 verified</td><td><span class='ok-pill'>Covered</span></td></tr><tr><td><strong>Code understanding (25 marks)</strong></td><td>Stage 1 Sec 11 + Q&amp;A Cat K</td><td>File-by-file backend &amp; frontend mastery + oral code walkthrough Q&amp;A</td><td><span class='ok-pill'>Covered</span></td></tr><tr><td><strong>Code quality (3 marks)</strong></td><td>Slides 6, 12 + Stage 1 Sec 11</td><td>Modular app/services/, typed api.ts, zero duplicate Quality Gate, 11/11 pytest</td><td><span class='ok-pill'>Covered</span></td></tr></tbody>
+      </table>
+      <div class="box" style="margin-top:12px;border-color:rgba(251,191,36,0.4);">
+        <strong>Honest Remaining Gaps to Remember During Q&amp;A:</strong>
+        <ul style="margin:6px 0 0;padding-left:18px;">
+          <li>No separate written thesis document exists yet; all claims come from verified source code, training notebooks, JSON metrics, and peer-reviewed citations.</li>
+          <li>Oncology model evaluates lesion pixels only (body site is archive/PDF metadata, not fused into the CNN yet).</li>
+          <li>Oncology <code>ECE = 0.133</code> and <code>70.9%</code> specificity reflect high-sensitivity thresholding and 50/50 source balancing.</li>
+          <li>Clinical trials and multi-center prospective evaluation on diverse skin tones are future validation milestones.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
