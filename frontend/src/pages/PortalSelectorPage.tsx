@@ -42,11 +42,24 @@ export default function PortalSelectorPage({
         >
           <ShineBorder shineColor={['#38BDF8', '#A78BFA', '#8B5CF6']} />
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="glass-subtle flex h-12 w-12 items-center justify-center rounded-xl text-[#0369A1] dark:text-[#38BDF8]">
-                <Microscope className="h-6 w-6" />
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-violet-300/25 bg-[#140B24] dark:border-white/15">
+              <img
+                src="/oncology-hero.jpg"
+                alt="Dermoscopic pigmented lesion sample for Oncology workspace"
+                className="h-full w-full object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#140B24]/75 via-transparent to-[#140B24]/20"
+              />
+              <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-[#140B24]/75 text-[#38BDF8] backdrop-blur-md">
+                  <Microscope className="h-4 w-4" />
+                </div>
+                <Badge variant="cyan" className="border-sky-300/45 bg-[#140B24]/85 text-[#7DD3FC] dark:border-sky-300/45 dark:bg-[#140B24]/85 dark:text-[#7DD3FC]">
+                  AUC 88.9% • Grad-CAM
+                </Badge>
               </div>
-              <Badge variant="cyan">AUC 88.9% • Grad-CAM</Badge>
             </div>
             <div className="space-y-1.5">
               <h2 className="text-xl font-extrabold tracking-tight text-foreground">
@@ -83,11 +96,24 @@ export default function PortalSelectorPage({
         >
           <ShineBorder shineColor={['#A78BFA', '#8B5CF6', '#34D399']} />
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="glass-subtle flex h-12 w-12 items-center justify-center rounded-xl text-[#6D28D9] dark:text-[#A78BFA]">
-                <Sparkles className="h-6 w-6" />
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-violet-300/25 bg-[#140B24] dark:border-white/15">
+              <img
+                src="/skincare-hero.webp"
+                alt="Clinical skincare serum formulation sample for SkinCare workspace"
+                className="h-full w-full object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#140B24]/75 via-transparent to-[#140B24]/20"
+              />
+              <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-[#140B24]/75 text-[#A78BFA] backdrop-blur-md">
+                  <Sparkles className="h-4 w-4" />
+                </div>
+                <Badge variant="violet" className="border-violet-300/45 bg-[#140B24]/85 text-[#DDD6FE] dark:border-violet-300/45 dark:bg-[#140B24]/85 dark:text-[#DDD6FE]">
+                  Accepted Acc 88.2% • v4
+                </Badge>
               </div>
-              <Badge variant="violet">Accepted Acc 88.2% • v4</Badge>
             </div>
             <div className="space-y-1.5">
               <h2 className="text-xl font-extrabold tracking-tight text-foreground">

@@ -26,6 +26,9 @@ import { SegmentedControl } from '@/components/ui/segmented-control';
 
 export type LandingSubMode = 'gateway' | 'oncology' | 'skincare';
 
+const ONCOLOGY_DEMO_IMG = '/oncology-hero.jpg';
+const SKINCARE_DEMO_IMG = '/skincare-hero.webp';
+
 interface LandingPageProps {
   subMode: LandingSubMode;
   onSelectSubMode: (mode: LandingSubMode) => void;
@@ -51,226 +54,117 @@ function TelemetryPreview({
       />
 
       <div className="flex items-center justify-between gap-2 border-b border-border/60 pb-3.5">
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           <span
             aria-hidden="true"
-            className="h-2 w-2 rounded-full bg-[#6D28D9] shadow-[0_0_8px_rgba(109,40,217,0.5)] dark:bg-[#A78BFA] dark:shadow-[0_0_10px_rgba(167,139,250,0.8)]"
+            className="h-2 w-2 shrink-0 rounded-full bg-[#6D28D9] shadow-[0_0_8px_rgba(109,40,217,0.5)] dark:bg-[#A78BFA] dark:shadow-[0_0_10px_rgba(167,139,250,0.8)]"
           />
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground">
+          <span className="truncate font-mono text-[11px] font-semibold uppercase tracking-wider text-foreground">
             {isOncology ? 'Oncology Telemetry' : 'SkinCare v4 Biomarkers'}
           </span>
         </div>
-        <Badge variant={isOncology ? 'cyan' : 'violet'} className="font-mono text-[10px]">
+        <Badge
+          variant={isOncology ? 'cyan' : 'violet'}
+          className="shrink-0 whitespace-nowrap font-mono text-[10px]"
+        >
           {isOncology ? 'T = CALIBRATED' : 'ABSTAIN >= 63.0%'}
         </Badge>
       </div>
 
-      {/* Clean inline SVG clinical inspection diagram */}
-      <div className="glass-subtle relative mt-4 overflow-hidden rounded-xl p-4">
-        <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-          <span className="font-mono">
-            {isOncology ? 'ROI_DERMOSCOPY_01' : 'CIELAB_DERMCARE_V4'}
-          </span>
-          <span className="font-mono text-[#047857] dark:text-[#34D399]">
-            QUALITY GATE: PASS
-          </span>
+      {/* Clinical visual preview framed inside Velvet Purple Liquid Glass */}
+      <div className="glass-subtle relative mt-4 space-y-3 overflow-hidden rounded-xl p-3 sm:p-3.5">
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-violet-300/30 bg-[#140B24] dark:border-white/15">
+          <img
+            src={isOncology ? ONCOLOGY_DEMO_IMG : SKINCARE_DEMO_IMG}
+            alt={
+              isOncology
+                ? 'Real dermoscopic pigmented lesion capture for Grad-CAM triage'
+                : 'Clinical skincare serum and facial biomarker calibration sample'
+            }
+            className="h-full w-full object-cover object-center transition-transform duration-500"
+          />
+
+          {/* Bottom readability scrim + corner reticle ticks */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#140B24]/85 via-[#140B24]/15 to-[#140B24]/30"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute start-2.5 top-2.5 h-3 w-3 rounded-tl border-s-2 border-t-2 border-[#A78BFA]/80"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute end-2.5 top-2.5 h-3 w-3 rounded-tr border-e-2 border-t-2 border-[#A78BFA]/80"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2.5 start-2.5 h-3 w-3 rounded-bl border-b-2 border-s-2 border-[#A78BFA]/80"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2.5 end-2.5 h-3 w-3 rounded-br border-b-2 border-e-2 border-[#A78BFA]/80"
+          />
+
+          <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2 text-[10px]">
+            <span className="rounded-md border border-white/20 bg-[#140B24]/80 px-2 py-0.5 font-mono font-semibold text-white backdrop-blur-md">
+              {isOncology ? 'ROI_DERMOSCOPY_01' : 'CIELAB_DERMCARE_V4'}
+            </span>
+            <span className="rounded-md border border-emerald-400/40 bg-[#140B24]/80 px-2 py-0.5 font-mono font-semibold text-[#6EE7B7] backdrop-blur-md">
+              QUALITY GATE: PASS
+            </span>
+          </div>
+
+          <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between gap-2 text-[11px] font-medium text-white/95">
+            <span className="truncate">
+              {isOncology
+                ? 'Dermoscopic Lesion Capture • Grad-CAM ROI'
+                : 'Facial Formulation & CIELAB Biomarker Scan'}
+            </span>
+            <span className="shrink-0 font-mono text-[10px] text-[#DDD6FE]">
+              {isOncology ? '224px Input' : '6-Class v4'}
+            </span>
+          </div>
         </div>
 
-        <svg
-          viewBox="0 0 320 156"
-          role="img"
-          aria-label={
-            isOncology
-              ? 'Simulated dermoscopy lesion region and Grad-CAM activation contour'
-              : 'Simulated CIELAB erythema, pigmentation, and sebum distribution chart'
-          }
-          className="mt-3 h-36 w-full"
-        >
-          <defs>
-            <linearGradient id="clinicalGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="#38BDF8" stopOpacity="0.08" />
-            </linearGradient>
-            <radialGradient id="roiHeat" cx="50%" cy="50%" r="50%">
-              <stop
-                offset="0%"
-                stopColor={isOncology ? '#FB7185' : '#8B5CF6'}
-                stopOpacity="0.48"
-              />
-              <stop
-                offset="60%"
-                stopColor={isOncology ? '#F59E0B' : '#A78BFA'}
-                stopOpacity="0.22"
-              />
-              <stop offset="100%" stopColor="#8B5CF6" stopOpacity="0" />
-            </radialGradient>
-          </defs>
-
-          {[32, 64, 96, 128].map((y) => (
-            <line
-              key={y}
-              x1="12"
-              y1={y}
-              x2="308"
-              y2={y}
-              stroke="currentColor"
-              strokeOpacity="0.1"
-              strokeDasharray="3 4"
-            />
-          ))}
-
-          {isOncology ? (
-            <>
-              <rect
-                x="14"
-                y="14"
-                width="132"
-                height="128"
-                rx="12"
-                fill="url(#clinicalGrad)"
-                stroke="currentColor"
-                strokeOpacity="0.16"
-              />
-              <circle cx="80" cy="78" r="42" fill="url(#roiHeat)" />
-              <path
-                d="M58 76c4-18 22-26 36-18 14 7 18 26 8 38-11 13-33 13-42-1-4-6-4-12-2-19Z"
-                fill="none"
-                stroke="#A78BFA"
-                strokeWidth="2"
-              />
-              <path
-                d="M26 26h14M26 26v14M134 26h-14M134 26v14M26 130h14M26 130v-14M134 130h-14M134 130v-14"
-                stroke="#8B5CF6"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-              />
-              <rect
-                x="162"
-                y="18"
-                width="144"
-                height="54"
-                rx="10"
-                fill="currentColor"
-                fillOpacity="0.04"
-                stroke="currentColor"
-                strokeOpacity="0.14"
-              />
-              <text
-                x="174"
-                y="39"
-                fontSize="10"
-                fill="currentColor"
-                fillOpacity="0.7"
-                fontFamily="monospace"
-              >
-                TEST AUC / SENS
-              </text>
-              <text
-                x="174"
-                y="58"
-                fontSize="16"
-                fontWeight="700"
-                fill="#A78BFA"
-                fontFamily="monospace"
-              >
+        {/* Crisp clinical telemetry strip */}
+        {isOncology ? (
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="rounded-xl border border-violet-300/25 bg-white/40 px-3 py-2 dark:border-white/10 dark:bg-white/[0.04]">
+              <span className="block font-mono text-[10px] uppercase text-muted-foreground">
+                Test AUC / Sens
+              </span>
+              <span className="mt-0.5 block font-mono text-sm font-bold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
                 88.9% / 88.6%
-              </text>
-              <rect
-                x="162"
-                y="84"
-                width="144"
-                height="54"
-                rx="10"
-                fill="currentColor"
-                fillOpacity="0.04"
-                stroke="currentColor"
-                strokeOpacity="0.14"
-              />
-              <text
-                x="174"
-                y="105"
-                fontSize="10"
-                fill="currentColor"
-                fillOpacity="0.7"
-                fontFamily="monospace"
-              >
-                THRESHOLD GATE
-              </text>
-              <text
-                x="174"
-                y="124"
-                fontSize="16"
-                fontWeight="700"
-                fill="#38BDF8"
-                fontFamily="monospace"
-              >
+              </span>
+            </div>
+            <div className="rounded-xl border border-violet-300/25 bg-white/40 px-3 py-2 dark:border-white/10 dark:bg-white/[0.04]">
+              <span className="block font-mono text-[10px] uppercase text-muted-foreground">
+                Threshold Gate
+              </span>
+              <span className="mt-0.5 block font-mono text-sm font-bold tabular-nums text-[#0369A1] dark:text-[#38BDF8]">
                 45.4% Calibrated
-              </text>
-            </>
-          ) : (
-            <>
-              <rect
-                x="14"
-                y="14"
-                width="292"
-                height="128"
-                rx="12"
-                fill="url(#clinicalGrad)"
-                stroke="currentColor"
-                strokeOpacity="0.16"
-              />
-              <text
-                x="28"
-                y="42"
-                fontSize="10"
-                fill="currentColor"
-                fillOpacity="0.75"
-                fontFamily="monospace"
-              >
-                ERYTHEMA (a*)
-              </text>
-              <rect x="130" y="32" width="156" height="10" rx="5" fill="currentColor" fillOpacity="0.12" />
-              <rect x="130" y="32" width="108" height="10" rx="5" fill="#FB7185" fillOpacity="0.88" />
-
-              <text
-                x="28"
-                y="72"
-                fontSize="10"
-                fill="currentColor"
-                fillOpacity="0.75"
-                fontFamily="monospace"
-              >
-                PIH SPOTS (b*)
-              </text>
-              <rect x="130" y="62" width="156" height="10" rx="5" fill="currentColor" fillOpacity="0.12" />
-              <rect x="130" y="62" width="84" height="10" rx="5" fill="#A78BFA" fillOpacity="0.9" />
-
-              <text
-                x="28"
-                y="102"
-                fontSize="10"
-                fill="currentColor"
-                fillOpacity="0.75"
-                fontFamily="monospace"
-              >
-                ACCEPTED ACC
-              </text>
-              <rect x="130" y="92" width="156" height="10" rx="5" fill="currentColor" fillOpacity="0.12" />
-              <rect x="130" y="92" width="138" height="10" rx="5" fill="#34D399" />
-
-              <text
-                x="28"
-                y="128"
-                fontSize="10"
-                fill="#A78BFA"
-                fontFamily="monospace"
-                fontWeight="700"
-              >
-                PREGNANCY-SAFE RETINOID FILTER: ACTIVE
-              </text>
-            </>
-          )}
-        </svg>
+              </span>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-1.5 rounded-xl border border-violet-300/25 bg-white/40 px-3 py-2.5 dark:border-white/10 dark:bg-white/[0.04]">
+            <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+              <span className="text-muted-foreground">ERYTHEMA (a*) / PIH (b*)</span>
+              <span className="font-semibold text-[#6D28D9] dark:text-[#A78BFA]">
+                PREGNANCY-SAFE FILTER: ON
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="h-full w-[69%] rounded-full bg-[#FB7185]" />
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="h-full w-[54%] rounded-full bg-[#8B5CF6]" />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="mt-4 grid grid-cols-3 gap-2.5">
@@ -916,11 +810,28 @@ export default function LandingPage({
             <div className="glass-surface glass-interactive relative flex flex-col justify-between space-y-6 rounded-2xl p-6 sm:p-8">
               <ShineBorder shineColor={['#38BDF8', '#A78BFA', '#8B5CF6']} />
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="glass-subtle flex h-11 w-11 items-center justify-center rounded-xl text-[#0369A1] dark:text-[#38BDF8]">
-                    <Microscope className="h-5 w-5" />
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-violet-300/25 bg-[#140B24] dark:border-white/15">
+                  <img
+                    src={ONCOLOGY_DEMO_IMG}
+                    alt="Dermoscopic pigmented lesion sample for Oncology track"
+                    className="h-full w-full object-cover object-center"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#140B24]/80 via-transparent to-[#140B24]/25"
+                  />
+                  <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-[#140B24]/75 text-[#38BDF8] backdrop-blur-md">
+                      <Microscope className="h-4 w-4" />
+                    </div>
+                    <Badge variant="cyan" className="border-sky-300/45 bg-[#140B24]/85 text-[#7DD3FC] dark:border-sky-300/45 dark:bg-[#140B24]/85 dark:text-[#7DD3FC]">
+                      Track 01 • Oncology
+                    </Badge>
                   </div>
-                  <Badge variant="cyan">Track 01 • Oncology</Badge>
+                  <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between text-[11px] font-mono text-white/95">
+                    <span>HAM10000 + PAD-UFES-20</span>
+                    <span className="text-[#7DD3FC]">88.9% AUC</span>
+                  </div>
                 </div>
 
                 <div>
@@ -971,11 +882,28 @@ export default function LandingPage({
             <div className="glass-surface glass-interactive relative flex flex-col justify-between space-y-6 rounded-2xl p-6 sm:p-8">
               <ShineBorder shineColor={['#A78BFA', '#8B5CF6', '#34D399']} />
               <div className="space-y-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="glass-subtle flex h-11 w-11 items-center justify-center rounded-xl text-[#6D28D9] dark:text-[#A78BFA]">
-                    <Sparkles className="h-5 w-5" />
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-violet-300/25 bg-[#140B24] dark:border-white/15">
+                  <img
+                    src={SKINCARE_DEMO_IMG}
+                    alt="Clinical skincare serum formulation sample for SkinCare v4 track"
+                    className="h-full w-full object-cover object-center"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#140B24]/80 via-transparent to-[#140B24]/25"
+                  />
+                  <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/25 bg-[#140B24]/75 text-[#A78BFA] backdrop-blur-md">
+                      <Sparkles className="h-4 w-4" />
+                    </div>
+                    <Badge variant="violet" className="border-violet-300/45 bg-[#140B24]/85 text-[#DDD6FE] dark:border-violet-300/45 dark:bg-[#140B24]/85 dark:text-[#DDD6FE]">
+                      Track 02 • SkinCare v4
+                    </Badge>
                   </div>
-                  <Badge variant="violet">Track 02 • SkinCare v4</Badge>
+                  <div className="absolute inset-x-3 bottom-2.5 flex items-center justify-between text-[11px] font-mono text-white/95">
+                    <span>ACNE04 • DermNet • MSC6</span>
+                    <span className="text-[#DDD6FE]">88.2% Accepted Acc</span>
+                  </div>
                 </div>
 
                 <div>

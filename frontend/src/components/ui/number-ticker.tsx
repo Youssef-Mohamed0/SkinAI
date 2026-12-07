@@ -75,7 +75,7 @@ export function NumberTicker({
       className={cn('inline-block font-mono tabular-nums tracking-tight', className)}
       {...props}
     >
-      {reduceMotion ? formatNum(value) : formatNum(startValue)}
+      {formatNum(value)}
     </span>
   );
 }
