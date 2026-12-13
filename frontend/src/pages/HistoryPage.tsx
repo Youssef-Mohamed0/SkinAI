@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Search,
   Eye,
@@ -22,6 +22,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ClinicalEmptyState } from '@/components/ui/clinical-empty-state';
 import { SegmentedControl, type SegmentedOption } from '@/components/ui/segmented-control';
 import {
   TooltipProvider,
@@ -51,12 +52,13 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
   const [loadError, setLoadError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   const loadHistory = async () => {
     setLoading(true);
     setLoadError(null);
     try {
-      const res = await fetchAnalysisHistory(currentUser.id);
+      const res = await fetchAnalysisHistory();
       setRecords(res.history);
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Could not load diagnostic history.';
@@ -71,6 +73,7 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
   }, [currentUser.id]);
 
   const handleDelete = async (id: number) => {
+    setConfirmDeleteId(null);
     setDeleteError(null);
     setDeletingId(id);
     try {
@@ -143,7 +146,7 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
             <Card className="p-4 sm:p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between gap-2 text-muted-foreground">
                 <span className="text-[11px] font-semibold">Total Scans</span>
-                <Activity className="w-4 h-4 text-primary shrink-0" />
+                <Activity className="w-4 h-4 text-primary-text shrink-0" />
               </div>
               <div className="mt-3 text-2xl sm:text-3xl font-bold font-mono tabular-nums text-foreground">
                 {records.length}
@@ -257,32 +260,36 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
                     Array.from({ length: 4 }).map((_, idx) => (
                       <tr key={idx}>
                         <td colSpan={7} className="px-4 py-4">
-                          <div className="h-10 w-full rounded-xl bg-muted/70 animate-pulse" />
+                          <div className="h-10 w-full rounded-xl bg-muted/70 motion-safe:animate-pulse" />
                         </td>
                       </tr>
                     ))
                   ) : filteredRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-6 py-12 text-center">
-                        <div className="space-y-3 max-w-sm mx-auto">
-                          <p className="text-xs font-medium text-muted-foreground">
-                            {records.length === 0
-                              ? `No diagnostic records found for ${currentUser.full_name}.`
-                              : 'No diagnostic records match the current search or diagnosis filter.'}
-                          </p>
-                          {records.length > 0 && (
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setSearchTerm('');
-                                setFilterType('ALL');
-                              }}
-                            >
-                              Reset Filters
-                            </Button>
-                          )}
-                        </div>
+                      <td colSpan={7} className="p-6">
+                        <ClinicalEmptyState
+                          icon={records.length === 0 ? Database : Search}
+                          title={
+                            records.length === 0
+                              ? 'No archived scans yet'
+                              : 'No matching diagnostic records'
+                          }
+                          description={
+                            records.length === 0
+                              ? `No diagnostic records found for ${currentUser.full_name}. Run a new lesion scan to start your longitudinal archive.`
+                              : 'No diagnostic records match the current search or diagnosis filter.'
+                          }
+                          actionLabel={records.length > 0 ? 'Reset Filters' : undefined}
+                          actionVariant="outline"
+                          onAction={
+                            records.length > 0
+                              ? () => {
+                                  setSearchTerm('');
+                                  setFilterType('ALL');
+                                }
+                              : undefined
+                          }
+                        />
                       </td>
                     </tr>
                   ) : (
@@ -310,7 +317,7 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
                           </td>
                           <td className="px-4 py-3.5">
                             <span className="inline-flex items-center gap-1.5 text-foreground/90">
-                              <MapPin className="w-3.5 h-3.5 text-primary shrink-0" />
+                              <MapPin className="w-3.5 h-3.5 text-primary-text shrink-0" />
                               <span>{row.body_site || 'Unspecified'}</span>
                             </span>
                           </td>
@@ -336,27 +343,60 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
                                     aria-label={`Inspect Grad-CAM HUD for ${row.filename}`}
                                     className="h-9 w-9"
                                   >
-                                    <Eye className="w-4 h-4 text-primary" />
+                                    <Eye className="w-4 h-4 text-primary-text" />
                                   </Button>
                                 </TooltipTrigger>
                                 <TooltipContent>Inspect Grad-CAM HUD</TooltipContent>
                               </Tooltip>
 
-                              <Tooltip>
-                                <TooltipTrigger asChild>
+                              {confirmDeleteId === row.id ? (
+                                <div
+                                  className="inline-flex items-center gap-1"
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Escape' && deletingId !== row.id) {
+                                      setConfirmDeleteId(null);
+                                    }
+                                  }}
+                                >
                                   <Button
-                                    variant="outline"
-                                    size="icon"
+                                    variant="destructive"
+                                    size="sm"
                                     disabled={deletingId === row.id}
                                     onClick={() => handleDelete(row.id)}
-                                    aria-label={`Delete record ${row.filename}`}
-                                    className="h-9 w-9 hover:border-rose-300 hover:bg-rose-50 hover:text-[#BE123C] dark:hover:border-rose-500/40 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
+                                    aria-label={`Confirm delete record ${row.filename}`}
+                                    className="h-9 px-2.5 text-[11px]"
                                   >
-                                    <Trash2 className="w-4 h-4" />
+                                    {deletingId === row.id ? 'Deleting...' : 'Confirm'}
                                   </Button>
-                                </TooltipTrigger>
-                                <TooltipContent>Delete Record</TooltipContent>
-                              </Tooltip>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    autoFocus
+                                    disabled={deletingId === row.id}
+                                    onClick={() => setConfirmDeleteId(null)}
+                                    aria-label="Cancel delete"
+                                    className="h-9 px-2 text-[11px]"
+                                  >
+                                    Cancel
+                                  </Button>
+                                </div>
+                              ) : (
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      disabled={deletingId === row.id}
+                                      onClick={() => setConfirmDeleteId(row.id)}
+                                      aria-label={`Delete record ${row.filename}`}
+                                      className="h-9 w-9 hover:border-rose-300 hover:bg-rose-50 hover:text-[#BE123C] dark:hover:border-rose-500/40 dark:hover:bg-rose-500/15 dark:hover:text-rose-300"
+                                    >
+                                      <Trash2 className="w-4 h-4" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Delete Record</TooltipContent>
+                                </Tooltip>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -373,30 +413,33 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
           {loading ? (
             Array.from({ length: 3 }).map((_, idx) => (
               <Card key={idx} className="p-4">
-                <div className="h-24 w-full rounded-xl bg-muted/70 animate-pulse" />
+                <div className="h-24 w-full rounded-xl bg-muted/70 motion-safe:animate-pulse" />
               </Card>
             ))
           ) : filteredRecords.length === 0 ? (
-            <Card className="p-6 text-center space-y-3">
-              <p className="text-xs text-muted-foreground">
-                {records.length === 0
+            <ClinicalEmptyState
+              icon={records.length === 0 ? Database : Search}
+              title={
+                records.length === 0
+                  ? 'No archived scans yet'
+                  : 'No matching diagnostic records'
+              }
+              description={
+                records.length === 0
                   ? `No diagnostic records found for ${currentUser.full_name}.`
-                  : 'No diagnostic records match the current filter.'}
-              </p>
-              {records.length > 0 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="min-h-[44px]"
-                  onClick={() => {
-                    setSearchTerm('');
-                    setFilterType('ALL');
-                  }}
-                >
-                  Reset Filters
-                </Button>
-              )}
-            </Card>
+                  : 'No diagnostic records match the current filter.'
+              }
+              actionLabel={records.length > 0 ? 'Reset Filters' : undefined}
+              actionVariant="outline"
+              onAction={
+                records.length > 0
+                  ? () => {
+                      setSearchTerm('');
+                      setFilterType('ALL');
+                    }
+                  : undefined
+              }
+            />
           ) : (
             filteredRecords.map((row) => {
               const isMal = row.prediction === 'Malignant';
@@ -434,7 +477,7 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
                         Body Site
                       </span>
                       <span className="mt-0.5 inline-flex items-center gap-1 font-medium text-foreground truncate max-w-full">
-                        <MapPin className="w-3 h-3 text-primary shrink-0" />
+                        <MapPin className="w-3 h-3 text-primary-text shrink-0" />
                         <span className="truncate">{row.body_site || 'Unspecified'}</span>
                       </span>
                     </div>
@@ -461,15 +504,44 @@ export default function HistoryPage({ onViewDetails, currentUser }: HistoryPageP
                       <Eye className="w-4 h-4" />
                       <span>Inspect</span>
                     </Button>
-                    <Button
-                      variant="outline"
-                      disabled={deletingId === row.id}
-                      onClick={() => handleDelete(row.id)}
-                      className="w-full min-h-[44px] border-rose-200 text-[#BE123C] hover:bg-rose-50 dark:border-rose-500/35 dark:text-rose-300 dark:hover:bg-rose-500/15"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      <span>{deletingId === row.id ? 'Deleting...' : 'Delete'}</span>
-                    </Button>
+                    {confirmDeleteId === row.id ? (
+                      <div
+                        className="grid grid-cols-2 gap-1.5"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape' && deletingId !== row.id) {
+                            setConfirmDeleteId(null);
+                          }
+                        }}
+                      >
+                        <Button
+                          variant="destructive"
+                          disabled={deletingId === row.id}
+                          onClick={() => handleDelete(row.id)}
+                          className="w-full min-h-[44px] px-2 text-xs"
+                        >
+                          {deletingId === row.id ? 'Deleting...' : 'Confirm'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          autoFocus
+                          disabled={deletingId === row.id}
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="w-full min-h-[44px] px-2 text-xs"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        disabled={deletingId === row.id}
+                        onClick={() => setConfirmDeleteId(row.id)}
+                        className="w-full min-h-[44px] border-rose-200 text-[#BE123C] hover:bg-rose-50 dark:border-rose-500/35 dark:text-rose-300 dark:hover:bg-rose-500/15"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span>{deletingId === row.id ? 'Deleting...' : 'Delete'}</span>
+                      </Button>
+                    )}
                   </div>
                 </Card>
               );

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ShieldCheck,
@@ -17,6 +17,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Eye,
+  X,
 } from 'lucide-react';
 import { AnalysisResultData } from '../services/api';
 import { escapeHtml, safeImageSrc } from '../utils/html';
@@ -73,12 +74,48 @@ export default function ResultsPage({
 }: ResultsPageProps) {
   const reduceMotion = useReducedMotion();
   const wipeContainerRef = useRef<HTMLDivElement | null>(null);
+  const gradcamOverlayRef = useRef<HTMLImageElement | null>(null);
+  const wipeDividerRef = useRef<HTMLDivElement | null>(null);
+  const wipeReadoutRef = useRef<HTMLSpanElement | null>(null);
+  const wipeRangeRef = useRef<HTMLInputElement | null>(null);
+  const wipePercentRef = useRef<number>(55);
+  const isDraggingWipeRef = useRef<boolean>(false);
 
   const [viewMode, setViewMode] = useState<'wipe' | 'blend' | 'split'>('wipe');
-  const [wipePercent, setWipePercent] = useState<number>(55);
-  const [isDraggingWipe, setIsDraggingWipe] = useState<boolean>(false);
   const [heatmapOpacity, setHeatmapOpacity] = useState<number>(85);
   const [activeAbcde, setActiveAbcde] = useState<string>('A');
+  const [pdfWarning, setPdfWarning] = useState<string | null>(null);
+
+  const applyWipeVisual = useCallback((pct: number) => {
+    const clamped = Math.round(Math.min(100, Math.max(0, pct)));
+    wipePercentRef.current = clamped;
+    if (gradcamOverlayRef.current) {
+      gradcamOverlayRef.current.style.clipPath = `inset(0 ${100 - clamped}% 0 0)`;
+    }
+    if (wipeDividerRef.current) {
+      wipeDividerRef.current.style.transform = `translateX(${clamped}%)`;
+    }
+    if (wipeRangeRef.current) {
+      wipeRangeRef.current.value = String(clamped);
+    }
+    if (wipeReadoutRef.current) {
+      wipeReadoutRef.current.textContent = `${clamped}% Grad-CAM / ${100 - clamped}% Original`;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (viewMode === 'wipe') {
+      applyWipeVisual(wipePercentRef.current);
+    }
+  }, [viewMode, resultData, applyWipeVisual]);
+
+  const fallbackReportId = useMemo(
+    () => `SKN-${Math.floor(1000 + Math.random() * 9000)}`,
+    []
+  );
+  const reportId = resultData?.record_id
+    ? `SKN-${String(resultData.record_id).padStart(4, '0')}`
+    : fallbackReportId;
 
   if (!resultData || !resultData.analysis) {
     return (
@@ -113,9 +150,6 @@ export default function ResultsPage({
     original_image_base64 || originalImageUrl || gradcam_overlay_base64 || '';
   const gradcamImg = gradcam_overlay_base64 || baseOriginalImg;
   const reportDate = resultData.timestamp || new Date().toLocaleString();
-  const reportId = resultData.record_id
-    ? `SKN-${String(resultData.record_id).padStart(4, '0')}`
-    : `SKN-${Math.floor(1000 + Math.random() * 9000)}`;
 
   const malignantProb = Math.min(100, Math.max(0, classification.malignant_probability));
   const benignProb = Number((100 - malignantProb).toFixed(1));
@@ -158,32 +192,35 @@ export default function ResultsPage({
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0) return;
     const pct = ((clientX - rect.left) / rect.width) * 100;
-    setWipePercent(Math.round(Math.min(100, Math.max(0, pct))));
+    applyWipeVisual(pct);
   };
 
   const handleWipePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
-    setIsDraggingWipe(true);
+    isDraggingWipeRef.current = true;
     updateWipeFromClientX(e.clientX);
   };
 
   const handleWipePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDraggingWipe) return;
+    if (!isDraggingWipeRef.current) return;
     updateWipeFromClientX(e.clientX);
   };
 
   const handleWipePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (isDraggingWipe) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-      setIsDraggingWipe(false);
+    if (isDraggingWipeRef.current) {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+      isDraggingWipeRef.current = false;
     }
   };
 
   // Official A4 clinical PDF report export
   const handleExportPDF = () => {
+    setPdfWarning(null);
     const printWindow = window.open('', '_blank', 'width=950,height=1100');
     if (!printWindow) {
-      alert('Please allow pop-ups in your browser to export the PDF report.');
+      setPdfWarning('Pop-ups are blocked by your browser. Please allow pop-ups to export the clinical PDF report.');
       return;
     }
 
@@ -319,7 +356,7 @@ export default function ResultsPage({
         <div class="images-grid">
           <div class="img-card">
             <h4>Original Dermoscopic / Clinical Input</h4>
-            <img src="${escapeHtml(safeImageSrc(baseOriginalImg))}" alt="Original Lesion" />
+            <img src="${escapeHtml(safeImageSrc(baseOriginalImg) || safeImageSrc(gradcamImg))}" alt="Original Lesion" />
             <p>Oriented optical capture submitted for neural screening.</p>
           </div>
           <div class="img-card">
@@ -392,32 +429,39 @@ export default function ResultsPage({
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
       {/* Top Action Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
-        <div className="flex flex-wrap items-center gap-2.5">
-          <Button variant="outline" onClick={onBack} className="min-h-[44px]">
+      <header className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:pb-5">
+        <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
+          <Button variant="outline" onClick={onBack} className="min-h-[44px] shrink-0">
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             <span>New Scan</span>
           </Button>
 
-          <Badge variant="outline" className="h-9 rounded-xl px-3 font-mono tabular-nums">
+          <Button onClick={handleExportPDF} className="min-h-[44px] px-4 font-bold sm:hidden">
+            <FileDown className="h-4 w-4" aria-hidden="true" />
+            <span>Export PDF</span>
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 lg:flex-1">
+          <Badge variant="outline" className="h-7 rounded-lg px-2.5 font-mono text-[11px] tabular-nums sm:h-9 sm:rounded-xl sm:px-3 sm:text-xs">
             {reportId}
           </Badge>
           {resultData.patient_tag && (
-            <Badge variant="default" className="h-9 rounded-xl px-3">
-              <User className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#A78BFA]" aria-hidden="true" />
-              <span>{resultData.patient_tag}</span>
+            <Badge variant="default" className="h-7 max-w-[210px] rounded-lg px-2.5 text-[11px] sm:h-9 sm:max-w-none sm:rounded-xl sm:px-3 sm:text-xs">
+              <User className="h-3 w-3 shrink-0 text-[#6D28D9] dark:text-[#A78BFA] sm:h-3.5 sm:w-3.5" aria-hidden="true" />
+              <span className="truncate">{resultData.patient_tag}</span>
             </Badge>
           )}
           {resultData.body_site && (
-            <Badge variant="violet" className="h-9 rounded-xl px-3">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+            <Badge variant="violet" className="h-7 rounded-lg px-2.5 text-[11px] sm:h-9 sm:rounded-xl sm:px-3 sm:text-xs">
+              <MapPin className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
               <span>{resultData.body_site}</span>
             </Badge>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <span className="hidden font-mono text-xs text-muted-foreground md:inline">
+        <div className="hidden items-center gap-2.5 sm:flex">
+          <span className="hidden font-mono text-xs text-muted-foreground lg:inline">
             {resultData.filename}
           </span>
           <Button onClick={handleExportPDF} className="min-h-[44px] px-5 font-bold">
@@ -426,6 +470,26 @@ export default function ResultsPage({
           </Button>
         </div>
       </header>
+
+      {pdfWarning && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-[#FFFBEB] px-4 py-3 text-xs font-medium text-[#92400E] dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{pdfWarning}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPdfWarning(null)}
+            aria-label="Dismiss PDF warning"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-amber-200/60 dark:hover:bg-amber-500/20 cursor-pointer"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT COLUMN: Interactive Grad-CAM Explainability Workbench */}
@@ -490,10 +554,10 @@ export default function ResultsPage({
                       className="h-full w-full object-cover"
                     />
                     <img
+                      ref={gradcamOverlayRef}
                       src={gradcamImg}
                       alt="Grad-CAM Activation Overlay"
                       draggable={false}
-                      style={{ clipPath: `inset(0 ${100 - wipePercent}% 0 0)` }}
                       className="absolute inset-0 h-full w-full object-cover"
                     />
 
@@ -505,17 +569,17 @@ export default function ResultsPage({
                       Original
                     </span>
 
-                    {/* Vertical Divider & Handle */}
+                    {/* Vertical Divider & Handle (GPU transform-only) */}
                     <div
+                      ref={wipeDividerRef}
                       aria-hidden="true"
-                      style={{ left: `${wipePercent}%` }}
-                      className="pointer-events-none absolute inset-y-0 -translate-x-1/2"
+                      className="pointer-events-none absolute inset-0"
                     >
-                      <div className="h-full w-0.5 bg-white shadow-[0_0_8px_rgba(15,23,42,0.5)]" />
-                      <div className="glass-surface absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-foreground shadow-lg">
-                        <ChevronLeft className="h-3 w-3" />
+                      <div className="absolute inset-y-0 left-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_8px_rgba(15,23,42,0.5)]" />
+                      <div className="glass-surface absolute left-0 top-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-0.5 rounded-full text-foreground shadow-lg">
+                        <ChevronLeft className="h-2.5 w-2.5" />
                         <GripVertical className="h-3.5 w-3.5 text-[#6D28D9] dark:text-[#A78BFA]" />
-                        <ChevronRight className="h-3 w-3" />
+                        <ChevronRight className="h-2.5 w-2.5" />
                       </div>
                     </div>
                   </div>
@@ -526,17 +590,19 @@ export default function ResultsPage({
                       <label htmlFor="gradcam-wipe-slider" className="font-medium text-foreground">
                         Wipe Split Position
                       </label>
-                      <span className="font-mono font-semibold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
-                        {wipePercent}% Grad-CAM / {100 - wipePercent}% Original
-                      </span>
+                      <span
+                        ref={wipeReadoutRef}
+                        className="font-mono font-semibold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]"
+                      />
                     </div>
                     <input
+                      ref={wipeRangeRef}
                       id="gradcam-wipe-slider"
                       type="range"
                       min={0}
                       max={100}
-                      value={wipePercent}
-                      onChange={(e) => setWipePercent(Number(e.target.value))}
+                      defaultValue={55}
+                      onChange={(e) => applyWipeVisual(Number(e.target.value))}
                       aria-label="Grad-CAM wipe comparison slider"
                       className="h-2 w-full cursor-pointer accent-[#6D28D9] dark:accent-[#A78BFA]"
                     />
@@ -555,7 +621,7 @@ export default function ResultsPage({
                       src={gradcamImg}
                       alt="Grad-CAM Overlay"
                       style={{ opacity: heatmapOpacity / 100 }}
-                      className="absolute inset-0 h-full w-full object-cover transition-opacity duration-150"
+                      className="absolute inset-0 h-full w-full object-cover"
                     />
                   </div>
 

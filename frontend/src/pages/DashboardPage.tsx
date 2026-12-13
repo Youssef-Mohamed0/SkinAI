@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Camera,
   AlertTriangle,
@@ -42,6 +42,7 @@ import {
 } from '@/components/ui/card';
 import { NumberTicker } from '@/components/ui/number-ticker';
 import { AnimatedList } from '@/components/ui/animated-list';
+import { ClinicalEmptyState } from '@/components/ui/clinical-empty-state';
 import { cn } from '@/lib/utils';
 
 interface DashboardPageProps {
@@ -129,15 +130,17 @@ export default function DashboardPage({
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentRecords, setRecentRecords] = useState<HistoryRecord[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
   const [lastSynced, setLastSynced] = useState<string>('');
   const [syncNotice, setSyncNotice] = useState<boolean>(false);
 
   const loadDashboardData = async (isManualRefresh = false) => {
     setLoading(true);
+    setError(null);
     try {
       const [statsRes, historyRes] = await Promise.all([
-        fetchDashboardStats(currentUser.id),
-        fetchAnalysisHistory(currentUser.id),
+        fetchDashboardStats(),
+        fetchAnalysisHistory(),
       ]);
       if (isManualRefresh) {
         await new Promise((resolve) => setTimeout(resolve, 500));
@@ -149,8 +152,12 @@ export default function DashboardPage({
         setSyncNotice(true);
         setTimeout(() => setSyncNotice(false), 3000);
       }
-    } catch (err) {
-      console.warn('Could not load user dashboard data:', err);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Failed to load clinical dashboard telemetry.';
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -169,7 +176,7 @@ export default function DashboardPage({
           prediction: item.prediction,
           bodySite: item.body_site,
         }))
-      : [{ name: 'Baseline', MalignantRisk: 0, Confidence: 100 }];
+      : [];
 
   const totalScans = stats ? stats.total_scans : 0;
   const malignantCount = stats ? stats.malignant_detected : 0;
@@ -263,6 +270,27 @@ export default function DashboardPage({
         </div>
       </header>
 
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-[#BE123C] dark:border-rose-500/35 dark:bg-rose-500/15 dark:text-rose-300"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="truncate">{error}</span>
+          </div>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => loadDashboardData(false)}
+            disabled={loading}
+            className="min-h-[36px] shrink-0"
+          >
+            Retry
+          </Button>
+        </div>
+      )}
+
       <section aria-label="Clinical Telemetry Bento Grid" className="grid grid-cols-1 gap-4 md:grid-cols-12">
         <Card className="md:col-span-6 xl:col-span-3">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -345,9 +373,11 @@ export default function DashboardPage({
             </div>
             <div className="flex items-center justify-between gap-2 pt-0.5">
               <span className="text-[11px] font-medium text-[#92400E] dark:text-amber-300">
-                OpenCV quality gate active
+                OpenCV gate active
               </span>
-              <Badge variant="amber">Optical Gate</Badge>
+              <Badge variant="amber" className="shrink-0 whitespace-nowrap">
+                Optical Gate
+              </Badge>
             </div>
           </CardContent>
         </Card>
@@ -373,58 +403,84 @@ export default function DashboardPage({
           </CardHeader>
 
           <CardContent>
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#FB7185" stopOpacity={0.34} />
-                      <stop offset="95%" stopColor="#FB7185" stopOpacity={0.0} />
-                    </linearGradient>
-                    <linearGradient id="confGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.32} />
-                      <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid
-                    strokeDasharray="3 3"
-                    vertical={false}
-                    stroke="rgba(167, 139, 250, 0.16)"
-                  />
-                  <XAxis
-                    dataKey="name"
-                    stroke="rgba(167, 139, 250, 0.2)"
-                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
-                    tickLine={false}
-                    axisLine={{ stroke: 'rgba(167, 139, 250, 0.2)' }}
-                  />
-                  <YAxis
-                    domain={[0, 100]}
-                    stroke="rgba(167, 139, 250, 0.2)"
-                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
-                    tickLine={false}
-                    axisLine={false}
-                  />
-                  <Tooltip content={<ClinicalChartTooltip />} />
-                  <Area
-                    type="monotone"
-                    dataKey="Confidence"
-                    stroke="#8B5CF6"
-                    strokeWidth={2.25}
-                    fill="url(#confGrad)"
-                    activeDot={{ r: 4.5, strokeWidth: 0, fill: '#A78BFA' }}
-                  />
-                  <Area
-                    type="monotone"
-                    dataKey="MalignantRisk"
-                    stroke="#FB7185"
-                    strokeWidth={2.25}
-                    fill="url(#riskGrad)"
-                    activeDot={{ r: 5, strokeWidth: 0, fill: '#FB7185' }}
-                  />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
+            {loading && !stats ? (
+              <div className="h-72 w-full rounded-xl bg-muted/60 motion-safe:animate-pulse" aria-busy="true" aria-label="Loading trend chart" />
+            ) : error && !stats ? (
+              <ClinicalEmptyState
+                compact
+                icon={AlertTriangle}
+                title="Unable to load longitudinal trend"
+                description={error}
+                actionLabel="Retry"
+                actionVariant="outline"
+                onAction={() => loadDashboardData(false)}
+                className="min-h-[288px]"
+              />
+            ) : chartData.length === 0 ? (
+              <ClinicalEmptyState
+                compact
+                icon={Activity}
+                title="No longitudinal trend yet"
+                description="Run your first dermoscopic or clinical lesion scan to plot risk progression over time."
+                actionLabel="New Lesion Scan"
+                actionIcon={Plus}
+                onAction={() => onNavigate('new-analysis')}
+                className="min-h-[288px]"
+              />
+            ) : (
+              <div className="h-72 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={chartData} margin={{ top: 8, right: 8, left: -16, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#FB7185" stopOpacity={0.34} />
+                        <stop offset="95%" stopColor="#FB7185" stopOpacity={0.0} />
+                      </linearGradient>
+                      <linearGradient id="confGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#8B5CF6" stopOpacity={0.32} />
+                        <stop offset="95%" stopColor="#8B5CF6" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      vertical={false}
+                      stroke="rgba(167, 139, 250, 0.16)"
+                    />
+                    <XAxis
+                      dataKey="name"
+                      stroke="rgba(167, 139, 250, 0.2)"
+                      tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                      tickLine={false}
+                      axisLine={{ stroke: 'rgba(167, 139, 250, 0.2)' }}
+                    />
+                    <YAxis
+                      domain={[0, 100]}
+                      stroke="rgba(167, 139, 250, 0.2)"
+                      tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <Tooltip content={<ClinicalChartTooltip />} />
+                    <Area
+                      type="monotone"
+                      dataKey="Confidence"
+                      stroke="#8B5CF6"
+                      strokeWidth={2.25}
+                      fill="url(#confGrad)"
+                      activeDot={{ r: 4.5, strokeWidth: 0, fill: '#A78BFA' }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="MalignantRisk"
+                      stroke="#FB7185"
+                      strokeWidth={2.25}
+                      fill="url(#riskGrad)"
+                      activeDot={{ r: 5, strokeWidth: 0, fill: '#FB7185' }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -453,7 +509,7 @@ export default function DashboardPage({
                 {[0, 1, 2].map((skeleton) => (
                   <div
                     key={skeleton}
-                    className="clinical-subcard flex items-center gap-3 rounded-xl p-3 animate-pulse"
+                    className="clinical-subcard flex items-center gap-3 rounded-xl p-3 motion-safe:animate-pulse"
                   >
                     <div className="h-12 w-12 shrink-0 rounded-lg bg-muted" />
                     <div className="flex-1 space-y-2">
@@ -463,24 +519,24 @@ export default function DashboardPage({
                   </div>
                 ))}
               </div>
+            ) : error && recentRecords.length === 0 ? (
+              <ClinicalEmptyState
+                icon={AlertTriangle}
+                title="Unable to load recent scans"
+                description={error}
+                actionLabel="Retry"
+                actionVariant="outline"
+                onAction={() => loadDashboardData(false)}
+              />
             ) : recentRecords.length === 0 ? (
-              <div className="clinical-subcard flex flex-col items-center justify-center rounded-xl p-8 text-center">
-                <div className="glass-pill mb-3 flex h-11 w-11 items-center justify-center rounded-xl text-[#6D28D9] dark:text-[#A78BFA]">
-                  <Camera className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <p className="text-sm font-semibold text-foreground">No scans recorded yet</p>
-                <p className="mt-1 max-w-xs text-xs text-muted-foreground">
-                  Upload your first dermoscopic or clinical lesion capture to start tracking under{' '}
-                  {currentUser.full_name}.
-                </p>
-                <Button
-                  onClick={() => onNavigate('new-analysis')}
-                  className="mt-4 min-h-[44px]"
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>New Lesion Scan</span>
-                </Button>
-              </div>
+              <ClinicalEmptyState
+                icon={Camera}
+                title="No scans recorded yet"
+                description={`Upload your first dermoscopic or clinical lesion capture to start tracking under ${currentUser.full_name}.`}
+                actionLabel="New Lesion Scan"
+                actionIcon={Plus}
+                onAction={() => onNavigate('new-analysis')}
+              />
             ) : (
               <AnimatedList delay={90}>
                 {recentRecords.map((item) => {

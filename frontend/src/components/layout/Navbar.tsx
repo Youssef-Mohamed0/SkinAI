@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Menu,
   LogOut,
@@ -61,7 +60,7 @@ export default function Navbar({
                 size="icon"
                 onClick={onOpenMobileMenu}
                 aria-label="Open workspace navigation"
-                className="h-10 w-10 shrink-0 rounded-xl sm:h-11 sm:w-11 lg:hidden"
+                className="h-11 w-11 shrink-0 rounded-xl lg:hidden"
               >
                 <Menu className="h-5 w-5" />
               </Button>
@@ -199,7 +198,7 @@ export default function Navbar({
                     aria-label={
                       theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'
                     }
-                    className="h-10 w-10 rounded-xl"
+                    className="h-11 w-11 rounded-xl sm:h-10 sm:w-10"
                   >
                     {theme === 'dark' ? (
                       <Sun className="h-4 w-4 text-amber-300" />

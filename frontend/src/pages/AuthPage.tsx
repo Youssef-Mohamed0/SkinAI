@@ -22,9 +22,16 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 interface AuthPageProps {
   onAuthSuccess: (user: UserProfile) => void;
   onBackToLanding?: () => void;
+  sessionMessage?: string | null;
+  onDismissSessionMessage?: () => void;
 }
 
-export default function AuthPage({ onAuthSuccess, onBackToLanding }: AuthPageProps) {
+export default function AuthPage({
+  onAuthSuccess,
+  onBackToLanding,
+  sessionMessage,
+  onDismissSessionMessage,
+}: AuthPageProps) {
   const reduceMotion = useReducedMotion();
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [fullName, setFullName] = useState('');
@@ -38,6 +45,7 @@ export default function AuthPage({ onAuthSuccess, onBackToLanding }: AuthPagePro
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    onDismissSessionMessage?.();
     setLoading(true);
 
     try {
@@ -219,6 +227,17 @@ export default function AuthPage({ onAuthSuccess, onBackToLanding }: AuthPagePro
             </TabsList>
 
             <TabsContent value={mode} className="mt-5">
+              {!error && sessionMessage && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mb-4 flex items-start gap-2.5 rounded-xl border border-amber-300 bg-[#FFFBEB] p-3.5 text-xs font-medium text-[#92400E] dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{sessionMessage}</span>
+                </div>
+              )}
+
               {error && (
                 <div
                   role="alert"

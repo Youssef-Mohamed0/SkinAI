@@ -3,6 +3,37 @@ import { safeStorageGet, safeStorageRemove, safeStorageSet } from "../lib/utils"
 const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
 const TOKEN_KEY = "skinai_token";
 
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+let unauthorizedHandler: ((message: string) => void) | null = null;
+
+export function setUnauthorizedHandler(handler: ((message: string) => void) | null) {
+  unauthorizedHandler = handler;
+}
+
+async function parseApiError(
+  response: Response,
+  fallbackMessage: string,
+  allowAuthReset = true
+): Promise<ApiError> {
+  const err = await response.json().catch(() => ({}));
+  const detail =
+    typeof err?.detail === "string" && err.detail.trim() ? err.detail.trim() : fallbackMessage;
+  if (response.status === 401 && allowAuthReset) {
+    clearAuthToken();
+    safeStorageRemove("skinai_user");
+    unauthorizedHandler?.(detail);
+  }
+  return new ApiError(detail, response.status);
+}
+
 export function getAuthToken(): string | null {
   return safeStorageGet(TOKEN_KEY);
 }
@@ -21,7 +52,12 @@ export function hasValidSessionToken(): boolean {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return false;
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = b64 + "=".repeat((4 - (b64.length % 4)) % 4);
+    const bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) return false;
+    if (typeof payload.sub !== "string" && typeof payload.sub !== "number") return false;
     if (typeof payload.exp === "number" && Date.now() >= payload.exp * 1000) {
       return false;
     }
@@ -195,7 +231,7 @@ export interface ModelsInfoResponse {
 
 export async function fetchModelsInfo(): Promise<ModelsInfoResponse> {
   const response = await fetch(`${API_BASE_URL}/models/info`);
-  if (!response.ok) throw new Error("Failed to fetch live model metrics");
+  if (!response.ok) throw await parseApiError(response, "Failed to fetch live model metrics", false);
   return response.json();
 }
 
@@ -211,8 +247,7 @@ export async function registerUserApi(
     body: JSON.stringify({ full_name: fullName, email, password, role }),
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || "Registration failed");
+    throw await parseApiError(response, "Registration failed", false);
   }
   const data = await response.json();
   if (data.access_token) setAuthToken(data.access_token);
@@ -229,8 +264,7 @@ export async function loginUserApi(
     body: JSON.stringify({ email, password }),
   });
   if (!response.ok) {
-    const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || "Invalid email or password");
+    throw await parseApiError(response, "Invalid email or password", false);
   }
   const data = await response.json();
   if (data.access_token) setAuthToken(data.access_token);
@@ -238,7 +272,6 @@ export async function loginUserApi(
 }
 
 export async function updateProfileApi(
-  userId: number,
   fullName: string,
   email: string,
   currentPassword: string,
@@ -256,7 +289,18 @@ export async function updateProfileApi(
   });
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
-    throw new Error(err.detail || "Failed to update profile");
+    const detail =
+      typeof err?.detail === "string" && err.detail.trim()
+        ? err.detail.trim()
+        : "Failed to update profile";
+    const isWrongPassword = /incorrect current password|identity verification failed/i.test(detail);
+    const isSessionAuthError = response.status === 401 && !isWrongPassword;
+    if (isSessionAuthError) {
+      clearAuthToken();
+      safeStorageRemove("skinai_user");
+      unauthorizedHandler?.(detail);
+    }
+    throw new ApiError(detail, response.status);
   }
   const data = await response.json();
   if (data.access_token) setAuthToken(data.access_token);
@@ -267,7 +311,7 @@ export async function analyzeSkinImage(
   file: File,
   patientTag = "General Scan",
   bodySite = "Unspecified",
-  _userId = 1
+  signal?: AbortSignal
 ): Promise<AnalysisResultData> {
   const formData = new FormData();
   formData.append("file", file);
@@ -278,23 +322,21 @@ export async function analyzeSkinImage(
     method: "POST",
     headers: authHeaders(),
     body: formData,
+    signal,
   });
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.detail || "Failed to analyze image");
+    throw await parseApiError(response, "Failed to analyze image");
   }
   return response.json();
 }
-
-export const analyzeImageApi = analyzeSkinImage;
 
 export async function analyzeSkinCareApi(
   file: File,
   skinType = "Oily",
   mainConcern = "Auto-Detect",
-  _userId = 1,
-  pregnantOrNursing = false
+  pregnantOrNursing = false,
+  signal?: AbortSignal
 ): Promise<SkinCareReportData> {
   const formData = new FormData();
   formData.append("file", file);
@@ -306,18 +348,18 @@ export async function analyzeSkinCareApi(
     method: "POST",
     headers: authHeaders(),
     body: formData,
+    signal,
   });
 
   if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData.detail || "Failed to analyze skin care image");
+    throw await parseApiError(response, "Failed to analyze skin care image");
   }
   return response.json();
 }
 
-export async function fetchSkinCareHistory(_userId?: number): Promise<{ success: boolean; history: SkinCareHistoryRecord[] }> {
+export async function fetchSkinCareHistory(): Promise<{ success: boolean; history: SkinCareHistoryRecord[] }> {
   const response = await fetch(`${API_BASE_URL}/skincare/history`, { headers: authHeaders() });
-  if (!response.ok) throw new Error("Failed to fetch skincare history");
+  if (!response.ok) throw await parseApiError(response, "Failed to fetch skincare history");
   return response.json();
 }
 
@@ -326,19 +368,19 @@ export async function deleteSkinCareHistoryItem(recordId: number) {
     method: "DELETE",
     headers: authHeaders(),
   });
-  if (!response.ok) throw new Error("Failed to delete skincare record");
+  if (!response.ok) throw await parseApiError(response, "Failed to delete skincare record");
   return response.json();
 }
 
-export async function fetchAnalysisHistory(_userId?: number): Promise<{ success: boolean; history: HistoryRecord[] }> {
+export async function fetchAnalysisHistory(): Promise<{ success: boolean; history: HistoryRecord[] }> {
   const response = await fetch(`${API_BASE_URL}/history`, { headers: authHeaders() });
-  if (!response.ok) throw new Error("Failed to fetch history");
+  if (!response.ok) throw await parseApiError(response, "Failed to fetch history");
   return response.json();
 }
 
-export async function fetchDashboardStats(_userId?: number): Promise<{ success: boolean; stats: DashboardStats }> {
+export async function fetchDashboardStats(): Promise<{ success: boolean; stats: DashboardStats }> {
   const response = await fetch(`${API_BASE_URL}/stats`, { headers: authHeaders() });
-  if (!response.ok) throw new Error("Failed to fetch stats");
+  if (!response.ok) throw await parseApiError(response, "Failed to fetch stats");
   return response.json();
 }
 
@@ -347,7 +389,7 @@ export async function deleteHistoryItem(recordId: number) {
     method: "DELETE",
     headers: authHeaders(),
   });
-  if (!response.ok) throw new Error("Failed to delete record");
+  if (!response.ok) throw await parseApiError(response, "Failed to delete record");
   return response.json();
 }
 

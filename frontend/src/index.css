@@ -15,6 +15,7 @@
     --popover-foreground: 261 48% 12%;
     --primary: 263 70% 50%;             /* #6D28D9 (WCAG AA >= 6.8:1 with white text) */
     --primary-foreground: 0 0% 100%;
+    --primary-text: 263 70% 50%;        /* #6D28D9 (WCAG AA >= 6.5:1 on light surfaces) */
     --secondary: 258 42% 93%;
     --secondary-foreground: 261 48% 12%;
     --muted: 258 35% 92%;
@@ -41,6 +42,7 @@
     --popover-foreground: 0 0% 100%;
     --primary: 262 83% 58%;             /* #7C3AED (WCAG AA >= 5.7:1 with white text) */
     --primary-foreground: 0 0% 100%;
+    --primary-text: 255 92% 76%;        /* #A78BFA (WCAG AA >= 6.4:1 on dark velvet surfaces) */
     --secondary: 263 44% 21%;
     --secondary-foreground: 0 0% 100%;
     --muted: 263 38% 20%;
@@ -70,7 +72,7 @@
   .dark body {
     background-color: #140B24;
     background-image: linear-gradient(140deg, #140B24 0%, #1E1136 52%, #2B184B 100%);
-    background-attachment: fixed;
+    min-height: 100vh;
   }
 
   *:focus-visible {
@@ -186,24 +188,26 @@
     );
   }
 
-  .glass-interactive:hover::before {
-    opacity: 1;
-  }
+  @media (hover: hover) and (pointer: fine) {
+    .glass-interactive:hover::before {
+      opacity: 1;
+    }
 
-  .glass-interactive:hover {
-    border-color: rgba(109, 40, 217, 0.3);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.96),
-      inset 0 -1px 1px rgba(109, 40, 217, 0.08),
-      0 16px 42px -12px rgba(109, 40, 217, 0.2);
-  }
+    .glass-interactive:hover {
+      border-color: rgba(109, 40, 217, 0.3);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.96),
+        inset 0 -1px 1px rgba(109, 40, 217, 0.08),
+        0 16px 42px -12px rgba(109, 40, 217, 0.2);
+    }
 
-  .dark .glass-interactive:hover {
-    border-color: rgba(167, 139, 250, 0.38);
-    box-shadow:
-      inset 0 1px 1px rgba(255, 255, 255, 0.34),
-      inset 0 -1px 1px rgba(167, 139, 250, 0.14),
-      0 16px 46px rgba(10, 4, 24, 0.5);
+    .dark .glass-interactive:hover {
+      border-color: rgba(167, 139, 250, 0.38);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.34),
+        inset 0 -1px 1px rgba(167, 139, 250, 0.14),
+        0 16px 46px rgba(10, 4, 24, 0.5);
+    }
   }
 }
 
@@ -217,11 +221,8 @@
   html {
     scroll-behavior: auto;
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  .glass-interactive,
+  .glass-interactive::before {
     transition-duration: 0.01ms !important;
   }
 }

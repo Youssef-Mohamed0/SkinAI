@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Sparkles,
@@ -27,6 +27,8 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { validateClinicalImageFile } from '@/lib/utils';
+import { ScanOverlay } from '@/components/ui/scan-overlay';
 
 interface SkinCarePageProps {
   currentUser: UserProfile;
@@ -45,11 +47,23 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [pdfWarning, setPdfWarning] = useState<string | null>(null);
   const [reportData, setReportData] = useState<SkinCareReportData | null>(initialReport);
   const [showAnnotated, setShowAnnotated] = useState<boolean>(true);
   const [isPregnantOrNursing, setIsPregnantOrNursing] = useState<boolean>(
     Boolean(initialReport?.skincare_report?.pregnant_or_nursing)
   );
+
+  const isMountedRef = useRef<boolean>(true);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      abortControllerRef.current?.abort();
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -60,10 +74,8 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
   const isRetinoidItem = (text: string) => RETINOID_REGEX.test(text);
 
   useEffect(() => {
-    if (initialReport) {
-      setReportData(initialReport);
-      setIsPregnantOrNursing(Boolean(initialReport.skincare_report?.pregnant_or_nursing));
-    }
+    setReportData(initialReport ?? null);
+    setIsPregnantOrNursing(Boolean(initialReport?.skincare_report?.pregnant_or_nursing));
   }, [initialReport]);
 
   const skinTypes = [
@@ -84,8 +96,9 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
   ];
 
   const applySelectedFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      setError('Please select a valid image file (PNG, JPG, or WebP).');
+    const validationError = validateClinicalImageFile(file);
+    if (validationError) {
+      setError(validationError);
       return;
     }
     setSelectedFile(file);
@@ -95,8 +108,10 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      applySelectedFile(e.target.files[0]);
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) {
+      applySelectedFile(file);
     }
   };
 
@@ -124,6 +139,10 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
 
   const handleAnalyze = async () => {
     if (!selectedFile) return;
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setLoading(true);
     setError(null);
 
@@ -132,15 +151,21 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
         selectedFile,
         skinType,
         mainConcern,
-        currentUser.id,
-        isPregnantOrNursing
+        isPregnantOrNursing,
+        controller.signal
       );
+      if (!isMountedRef.current || controller.signal.aborted) return;
       setReportData(res);
     } catch (err: unknown) {
+      if (!isMountedRef.current || (err instanceof DOMException && err.name === 'AbortError')) {
+        return;
+      }
       const message = err instanceof Error ? err.message : 'Failed to analyze skin care image.';
       setError(message);
     } finally {
-      setLoading(false);
+      if (isMountedRef.current) {
+        setLoading(false);
+      }
     }
   };
 
@@ -172,13 +197,21 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
     : [];
   const qualityIssues = report?.quality_checks?.quality_checks?.issues || [];
   const abstainThreshold = report?.abstain_threshold_percent ?? 63;
+  const severityBadgeVariant = (() => {
+    const sev = (report?.severity || '').toLowerCase();
+    if (sev.includes('out of scope') || sev.includes('barrier')) return 'rose' as const;
+    if (sev.includes('abstain') || sev.includes('uncertain') || sev.includes('high')) return 'amber' as const;
+    if (sev.includes('healthy') || sev.includes('maintenance')) return 'emerald' as const;
+    return 'violet' as const;
+  })();
 
   // Export official A4 PDF prescription & AM/PM regimen
   const handleExportRoutinePDF = () => {
     if (!report || !reportData) return;
+    setPdfWarning(null);
     const printWin = window.open('', '_blank', 'width=950,height=1100');
     if (!printWin) {
-      alert('Please allow pop-ups in your browser to export the PDF prescription.');
+      setPdfWarning('Pop-ups are blocked by your browser. Please allow pop-ups to export the PDF prescription.');
       return;
     }
 
@@ -409,6 +442,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                 setSelectedFile(null);
                 setPreviewUrl(null);
                 setError(null);
+                setPdfWarning(null);
               }}
               className="min-h-[44px] flex-1 sm:flex-initial"
             >
@@ -419,6 +453,26 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
         )}
       </header>
 
+      {pdfWarning && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-[#FFFBEB] px-4 py-3 text-xs font-medium text-[#92400E] dark:border-amber-500/35 dark:bg-amber-500/15 dark:text-amber-200"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{pdfWarning}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPdfWarning(null)}
+            aria-label="Dismiss PDF warning"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-amber-200/60 dark:hover:bg-amber-500/20 cursor-pointer"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+      )}
+
       {!report ? (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left Column: Skin Type, Concern & Pregnancy-Safe Switch */}
@@ -426,7 +480,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
             <Card>
               <CardHeader className="pb-4">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <Droplets className="w-4 h-4 text-primary" />
+                  <Droplets className="w-4 h-4 text-primary-text" />
                   <span>1. Select Your Skin Type</span>
                   <span className="font-arabic text-xs text-muted-foreground ms-auto" dir="rtl">
                     نوع بشرتك
@@ -443,7 +497,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                         type="button"
                         aria-pressed={selected}
                         onClick={() => setSkinType(st.id)}
-                        className={`min-h-[44px] p-4 rounded-xl text-start border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                        className={`min-h-[44px] p-4 rounded-xl text-start border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                           selected
                             ? 'bg-accent border-primary text-foreground shadow-sm'
                             : 'clinical-subcard text-foreground hover:border-primary/40'
@@ -451,7 +505,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span className="text-xs font-bold text-foreground">{st.en}</span>
-                          <span className="text-[11px] font-arabic font-semibold text-primary" dir="rtl">
+                          <span className="text-[11px] font-arabic font-semibold text-primary-text" dir="rtl">
                             {st.ar}
                           </span>
                         </div>
@@ -468,7 +522,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-sm">
-                  <Flame className="w-4 h-4 text-primary" />
+                  <Flame className="w-4 h-4 text-primary-text" />
                   <span>2. Primary Focus</span>
                   <span className="font-arabic text-xs text-muted-foreground ms-auto" dir="rtl">
                     أو اتركه Auto-Detect
@@ -555,7 +609,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                       : 'border-border bg-surface-elevated/50 hover:border-primary/60'
                   }`}
                 >
-                  <div className="p-4 rounded-2xl border border-border bg-card text-primary mb-4 shadow-sm">
+                  <div className="p-4 rounded-2xl border border-border bg-card text-primary-text mb-4 shadow-sm">
                     <Upload className="w-7 h-7" />
                   </div>
                   <p className="text-sm font-bold text-foreground">
@@ -576,14 +630,25 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                 <div className="space-y-5 text-center">
                   <div className="relative max-w-xs mx-auto aspect-square rounded-2xl border border-border overflow-hidden bg-surface-elevated">
                     <img src={previewUrl} alt="Uploaded skin preview" className="w-full h-full object-cover" />
+                    <ScanOverlay
+                      active={loading}
+                      title="SkinCare v4 Engine"
+                      steps={[
+                        'OpenCV Quality Gate',
+                        '6-Class Classifier v4',
+                        'CIELAB Biomarkers',
+                      ]}
+                    />
                     <Button
                       variant="secondary"
                       size="sm"
+                      disabled={loading}
                       onClick={() => {
                         setSelectedFile(null);
                         setPreviewUrl(null);
+                        setError(null);
                       }}
-                      className="absolute top-2.5 end-2.5 min-h-[36px]"
+                      className="absolute top-2.5 end-2.5 z-20 min-h-[36px]"
                     >
                       Change
                     </Button>
@@ -625,7 +690,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
             <Card>
               <CardHeader className="pb-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-wider text-primary">
+                  <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-wider text-primary-text">
                     <Eye className="w-4 h-4" />
                     <span>Blemish &amp; Erythema Map</span>
                   </CardTitle>
@@ -691,11 +756,11 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                           </div>
                           <div className="w-full h-1.5 rounded-full bg-muted overflow-hidden" dir="ltr">
                             <motion.div
-                              className={`h-full rounded-full ${b.barClass}`}
-                              initial={reduceMotion ? { width: `${pct}%` } : { width: 0 }}
-                              animate={{ width: `${pct}%` }}
+                              className={`h-full w-full origin-left rounded-full ${b.barClass}`}
+                              initial={reduceMotion ? { scaleX: pct / 100 } : { scaleX: 0 }}
+                              animate={{ scaleX: pct / 100 }}
                               transition={
-                                reduceMotion ? { duration: 0 } : { duration: 0.55, ease: [0.22, 1, 0.36, 1] }
+                                reduceMotion ? { duration: 0 } : { duration: 0.45, ease: [0.23, 1, 0.32, 1] }
                               }
                             />
                           </div>
@@ -710,7 +775,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   <div className="pt-4 border-t border-border space-y-3" dir="ltr">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        <BarChart3 className="w-3.5 h-3.5 text-primary" />
+                        <BarChart3 className="w-3.5 h-3.5 text-primary-text" />
                         <span>6-Class Model Probabilities</span>
                       </span>
                       <Badge variant="outline" className="font-mono tabular-nums text-[10px]">
@@ -728,7 +793,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                               <span className="text-foreground font-medium truncate pe-2">{clsName}</span>
                               <span
                                 className={`tabular-nums font-bold ${
-                                  meetsThreshold ? 'text-primary' : 'text-muted-foreground'
+                                  meetsThreshold ? 'text-primary-text' : 'text-muted-foreground'
                                 }`}
                               >
                                 {prob}%
@@ -736,17 +801,17 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                             </div>
                             <div className="relative w-full h-2 rounded-full bg-muted overflow-hidden">
                               <motion.div
-                                className={`h-full rounded-full ${
+                                className={`h-full w-full origin-left rounded-full ${
                                   meetsThreshold
                                     ? 'bg-[#6D28D9] dark:bg-[#8B5CF6]'
                                     : 'bg-slate-400/70 dark:bg-white/25'
                                 }`}
-                                initial={reduceMotion ? { width: `${clamped}%` } : { width: 0 }}
-                                animate={{ width: `${clamped}%` }}
+                                initial={reduceMotion ? { scaleX: clamped / 100 } : { scaleX: 0 }}
+                                animate={{ scaleX: clamped / 100 }}
                                 transition={
                                   reduceMotion
                                     ? { duration: 0 }
-                                    : { duration: 0.5, delay: idx * 0.04, ease: [0.22, 1, 0.36, 1] }
+                                    : { duration: 0.45, delay: idx * 0.04, ease: [0.23, 1, 0.32, 1] }
                                 }
                               />
                               <div
@@ -860,12 +925,44 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   </div>
                 )}
 
+                {/* Clinical Verdict & Abstain Gate Status Strip */}
+                <div className="clinical-subcard flex flex-wrap items-center justify-between gap-2.5 rounded-2xl p-3.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {report.abstained ? (
+                      <Badge variant="amber" className="font-mono font-bold tabular-nums">
+                        <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>ABSTAINED &lt; {abstainThreshold}%</span>
+                      </Badge>
+                    ) : report.out_of_scope ? (
+                      <Badge variant="rose" className="font-mono font-bold tabular-nums">
+                        <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>OUT OF SCOPE</span>
+                      </Badge>
+                    ) : (
+                      <Badge variant="emerald" className="font-mono font-bold tabular-nums">
+                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>ACCEPTED ≥ {abstainThreshold}%</span>
+                      </Badge>
+                    )}
+
+                    {report.severity && (
+                      <Badge variant={severityBadgeVariant}>
+                        <span>Severity: {report.severity}</span>
+                      </Badge>
+                    )}
+                  </div>
+
+                  <span className="font-mono text-[11px] tabular-nums text-muted-foreground">
+                    Confidence {report.confidence_percent}% vs {abstainThreshold}% gate
+                  </span>
+                </div>
+
                 {/* Condition Headline & Arabic Explanation */}
                 <div className="space-y-1.5">
                   <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
                     {report.detected_condition}
                   </h2>
-                  <p className="text-sm font-bold font-arabic text-primary" dir="rtl">
+                  <p className="text-sm font-bold font-arabic text-primary-text" dir="rtl">
                     {report.arabic_title}
                   </p>
                 </div>
@@ -880,7 +977,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                 {/* Pharmacy Medications */}
                 {safeMedications.length > 0 && (
                   <div className="space-y-3 pt-1 font-arabic" dir="rtl">
-                    <h3 className="text-xs font-bold text-primary flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-primary-text flex items-center gap-2">
                       <Stethoscope className="w-4 h-4 shrink-0" />
                       <span>الأدوية والمراهم المقترحة من الصيدلية (Pharmacy Medications &amp; Trade Names)</span>
                     </h3>
@@ -925,7 +1022,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
                   <div className="flex flex-wrap gap-2">
                     {safeIngredients.map((ing, idx) => (
                       <Badge key={idx} variant="outline" className="px-3 py-1.5 text-xs font-semibold text-foreground">
-                        <Check className="w-3.5 h-3.5 text-primary" />
+                        <Check className="w-3.5 h-3.5 text-primary-text" />
                         <span>{ing}</span>
                       </Badge>
                     ))}
@@ -961,7 +1058,7 @@ export default function SkinCarePage({ currentUser, initialReport = null }: Skin
 
               <Card>
                 <CardHeader className="pb-3">
-                  <CardTitle className="text-sm flex items-center gap-2 text-primary">
+                  <CardTitle className="text-sm flex items-center gap-2 text-primary-text">
                     <Moon className="w-4 h-4 shrink-0" />
                     <span>الروتين المسائي (PM Routine)</span>
                   </CardTitle>

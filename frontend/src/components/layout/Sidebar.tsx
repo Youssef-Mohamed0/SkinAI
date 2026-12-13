@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   LayoutDashboard,
   PlusCircle,
@@ -93,7 +92,7 @@ export default function Sidebar({
           onSwitchSuite(targetSuite);
           if (closeOnSwitch) onMobileOpenChange?.(false);
         }}
-        className="flex min-h-[38px] w-full items-center justify-between border-t border-white/15 pt-2.5 text-xs font-semibold text-[#6D28D9] transition-colors hover:text-[#5B21B6] dark:text-[#A78BFA] dark:hover:text-white cursor-pointer"
+        className="flex min-h-[38px] w-full items-center justify-between border-t border-border/60 pt-2.5 text-xs font-semibold text-[#6D28D9] transition-colors hover:text-[#5B21B6] dark:text-[#A78BFA] dark:hover:text-white cursor-pointer"
       >
         <span>Switch to {activeSuite === 'skincare' ? 'Oncology' : 'SkinCare'}</span>
         <ArrowLeftRight className="h-3.5 w-3.5" />

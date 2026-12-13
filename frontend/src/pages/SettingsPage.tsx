@@ -53,7 +53,6 @@ export default function SettingsPage({ currentUser, onUserUpdated }: SettingsPag
 
     try {
       const res = await updateProfileApi(
-        currentUser.id,
         fullName,
         email,
         currentPassword,

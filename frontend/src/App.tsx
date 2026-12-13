@@ -14,6 +14,7 @@ import {
   deleteSkinCareHistoryItem,
   fetchSkinCareHistory,
   hasValidSessionToken,
+  setUnauthorizedHandler,
 } from './services/api';
 import { safeStorageGet, safeStorageRemove, safeStorageSet } from '@/lib/utils';
 
@@ -119,16 +120,43 @@ export default function App() {
   const [skincareError, setSkincareError] = useState<string | null>(null);
   const [selectedSkinCareReport, setSelectedSkinCareReport] =
     useState<SkinCareReportData | null>(null);
+  const [skincareSessionKey, setSkincareSessionKey] = useState<number>(0);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  const loadSkinCareHistory = useCallback(async (userId: number) => {
+  const replaceLatestImageUrl = useCallback((nextUrl: string | null) => {
+    setLatestImageUrl((prev) => {
+      if (prev && prev !== nextUrl && prev.startsWith('blob:')) {
+        URL.revokeObjectURL(prev);
+      }
+      return nextUrl;
+    });
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler((msg) => {
+      setCurrentUser(null);
+      setPendingSuite(null);
+      setMobileSidebarOpen(false);
+      setLatestResult(null);
+      replaceLatestImageUrl(null);
+      setSkincareHistory([]);
+      setSelectedSkinCareReport(null);
+      setSkincareError(null);
+      setAuthNotice(msg || 'Your session expired. Please sign in again.');
+      setCurrentView('auth');
+    });
+    return () => setUnauthorizedHandler(null);
+  }, [replaceLatestImageUrl]);
+
+  const loadSkinCareHistory = useCallback(async () => {
     setLoadingSkinCare(true);
     setSkincareError(null);
     try {
-      const data = await fetchSkinCareHistory(userId);
+      const data = await fetchSkinCareHistory();
       setSkincareHistory(data.history || []);
     } catch (err: unknown) {
       const msg =
@@ -143,11 +171,17 @@ export default function App() {
 
   useEffect(() => {
     if (currentUser?.id && currentView === 'skincare-dashboard') {
-      loadSkinCareHistory(currentUser.id);
+      loadSkinCareHistory();
     }
   }, [currentUser?.id, currentView, loadSkinCareHistory]);
 
   const handleAuthSuccess = (user: UserProfile) => {
+    setAuthNotice(null);
+    setLatestResult(null);
+    replaceLatestImageUrl(null);
+    setSkincareHistory([]);
+    setSelectedSkinCareReport(null);
+    setSkincareError(null);
     setCurrentUser(user);
     safeStorageSet('skinai_user', JSON.stringify(user));
     if (pendingSuite) {
@@ -162,13 +196,14 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    setAuthNotice(null);
     setCurrentUser(null);
     safeStorageRemove('skinai_user');
     clearAuthToken();
     setPendingSuite(null);
     setMobileSidebarOpen(false);
     setLatestResult(null);
-    setLatestImageUrl(null);
+    replaceLatestImageUrl(null);
     setSkincareHistory([]);
     setSelectedSkinCareReport(null);
     setSkincareError(null);
@@ -179,6 +214,8 @@ export default function App() {
 
   const handleNavigate = (view: string, sectionId?: string) => {
     setMobileSidebarOpen(false);
+    setAuthNotice(null);
+    setPendingSuite(null);
 
     if (PROTECTED_VIEWS.has(view) && !currentUser) {
       setCurrentView('auth');
@@ -190,6 +227,11 @@ export default function App() {
       setActiveSuite('skincare');
     } else if (ONCOLOGY_VIEWS.has(view)) {
       setActiveSuite('oncology');
+    }
+
+    if (view === 'skincare') {
+      setSelectedSkinCareReport(null);
+      setSkincareSessionKey((prev) => prev + 1);
     }
 
     if (view === 'landing' && !sectionId) {
@@ -212,6 +254,8 @@ export default function App() {
 
   const handleSwitchSuite = (targetSuite: ClinicalSuite) => {
     setMobileSidebarOpen(false);
+    setAuthNotice(null);
+    setPendingSuite(null);
     setActiveSuite(targetSuite);
 
     if (!currentUser) {
@@ -226,6 +270,7 @@ export default function App() {
   };
 
   const handleEnterWorkspace = (suite: ClinicalSuite) => {
+    setAuthNotice(null);
     setActiveSuite(suite);
     if (!currentUser) {
       setPendingSuite(suite);
@@ -239,7 +284,7 @@ export default function App() {
 
   const handleAnalyzeComplete = (result: AnalysisResultData, originalImageUrl: string) => {
     setLatestResult(result);
-    setLatestImageUrl(originalImageUrl);
+    replaceLatestImageUrl(originalImageUrl);
     setActiveSuite('oncology');
     setCurrentView('results');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -248,7 +293,7 @@ export default function App() {
   const handleViewRecordDetails = (result?: AnalysisResultData, imageUrl?: string) => {
     if (result && imageUrl) {
       setLatestResult(result);
-      setLatestImageUrl(imageUrl);
+      replaceLatestImageUrl(imageUrl);
       setActiveSuite('oncology');
       setCurrentView('results');
     } else {
@@ -306,7 +351,10 @@ export default function App() {
       return (
         <AuthPage
           onAuthSuccess={handleAuthSuccess}
+          sessionMessage={authNotice}
+          onDismissSessionMessage={() => setAuthNotice(null)}
           onBackToLanding={() => {
+            setAuthNotice(null);
             setPendingSuite(null);
             setLandingSubMode('gateway');
             setCurrentView('landing');
@@ -340,9 +388,10 @@ export default function App() {
           skincareHistory={skincareHistory}
           loading={loadingSkinCare}
           error={skincareError}
-          onRefresh={() => loadSkinCareHistory(currentUser.id)}
+          onRefresh={() => loadSkinCareHistory()}
           onNewScan={() => {
             setSelectedSkinCareReport(null);
+            setSkincareSessionKey((prev) => prev + 1);
             setActiveSuite('skincare');
             setCurrentView('skincare');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -356,6 +405,7 @@ export default function App() {
     if (currentView === 'skincare') {
       return (
         <SkinCarePage
+          key={skincareSessionKey}
           currentUser={currentUser}
           initialReport={selectedSkinCareReport}
         />
@@ -367,6 +417,7 @@ export default function App() {
         <IngredientsGuidePage
           onStartScan={() => {
             setSelectedSkinCareReport(null);
+            setSkincareSessionKey((prev) => prev + 1);
             setActiveSuite('skincare');
             setCurrentView('skincare');
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -452,17 +503,17 @@ export default function App() {
           className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
         >
           <div
-            className="absolute -top-36 -start-24 h-[480px] w-[480px] rounded-full opacity-55 blur-[120px] dark:opacity-45"
+            className="absolute -top-36 -start-24 h-[480px] w-[480px] rounded-full opacity-55 dark:opacity-45"
             style={{
               background:
-                'radial-gradient(circle, rgba(139, 92, 246, 0.42) 0%, rgba(109, 40, 217, 0.14) 55%, transparent 75%)',
+                'radial-gradient(circle, rgba(139, 92, 246, 0.34) 0%, rgba(109, 40, 217, 0.12) 48%, transparent 72%)',
             }}
           />
           <div
-            className="absolute -bottom-40 -end-24 h-[520px] w-[520px] rounded-full opacity-50 blur-[130px] dark:opacity-40"
+            className="absolute -bottom-40 -end-24 h-[520px] w-[520px] rounded-full opacity-50 dark:opacity-40"
             style={{
               background:
-                'radial-gradient(circle, rgba(192, 132, 252, 0.34) 0%, rgba(126, 34, 206, 0.16) 55%, transparent 75%)',
+                'radial-gradient(circle, rgba(192, 132, 252, 0.28) 0%, rgba(126, 34, 206, 0.13) 48%, transparent 72%)',
             }}
           />
         </div>

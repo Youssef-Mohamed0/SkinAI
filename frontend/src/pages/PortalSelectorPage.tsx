@@ -1,4 +1,3 @@
-import React from 'react';
 import { Microscope, Sparkles, ChevronRight, Layers, ShieldCheck } from 'lucide-react';
 import { UserProfile } from '@/services/api';
 import { Badge } from '@/components/ui/badge';

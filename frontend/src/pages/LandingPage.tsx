@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -67,7 +67,7 @@ function TelemetryPreview({
           variant={isOncology ? 'cyan' : 'violet'}
           className="shrink-0 whitespace-nowrap font-mono text-[10px]"
         >
-          {isOncology ? 'T = CALIBRATED' : 'ABSTAIN >= 63.0%'}
+          {isOncology ? 'T = CALIBRATED' : 'ABSTAIN ≥ 63.0%'}
         </Badge>
       </div>
 
@@ -81,7 +81,7 @@ function TelemetryPreview({
                 ? 'Real dermoscopic pigmented lesion capture for Grad-CAM triage'
                 : 'Clinical skincare serum and facial biomarker calibration sample'
             }
-            className="h-full w-full object-cover object-center transition-transform duration-500"
+            className="h-full w-full object-cover object-center"
           />
 
           {/* Bottom readability scrim + corner reticle ticks */}
@@ -167,57 +167,57 @@ function TelemetryPreview({
         )}
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-2.5">
+      <div className="mt-4 grid grid-cols-3 gap-1.5 sm:gap-2.5">
         {isOncology ? (
           <>
-            <div className="glass-subtle rounded-xl p-3">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="glass-subtle rounded-xl p-2 sm:p-3">
+              <p className="text-[9px] sm:text-[10px] font-medium uppercase tracking-wider text-muted-foreground leading-tight">
                 Test AUC
               </p>
-              <p className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
+              <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-foreground">
                 88.9%
               </p>
             </div>
-            <div className="glass-subtle rounded-xl p-3">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="glass-subtle rounded-xl p-2 sm:p-3">
+              <p className="text-[9px] sm:text-[10px] font-medium uppercase tracking-wider text-muted-foreground leading-tight">
                 Sensitivity
               </p>
-              <p className="mt-1 font-mono text-base font-bold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
+              <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
                 88.6%
               </p>
             </div>
-            <div className="glass-subtle rounded-xl p-3">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="glass-subtle rounded-xl p-2 sm:p-3">
+              <p className="text-[9px] sm:text-[10px] font-medium uppercase tracking-wider text-muted-foreground leading-tight">
                 Dataset
               </p>
-              <p className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
+              <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-foreground">
                 12,313
               </p>
             </div>
           </>
         ) : (
           <>
-            <div className="glass-subtle rounded-xl p-3">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="glass-subtle rounded-xl p-2 sm:p-3">
+              <p className="text-[9px] sm:text-[10px] font-medium uppercase tracking-wider text-muted-foreground leading-tight">
                 Accepted Acc
               </p>
-              <p className="mt-1 font-mono text-base font-bold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
+              <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-[#6D28D9] dark:text-[#A78BFA]">
                 88.2%
               </p>
             </div>
-            <div className="glass-subtle rounded-xl p-3">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="glass-subtle rounded-xl p-2 sm:p-3">
+              <p className="text-[9px] sm:text-[10px] font-medium uppercase tracking-wider text-muted-foreground leading-tight">
                 Coverage
               </p>
-              <p className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
+              <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-foreground">
                 84.2%
               </p>
             </div>
-            <div className="glass-subtle rounded-xl p-3">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="glass-subtle rounded-xl p-2 sm:p-3">
+              <p className="text-[9px] sm:text-[10px] font-medium uppercase tracking-wider text-muted-foreground leading-tight">
                 Dataset
               </p>
-              <p className="mt-1 font-mono text-base font-bold tabular-nums text-foreground">
+              <p className="mt-1 font-mono text-sm sm:text-base font-bold tabular-nums text-foreground">
                 7,807
               </p>
             </div>
@@ -340,7 +340,7 @@ export default function LandingPage({
           </div>
         </section>
 
-        <section id="features" className="border-t border-white/15 bg-violet-500/[0.04] py-16">
+        <section id="features" className="border-t border-border/60 bg-violet-500/[0.04] py-16">
           <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
             <div className="max-w-2xl space-y-2">
               <h2 className="text-balance text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -410,7 +410,7 @@ export default function LandingPage({
           </div>
         </section>
 
-        <section id="how-it-works" className="border-t border-white/15 py-16">
+        <section id="how-it-works" className="border-t border-border/60 py-16">
           <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
             <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               Three-Stage Oncology Workflow
@@ -509,7 +509,7 @@ export default function LandingPage({
           </div>
         </section>
 
-        <section id="features" className="border-t border-white/15 bg-violet-500/[0.04] py-16">
+        <section id="features" className="border-t border-border/60 bg-violet-500/[0.04] py-16">
           <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
             <div className="max-w-2xl space-y-2">
               <h2 className="text-balance text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
@@ -576,7 +576,7 @@ export default function LandingPage({
           </div>
         </section>
 
-        <section id="skincare-workflow" className="border-t border-white/15 py-16">
+        <section id="skincare-workflow" className="border-t border-border/60 py-16">
           <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
             <h2 className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
               Three-Step SkinCare Workflow
@@ -685,7 +685,7 @@ export default function LandingPage({
       </section>
 
       {/* Bento Grid: Real Verified Metrics */}
-      <section id="features" className="border-t border-white/15 bg-violet-500/[0.04] py-16">
+      <section id="features" className="border-t border-border/60 bg-violet-500/[0.04] py-16">
         <div className="mx-auto max-w-7xl space-y-8 px-4 sm:px-6">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div className="max-w-2xl space-y-2">
@@ -711,24 +711,24 @@ export default function LandingPage({
               onAction={() => onSelectSubMode('oncology')}
               badge={<Badge variant="cyan">Threshold 45.4%</Badge>}
             >
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="glass-subtle rounded-xl p-3">
-                  <div className="text-lg font-extrabold text-foreground sm:text-xl">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+                <div className="glass-subtle rounded-xl p-2 sm:p-3">
+                  <div className="text-base font-extrabold text-foreground sm:text-xl">
                     <NumberTicker value={88.9} decimalPlaces={1} />%
                   </div>
-                  <p className="text-[11px] text-muted-foreground">Test AUC</p>
+                  <p className="text-[10px] leading-tight text-muted-foreground sm:text-[11px]">Test AUC</p>
                 </div>
-                <div className="glass-subtle rounded-xl p-3">
-                  <div className="text-lg font-extrabold text-[#6D28D9] dark:text-[#A78BFA] sm:text-xl">
+                <div className="glass-subtle rounded-xl p-2 sm:p-3">
+                  <div className="text-base font-extrabold text-[#6D28D9] dark:text-[#A78BFA] sm:text-xl">
                     <NumberTicker value={88.6} decimalPlaces={1} />%
                   </div>
-                  <p className="text-[11px] text-muted-foreground">Sensitivity</p>
+                  <p className="text-[10px] leading-tight text-muted-foreground sm:text-[11px]">Sensitivity</p>
                 </div>
-                <div className="glass-subtle rounded-xl p-3">
-                  <div className="text-lg font-extrabold text-foreground sm:text-xl">
+                <div className="glass-subtle rounded-xl p-2 sm:p-3">
+                  <div className="text-base font-extrabold text-foreground sm:text-xl">
                     <NumberTicker value={12313} />
                   </div>
-                  <p className="text-[11px] text-muted-foreground">Images</p>
+                  <p className="text-[10px] leading-tight text-muted-foreground sm:text-[11px]">Images</p>
                 </div>
               </div>
             </BentoCard>
@@ -742,24 +742,24 @@ export default function LandingPage({
               onAction={() => onSelectSubMode('skincare')}
               badge={<Badge variant="violet">Abstain 63.0%</Badge>}
             >
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="glass-subtle rounded-xl p-3">
-                  <div className="text-lg font-extrabold text-[#6D28D9] dark:text-[#A78BFA] sm:text-xl">
+              <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
+                <div className="glass-subtle rounded-xl p-2 sm:p-3">
+                  <div className="text-base font-extrabold text-[#6D28D9] dark:text-[#A78BFA] sm:text-xl">
                     <NumberTicker value={88.2} decimalPlaces={1} />%
                   </div>
-                  <p className="text-[11px] text-muted-foreground">Accepted Acc</p>
+                  <p className="text-[10px] leading-tight text-muted-foreground sm:text-[11px]">Accepted Acc</p>
                 </div>
-                <div className="glass-subtle rounded-xl p-3">
-                  <div className="text-lg font-extrabold text-foreground sm:text-xl">
+                <div className="glass-subtle rounded-xl p-2 sm:p-3">
+                  <div className="text-base font-extrabold text-foreground sm:text-xl">
                     <NumberTicker value={83.0} decimalPlaces={1} />%
                   </div>
-                  <p className="text-[11px] text-muted-foreground">Test Acc</p>
+                  <p className="text-[10px] leading-tight text-muted-foreground sm:text-[11px]">Test Acc</p>
                 </div>
-                <div className="glass-subtle rounded-xl p-3">
-                  <div className="text-lg font-extrabold text-foreground sm:text-xl">
+                <div className="glass-subtle rounded-xl p-2 sm:p-3">
+                  <div className="text-base font-extrabold text-foreground sm:text-xl">
                     <NumberTicker value={84.2} decimalPlaces={1} />%
                   </div>
-                  <p className="text-[11px] text-muted-foreground">Coverage</p>
+                  <p className="text-[10px] leading-tight text-muted-foreground sm:text-[11px]">Coverage</p>
                 </div>
               </div>
             </BentoCard>
@@ -792,7 +792,7 @@ export default function LandingPage({
       </section>
 
       {/* Portal Selection Section */}
-      <section id="choose-portal-section" className="border-t border-white/15 py-16">
+      <section id="choose-portal-section" className="border-t border-border/60 py-16">
         <div className="mx-auto max-w-7xl space-y-10 px-4 sm:px-6">
           <div className="max-w-2xl space-y-2">
             <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#6D28D9] dark:text-[#A78BFA]">

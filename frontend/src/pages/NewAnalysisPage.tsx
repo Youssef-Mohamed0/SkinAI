@@ -21,7 +21,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
+import { cn, validateClinicalImageFile } from '@/lib/utils';
+import { ScanOverlay } from '@/components/ui/scan-overlay';
 
 interface NewAnalysisPageProps {
   onAnalyzeComplete: (result: AnalysisResultData, originalImageUrl: string) => void;
@@ -104,7 +105,7 @@ const PHOTO_GUIDELINES = [
   'Use natural, even lighting with minimal flash glare',
   'Hold steady for sharp focus on lesion border detail',
   'Center the lesion so it occupies 50–70% of the frame',
-  'Minimum resolution >= 224px (JPG, PNG, or WebP)',
+  'Minimum resolution ≥ 224px (JPG, PNG, or WebP)',
 ];
 
 function formatBytes(bytes: number): string {
@@ -120,6 +121,10 @@ export default function NewAnalysisPage({
 }: NewAnalysisPageProps) {
   const reduceMotion = useReducedMotion();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
+  const submittedPreviewRef = useRef<boolean>(false);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const isMountedRef = useRef<boolean>(true);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -133,24 +138,40 @@ export default function NewAnalysisPage({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
+    previewUrlRef.current = previewUrl;
   }, [previewUrl]);
 
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      abortControllerRef.current?.abort();
+      if (previewUrlRef.current && !submittedPreviewRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
+      }
+    };
+  }, []);
+
   const applySelectedFile = (file: File) => {
-    if (!file.type.startsWith('image/')) {
-      setErrorMsg('Please select a valid clinical image file (JPG, PNG, or WebP).');
+    const validationError = validateClinicalImageFile(file);
+    if (validationError) {
+      setErrorMsg(validationError);
       return;
     }
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+    }
+    submittedPreviewRef.current = false;
     setSelectedFile(file);
     setPreviewUrl(URL.createObjectURL(file));
     setErrorMsg(null);
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      applySelectedFile(e.target.files[0]);
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) {
+      applySelectedFile(file);
     }
   };
 
@@ -183,6 +204,10 @@ export default function NewAnalysisPage({
   };
 
   const handleClearFile = () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+    }
+    submittedPreviewRef.current = false;
     setSelectedFile(null);
     setPreviewUrl(null);
     if (fileInputRef.current) {
@@ -193,6 +218,10 @@ export default function NewAnalysisPage({
   const handleStartAnalysis = async () => {
     if (!selectedFile || !previewUrl) return;
 
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
     setIsLoading(true);
     setErrorMsg(null);
 
@@ -201,17 +230,24 @@ export default function NewAnalysisPage({
         selectedFile,
         patientTag,
         bodySite,
-        currentUser.id
+        controller.signal
       );
+      if (!isMountedRef.current || controller.signal.aborted) return;
+      submittedPreviewRef.current = true;
       onAnalyzeComplete(resultData, previewUrl);
     } catch (err: unknown) {
+      if (!isMountedRef.current || (err instanceof DOMException && err.name === 'AbortError')) {
+        return;
+      }
       const message =
         err instanceof Error && err.message
           ? err.message
-          : 'فشل الاتصال بسيرفر الذكاء الاصطناعي. تأكد من تشغيل الباك إند على بورت 8000.';
+          : 'Failed to connect to the AI inference server. Please verify the backend is running on port 8000.';
       setErrorMsg(message);
     } finally {
-      setIsLoading(false);
+      if (isMountedRef.current) {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -696,6 +732,15 @@ export default function NewAnalysisPage({
                       src={previewUrl}
                       alt="Selected Lesion Preview"
                       className="h-full w-full object-cover"
+                    />
+                    <ScanOverlay
+                      active={isLoading}
+                      title="Oncology Triage"
+                      steps={[
+                        'OpenCV Quality Gate',
+                        'MobileNetV2 Inference',
+                        'Grad-CAM Saliency Map',
+                      ]}
                     />
                   </div>
 

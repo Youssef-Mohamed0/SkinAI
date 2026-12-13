@@ -1,4 +1,3 @@
-import React from 'react';
 import { ShieldCheck, AlertTriangle } from 'lucide-react';
 
 export default function Footer() {
