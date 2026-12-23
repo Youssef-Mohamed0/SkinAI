@@ -12,7 +12,12 @@ backend/.env
 .env
 *.h5
 *.keras
+!backend/ml_models/*.h5
+!backend/ml_models/*.keras
 frontend/node_modules/
 frontend/dist/
 .vscode/
 .DS_Store
+report_workspace/
+demo_test_images/
+
